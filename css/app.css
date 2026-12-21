@@ -143,7 +143,8 @@ main{outline:none;padding-bottom:64px}
 .badges{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
 .bdg{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 14px;opacity:.45}
 .bdg.on{opacity:1;box-shadow:inset 0 0 0 1px rgba(124,92,255,.5)}
-.bdg i{font-style:normal;font-size:22px}
+.bdg i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(124,92,255,.15);color:#a993ff}.bdg i .ico{width:18px;height:18px}
+.bdg.on i{background:#7c5cff;color:#fff}
 .setsec{background:var(--card);border-radius:18px;padding:20px;margin:16px 0}
 .setsec h3{font-size:20px;margin-bottom:12px}
 .links{display:grid;gap:8px;margin:14px 0}
@@ -345,3 +346,17 @@ a.autor:hover{color:#fff;border-color:var(--acc,#7c5cff)}
 
 /* Espacio para el banner de AdMob (app de Android) */
 body.con-banner #view{padding-bottom:70px}
+
+/* Íconos de línea */
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+#rClose .ico,#bClose .ico,#rFull .ico,[data-tts="stop"] .ico{width:20px;height:20px}
+/* Retos rediseñados */
+.reto{transition:border-color .3s,box-shadow .3s}
+.reto .ri{background:rgba(124,92,255,.14);color:#a993ff}
+.reto .ri .ico{width:22px;height:22px}
+.reto .pbar{height:7px;background:#262638}
+.reto .pbar i{background:linear-gradient(90deg,#6a48ff,#9b82ff);box-shadow:0 0 10px rgba(124,92,255,.55);border-radius:4px}
+.reto.ok{border-color:#7c5cff;box-shadow:0 0 0 1px rgba(124,92,255,.35),0 0 22px rgba(124,92,255,.22)}
+.reto.ok .ri{background:#2fb8a0;color:#06140f}
+.reto.ok .pbar i{background:#2fb8a0;box-shadow:0 0 10px rgba(47,184,160,.5)}
+.reto b{font-size:17px}

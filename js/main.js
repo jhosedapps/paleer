@@ -8,6 +8,7 @@ import { abrirLibro, cerrarLibro } from './libro.js';
 import * as stats from './stats.js';
 import { slot, enRuta, hayBonificado, verBonificado } from './ads.js';
 import * as nube from './nube.js';
+import { icono } from './iconos.js';
 
 const view = $('#view');
 let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
@@ -429,9 +430,9 @@ function vComunidad() {
     <section class="votos" id="votos"></section>
     <section class="retos"><div class="sh"><h2>Retos de ${mes}</h2><small class="meta">${hechos} de ${rs.length} logrados</small></div>
       <p class="meta" style="margin-top:-4px">Se cuentan solo en este dispositivo, sin cuenta. Cada mes empiezan de nuevo.</p>
-      <div class="rlist">${rs.map(r => `<div class="reto ${r.hecho ? 'ok' : ''}"><span class="ri">${r.hecho ? '✓' : r.ico}</span><div><b>${esc(r.t)}</b>
+      <div class="rlist">${rs.map(r => `<div class="reto ${r.hecho ? 'ok' : ''}"><span class="ri">${icono(r.hecho ? 'check' : r.ico)}</span><div><b>${esc(r.t)}</b>
         <div class="pbar"><i style="width:${Math.round(r.v / r.meta * 100)}%"></i></div>
-        <small>${r.meta === 1 ? (r.hecho ? 'Logrado' : 'Pendiente') : (r.fmt ? r.fmt(r.v) + ' de ' + r.fmt(r.meta) : r.v + ' de ' + r.meta)}</small></div></div>`).join('')}</div>
+        <small>${esc(r.d)} · ${r.meta === 1 ? (r.hecho ? 'Logrado' : 'Pendiente') : (r.fmt ? r.fmt(r.v) + ' de ' + r.fmt(r.meta) : r.v + ' de ' + r.meta)}</small></div></div>`).join('')}</div>
     </section>
     <div class="soon">
     <span class="badge">Próximamente</span>
@@ -452,8 +453,8 @@ function vPerfil() {
   const r = stats.resumen(), anio = new Date().getFullYear();
   const top = r.obras.slice(0, 3);
   const insignias = [
-    ['📖', 'Primer capítulo', r.caps >= 1], ['🔥', 'Racha de 3 días', r.racha >= 3], ['⏱️', '1 hora leyendo', r.total >= 3600],
-    ['🏁', 'Primer libro terminado', r.terminados >= 1], ['🌎', 'Explorador latino', Object.values(r.obras).some(o => ['cuentos-quiroga', 'martin-fierro', 'tradiciones-peruanas', 'azul', 'edad-de-oro', 'facundo', 'sab'].includes((o.id || '').replace('cat-', '')))], ['📚', '5 obras', r.obras.length >= 5]];
+    ['libro', 'Primer capítulo', r.caps >= 1], ['llama', 'Racha de 3 días', r.racha >= 3], ['reloj', '1 hora leyendo', r.total >= 3600],
+    ['bandera', 'Primer libro terminado', r.terminados >= 1], ['mundo', 'Explorador latino', Object.values(r.obras).some(o => ['cuentos-quiroga', 'martin-fierro', 'tradiciones-peruanas', 'azul', 'edad-de-oro', 'facundo', 'sab'].includes((o.id || '').replace('cat-', '')))], ['biblioteca', '5 obras', r.obras.length >= 5]];
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Perfil</h1></div>
     <div class="stats">
@@ -469,10 +470,10 @@ function vPerfil() {
       : `<h2 style="margin:10px 0 10px">Tu resumen del año se arma solo</h2><p>Mientras más leas, más completo queda: tus horas de lectura, tus obras favoritas y tu mejor mes. Se queda en tu dispositivo.</p><a href="#/explorar"><button class="pri" style="background:#fff;color:#2a1d63">Empezar a leer</button></a>`}
     </section>
     <h2 style="font-size:22px;margin-top:30px">Insignias</h2>
-    <div class="badges">${insignias.map(([i, t, on]) => `<div class="bdg ${on ? 'on' : ''}"><i>${i}</i><span>${t}</span></div>`).join('')}</div>
+    <div class="badges">${insignias.map(([i, t, on]) => `<div class="bdg ${on ? 'on' : ''}"><i>${icono(i)}</i><span>${t}</span></div>`).join('')}</div>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? '✓ Hoy no ves banners' : '🎁 Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   conectar($('#ajL').parentElement, 'libro');

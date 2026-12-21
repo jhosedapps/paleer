@@ -6,6 +6,7 @@ import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
 import * as dicc from './dicc.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
+import { icono } from './iconos.js';
 import { entreCapitulos } from './ads.js';
 import * as stats from './stats.js';
 
@@ -47,7 +48,7 @@ async function cargarCap(ch, p = 0) {
   const c = it.caps[ch];
   const ult = ch >= it.caps.length - 1;
   tx.innerHTML = `<h2 class="cht">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
-    <div class="chend" data-fin><p>${ult ? 'Fin del libro' : 'Fin del capítulo'}</p>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">💬 Comentarios del capítulo</button>' : ''}</div>`;
+    <div class="chend" data-fin><p>${ult ? 'Fin del libro' : 'Fin del capítulo'}</p>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
   const prim = tx.children[1];
   const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   if (prim && /^H[1-4]$/.test(prim.tagName) && norm(prim.textContent) === norm(c.t)) prim.remove();

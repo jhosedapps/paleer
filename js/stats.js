@@ -55,11 +55,11 @@ export function retos() {
   const delMes = Object.values(S.obras).filter(o => (o.ultimo || '').startsWith(m) && o.origen === 'catalogo');
   const { racha } = resumen();
   return [
-    { ico: '📅', t: 'Lee 10 días este mes', v: dias.length, meta: 10 },
-    { ico: '📖', t: 'Termina 15 capítulos', v: (S.capsMes || {})[m] || 0, meta: 15 },
-    { ico: '⏱️', t: 'Suma 3 horas de lectura', v: Math.floor(seg / 60), meta: 180, fmt: v => fmtTiempo(v * 60) },
-    { ico: '🔥', t: 'Racha de 7 días seguidos', v: racha, meta: 7 },
-    { ico: '🌎', t: 'Lee un clásico latinoamericano', v: delMes.some(o => LATAM.includes((o.id || '').replace('cat-', ''))) ? 1 : 0, meta: 1 },
-    { ico: '🎨', t: 'Lee un cómic libre', v: delMes.some(o => o.tipo === 'comic') ? 1 : 0, meta: 1 }
+    { ico: 'calendario', t: '10 días', d: 'Lee 10 días distintos este mes', v: dias.length, meta: 10 },
+    { ico: 'libro', t: '15 capítulos', d: 'Termina 15 capítulos', v: (S.capsMes || {})[m] || 0, meta: 15 },
+    { ico: 'reloj', t: '3 horas', d: 'Suma 3 horas de lectura', v: Math.floor(seg / 60), meta: 180, fmt: v => fmtTiempo(v * 60) },
+    { ico: 'llama', t: 'Racha de 7', d: 'Lee 7 días seguidos', v: racha, meta: 7 },
+    { ico: 'mundo', t: 'Clásico latino', d: 'Lee un clásico latinoamericano', v: delMes.some(o => LATAM.includes((o.id || '').replace('cat-', ''))) ? 1 : 0, meta: 1 },
+    { ico: 'paleta', t: 'Cómic libre', d: 'Lee un cómic libre', v: delMes.some(o => o.tipo === 'comic') ? 1 : 0, meta: 1 }
   ].map(r => ({ ...r, v: Math.min(r.v, r.meta), hecho: r.v >= r.meta }));
 }
