@@ -95,3 +95,10 @@ insert into public.encuestas (id, pregunta, opciones) values (
   'clasico-enero-2027', '¿Qué clásico agregamos en enero?',
   '["María, de Jorge Isaacs (Colombia)", "Aves sin nido, de Clorinda Matto de Turner (Perú)", "Cumandá, de Juan León Mera (Ecuador)", "El matadero, de Esteban Echeverría (Argentina)"]'
 ) on conflict (id) do nothing;
+
+-- ---------- Permisos (los proyectos nuevos de Supabase no los dan solos; RLS sigue mandando) ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.comentarios, public.encuestas to anon, authenticated;
+grant insert, delete on public.comentarios to authenticated;
+grant insert on public.reportes to authenticated;
+grant select, insert, update on public.votos to authenticated;
