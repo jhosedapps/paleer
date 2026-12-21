@@ -7,6 +7,7 @@ import { abrirComic, cerrarComic } from './manga.js';
 import { abrirLibro, cerrarLibro } from './libro.js';
 import * as stats from './stats.js';
 import { slot } from './ads.js';
+import * as nube from './nube.js';
 
 const view = $('#view');
 let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
@@ -402,10 +403,30 @@ async function guardarPend() {
 }
 
 /* ---------- Comunidad ---------- */
+async function pintarVotos() {
+  const sec = $('#votos'); if (!sec) return;
+  try {
+    const es = await nube.encuestas(); if (!es.length || !$('#votos')) return;
+    const e = es[0];
+    const [res, mio] = await Promise.all([nube.resultados(e.id), nube.miVoto(e.id).catch(() => null)]);
+    const cuenta = e.opciones.map((_, i) => +(res.find(r => r.opcion === i)?.votos || 0)), total = cuenta.reduce((a, b) => a + b, 0);
+    sec.innerHTML = `<div class="sh"><h2>Vota</h2><small class="meta">${total === 1 ? '1 voto' : total + ' votos'} · un voto por persona, gratis</small></div>
+      <div class="encuesta"><b>${esc(e.pregunta)}</b>
+      ${e.opciones.map((o, i) => `<button class="opc ${mio === i ? 'mia' : ''}" data-op="${i}"><i style="width:${mio !== null && total ? Math.round(cuenta[i] / total * 100) : 0}%"></i><span>${esc(o)}</span>${mio !== null ? `<small>${total ? Math.round(cuenta[i] / total * 100) : 0}%</small>` : ''}</button>`).join('')}
+      <p class="meta" style="font-size:13px;margin:8px 0 0">${mio !== null ? 'Ya votaste. Puedes cambiar tu voto mientras la votación siga abierta.' : 'Toca una opción para votar. Verás los resultados después de votar.'}</p></div>`;
+    sec.onclick = async ev => {
+      const b = ev.target.closest('[data-op]'); if (!b) return;
+      sec.querySelectorAll('.opc').forEach(x => x.disabled = true);
+      try { await nube.votar(e.id, +b.dataset.op); toast('¡Voto guardado!'); } catch { toast('No se pudo votar. Revisa tu conexión'); }
+      pintarVotos();
+    };
+  } catch { sec.innerHTML = ''; }
+}
 function vComunidad() {
   const rs = stats.retos(), hechos = rs.filter(r => r.hecho).length;
   const mes = MESES[new Date().getMonth()];
   view.innerHTML = `<div class="wrap">
+    <section class="votos" id="votos"></section>
     <section class="retos"><div class="sh"><h2>Retos de ${mes}</h2><small class="meta">${hechos} de ${rs.length} logrados</small></div>
       <p class="meta" style="margin-top:-4px">Se cuentan solo en este dispositivo, sin cuenta. Cada mes empiezan de nuevo.</p>
       <div class="rlist">${rs.map(r => `<div class="reto ${r.hecho ? 'ok' : ''}"><span class="ri">${r.hecho ? '✓' : r.ico}</span><div><b>${esc(r.t)}</b>
@@ -422,6 +443,7 @@ function vComunidad() {
       <div class="feat"><b>Comentarios en la viñeta</b><span>Comenta un párrafo o una viñeta exacta, sin spoilers del resto.</span></div>
       <div class="feat"><b>Retos y concursos</b><span>Retos de lectura y concursos mensuales para creadores latinos.</span></div>
     </div></div></div>`;
+  pintarVotos();
 }
 
 /* ---------- Perfil ---------- */

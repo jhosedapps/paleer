@@ -2,6 +2,7 @@
 import { $, esc, store, toast, entrarLector, salirLector, openSheet, closeSheet } from './util.js';
 import * as ocr from './ocr.js';
 import * as tr from './traducir.js';
+import { abrirComentarios } from './comentarios.js';
 import { DB } from './db.js';
 import { aj, guardar } from './ajustes.js';
 import * as stats from './stats.js';
@@ -45,7 +46,7 @@ export function cerrarComic() {
 }
 function endHTML() {
   const s = R.s, last = R.ch >= s.chapters.length - 1;
-  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div></div>`;
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${s.obra ? '<button data-act="coment" style="margin-top:12px">💬 Comentarios del capítulo</button>' : ''}</div>`;
 }
 function render(restore) {
   quitarTraduccion();
@@ -85,7 +86,7 @@ function go(d) {
   if (p >= n) { R.end = true; showPage(); return; }
   R.page = p; showPage();
 }
-function act(a) { if (a === 'next') abrirComic(R.s, R.ch + 1, 0); else if (a === 'close') cerrarComic(); }
+function act(a) { if (a === 'coment') abrirComentarios(R.s.obra, R.ch, R.s.chapters[R.ch].name); else if (a === 'next') abrirComic(R.s, R.ch + 1, 0); else if (a === 'close') cerrarComic(); }
 function showUI() { $('#rd').classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => $('#rd').classList.add('hide'), 2800); }
 function toggleUI() { if ($('#rd').classList.contains('hide')) showUI(); else { clearTimeout(hideT); $('#rd').classList.add('hide'); } }
 function applyFil() { const r = $('#rd'); r.classList.remove('f-noche', 'f-sepia'); if (aj.comic.filtro !== 'normal') r.classList.add('f-' + aj.comic.filtro); $('#rFil').textContent = 'Filtro: ' + aj.comic.filtro; }

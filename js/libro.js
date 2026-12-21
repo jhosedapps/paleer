@@ -5,6 +5,7 @@ import { DB } from './db.js';
 import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
 import * as dicc from './dicc.js';
 import * as tr from './traducir.js';
+import { abrirComentarios } from './comentarios.js';
 import * as stats from './stats.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
@@ -45,7 +46,7 @@ async function cargarCap(ch, p = 0) {
   const c = it.caps[ch];
   const ult = ch >= it.caps.length - 1;
   tx.innerHTML = `<h2 class="cht">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
-    <div class="chend" data-fin><p>${ult ? 'Fin del libro' : 'Fin del capítulo'}</p>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}</div>`;
+    <div class="chend" data-fin><p>${ult ? 'Fin del libro' : 'Fin del capítulo'}</p>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">💬 Comentarios del capítulo</button>' : ''}</div>`;
   const prim = tx.children[1];
   const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   if (prim && /^H[1-4]$/.test(prim.tagName) && norm(prim.textContent) === norm(c.t)) prim.remove();
@@ -198,7 +199,8 @@ function editarNota(n) {
 }
 tx.addEventListener('click', e => {
   const nav = e.target.closest('[data-nav]');
-  if (nav) { const a = nav.dataset.nav; if (a === 'next') { capLeido(); cargarCap(B.ch + 1); } else if (a === 'prev') cargarCap(B.ch - 1); else cerrarLibro(); return; }
+  if (nav) { const a = nav.dataset.nav; if (a === 'coment') abrirComentarios(B.it.obra, B.ch, B.it.caps[B.ch].t);
+    else if (a === 'next') { capLeido(); cargarCap(B.ch + 1); } else if (a === 'prev') cargarCap(B.ch - 1); else cerrarLibro(); return; }
   const m = e.target.closest('mark[data-n]');
   if (m && getSelection().isCollapsed) { hlSel = B.notas.find(n => n.id === m.dataset.n); if (hlSel) { selBar.hidden = true; posicionar(hlBar, m.getBoundingClientRect()); } return; }
   if (getSelection().isCollapsed) { ocultarSel(); bk.classList.toggle('hide'); }
