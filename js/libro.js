@@ -4,6 +4,7 @@ import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal, e
 import { DB } from './db.js';
 import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
 import * as dicc from './dicc.js';
+import * as tr from './traducir.js';
 import * as stats from './stats.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
@@ -177,6 +178,7 @@ selBar.addEventListener('click', async e => {
   const b = e.target.closest('[data-sel]'); if (!b || !sel) return;
   const a = b.dataset.sel, s = sel;
   if (a === 'def') { definir(s.texto); }
+  else if (a === 'tr') { traducirSel(s.texto); }
   else if (a === 'copy') { try { await navigator.clipboard.writeText(s.texto); toast('Copiado'); } catch { toast('No se pudo copiar'); } }
   else if (a === 'hl') { await nuevaNota(s, getComputedStyle(b).getPropertyValue('--c').trim()); }
   else if (a === 'note') { const n = await nuevaNota(s, '#7c5cff'); editarNota(n); }
@@ -214,6 +216,36 @@ async function definir(palabra) {
   const box = openSheet(`<div id="dRes"><p class="meta">Buscando «${esc(w)}»…</p></div>`);
   try { box.querySelector('#dRes').innerHTML = dicc.html(await dicc.buscar(w)); }
   catch { box.querySelector('#dRes').innerHTML = '<p class="meta">No se pudo abrir el diccionario. Si es la primera vez, necesitas internet para descargarlo.</p>'; }
+}
+
+/* ---------- traducir (en el dispositivo) ---------- */
+async function traducirSel(texto) {
+  if (!tr.motor()) {
+    openSheet(`<h3>Traducir</h3><p class="meta">Este navegador no puede traducir dentro del dispositivo. Funciona en la app de Android de Pa'leer y en Chrome de computador.</p>`);
+    return;
+  }
+  const box = openSheet(`<h3>Traducir al español</h3>
+    <p class="trsrc">${esc(texto.length > 600 ? texto.slice(0, 600) + '…' : texto)}</p>
+    <label class="meta trde">Idioma original <select id="trDe"></select></label>
+    <div id="trRes" class="trres"><p class="meta">Traduciendo…</p></div>
+    <p class="meta" style="font-size:13px">Se traduce en tu dispositivo: el texto no se envía a ningún servidor. La primera vez se descarga el idioma; luego funciona sin internet.</p>`);
+  const sel = box.querySelector('#trDe'), res = box.querySelector('#trRes');
+  let de = await tr.detectar(texto) || aj.libro.idioma || 'en';
+  if (de === 'es') { res.innerHTML = '<p class="meta">Este texto ya parece estar en español. Si no es así, elige el idioma original.</p>'; }
+  const ops = { ...tr.IDIOMAS }; if (!ops[de] && de !== 'es') ops[de] = de.toUpperCase();
+  sel.innerHTML = Object.entries(ops).map(([k, v]) => `<option value="${k}" ${k === de ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  const correr = async () => {
+    de = sel.value; aj.libro.idioma = de; guardar('libro');
+    res.innerHTML = '<p class="meta">Traduciendo…</p>';
+    try {
+      const t = await tr.traducir(texto, de, p => { res.innerHTML = `<p class="meta">Descargando el idioma… ${Math.round(p * 100)}%</p>`; });
+      res.innerHTML = `<p>${esc(t)}</p>`;
+    } catch (e) {
+      res.innerHTML = `<p class="meta">${e.message === 'idioma' ? 'Ese idioma no está disponible para traducir en este dispositivo.' : 'No se pudo traducir. Si es la primera vez con este idioma, necesitas internet para descargarlo.'}</p>`;
+    }
+  };
+  sel.onchange = correr;
+  if (de !== 'es') correr();
 }
 
 /* ---------- marcadores ---------- */
