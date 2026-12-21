@@ -39,3 +39,7 @@ Todos los campos son opcionales. `llave` es una llave Bre-B, que se paga desde N
 ## Creadores
 
 Los creadores van en `catalogo.creadores` (`id`, `nombre`, `pais`, `bio`, `foto`, `redes`, `apoyo`). Una obra se enlaza con `"creador": "<id>"` y `"origen": "creador"` para salir en la fila «Creadores latinos». Si la obra no tiene `apoyo`, usa el del creador. Página: `#/creador/<id>`.
+
+## App de Android
+
+La app de Android es la misma web empaquetada con Capacitor (`appId` me.beltec.paleer). `npm run android` copia la web a `www/` y sincroniza; `npm run apk` arma un APK de prueba (necesita Android SDK y JDK 21). En GitHub, la acción «APK de prueba (Android)» lo arma sola y deja el APK para descargar. La voz alta usa la voz nativa de Android vía `js/tts-nativo.js`. Todavía sin anuncios ni firma para Google Play.

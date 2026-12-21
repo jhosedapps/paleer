@@ -257,8 +257,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- lectura en voz alta (voz del dispositivo, gratis) ----------
-   En la app de Android (Capacitor) speechSynthesis no existe en el WebView:
-   ahí se cambiará este motor por @capacitor-community/text-to-speech detrás de la misma interfaz. */
+   En la app de Android, js/tts-nativo.js pone la voz nativa detrás de la misma API. */
 const VELS = [0.8, 1, 1.2, 1.5, 1.8];
 const voz = {
   activo: false, pausado: false, i: 0, partes: [], k: 0, tok: 0,

@@ -1,4 +1,5 @@
 import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector } from './util.js';
+import './tts-nativo.js';
 import { DB } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar } from './ajustes.js';
 import * as imp from './importar.js';

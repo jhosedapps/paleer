@@ -1,0 +1,7 @@
+{
+  "appId": "me.beltec.paleer",
+  "appName": "Pa'leer",
+  "webDir": "www",
+  "backgroundColor": "#0a0a0f",
+  "android": { "allowMixedContent": false }
+}

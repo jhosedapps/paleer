@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pa\'leer</string>
+    <string name="title_activity_main">Pa\'leer</string>
+    <string name="package_name">me.beltec.paleer</string>
+    <string name="custom_url_scheme">me.beltec.paleer</string>
+</resources>

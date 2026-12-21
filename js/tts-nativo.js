@@ -1,0 +1,21 @@
+/* En la app de Android (Capacitor) el WebView no trae speechSynthesis.
+   Este archivo imita esa API con @capacitor-community/text-to-speech,
+   así el lector (js/libro.js) usa el mismo código en web y en Android. */
+const C = window.Capacitor, P = C?.Plugins?.TextToSpeech;
+if (C?.isNativePlatform?.() && P) {
+  let voces = []; const avisos = new Set(); let actual = null;
+  P.getSupportedVoices().then(r => { voces = (r.voices || []).map((v, i) => ({ ...v, i })); avisos.forEach(f => f()); }).catch(() => {});
+  class Frase { constructor(text) { this.text = text; this.lang = 'es-419'; this.rate = 1; this.voice = null; this.onend = null; this.onerror = null; } }
+  window.SpeechSynthesisUtterance = Frase;
+  window.speechSynthesis = {
+    getVoices: () => voces,
+    addEventListener: (ev, f) => { if (ev === 'voiceschanged') avisos.add(f); },
+    speak(u) {
+      actual = u;
+      P.speak({ text: u.text, lang: u.lang, rate: u.rate, ...(u.voice ? { voice: u.voice.i } : {}), category: 'playback' })
+        .then(() => { if (!u.cancelada) u.onend?.({}); })
+        .catch(e => { if (!u.cancelada) u.onerror?.({ error: String(e?.message || e) }); });
+    },
+    cancel() { if (actual) actual.cancelada = true; actual = null; P.stop().catch(() => {}); }
+  };
+}
