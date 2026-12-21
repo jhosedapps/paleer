@@ -58,3 +58,7 @@ export async function miVoto(id) {
 }
 export const votar = (id, opcion) =>
   conToken('/rest/v1/votos?on_conflict=encuesta,autor', { metodo: 'POST', cuerpo: { encuesta: id, opcion }, prefer: 'resolution=merge-duplicates' });
+
+/* Impresiones de anuncios por obra/creador (para repartir ganancias) */
+export const impresion = (obra, creador, tipo) =>
+  conToken('/rest/v1/impresiones', { metodo: 'POST', cuerpo: { obra, creador, tipo } });

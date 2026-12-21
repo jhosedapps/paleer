@@ -102,3 +102,29 @@ grant select on public.comentarios, public.encuestas to anon, authenticated;
 grant insert, delete on public.comentarios to authenticated;
 grant insert on public.reportes to authenticated;
 grant select, insert, update on public.votos to authenticated;
+
+-- ---------- Impresiones de anuncios por obra/creador (para repartir ganancias) ----------
+-- Solo obras del catálogo. Consulta del mes:
+--   select obra, creador, tipo, count(*) from impresiones where creado >= date_trunc('month', now()) group by 1, 2, 3 order by 4 desc;
+create table if not exists public.impresiones (
+  id bigint generated always as identity primary key,
+  obra text not null check (obra ~ '^[a-z0-9-]{2,60}$'),
+  creador text check (creador is null or creador ~ '^[a-z0-9-]{2,60}$'),
+  tipo text not null check (tipo in ('intersticial', 'bonificado', 'banner')),
+  autor uuid not null default auth.uid() references auth.users on delete cascade,
+  creado timestamptz not null default now()
+);
+alter table public.impresiones enable row level security;
+drop policy if exists "registrar impresion" on public.impresiones;
+create policy "registrar impresion" on public.impresiones for insert to authenticated with check (autor = auth.uid());
+grant insert on public.impresiones to authenticated;
+-- Contra trampas: máximo una impresión por persona cada 60 segundos
+create or replace function public.limitar_impresiones() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from impresiones where autor = new.autor and creado > now() - interval '60 seconds') then
+    raise exception 'Demasiado seguido';
+  end if;
+  return new;
+end $$;
+drop trigger if exists limitar_impresiones on public.impresiones;
+create trigger limitar_impresiones before insert on public.impresiones for each row execute function public.limitar_impresiones();

@@ -6,6 +6,7 @@ import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
 import * as dicc from './dicc.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
+import { entreCapitulos } from './ads.js';
 import * as stats from './stats.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
@@ -200,7 +201,7 @@ function editarNota(n) {
 tx.addEventListener('click', e => {
   const nav = e.target.closest('[data-nav]');
   if (nav) { const a = nav.dataset.nav; if (a === 'coment') abrirComentarios(B.it.obra, B.ch, B.it.caps[B.ch].t);
-    else if (a === 'next') { capLeido(); cargarCap(B.ch + 1); } else if (a === 'prev') cargarCap(B.ch - 1); else cerrarLibro(); return; }
+    else if (a === 'next') { capLeido(); entreCapitulos(B.it).finally(() => cargarCap(B.ch + 1)); } else if (a === 'prev') cargarCap(B.ch - 1); else cerrarLibro(); return; }
   const m = e.target.closest('mark[data-n]');
   if (m && getSelection().isCollapsed) { hlSel = B.notas.find(n => n.id === m.dataset.n); if (hlSel) { selBar.hidden = true; posicionar(hlBar, m.getBoundingClientRect()); } return; }
   if (getSelection().isCollapsed) { ocultarSel(); bk.classList.toggle('hide'); }

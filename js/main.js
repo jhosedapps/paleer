@@ -6,7 +6,7 @@ import * as imp from './importar.js';
 import { abrirComic, cerrarComic } from './manga.js';
 import { abrirLibro, cerrarLibro } from './libro.js';
 import * as stats from './stats.js';
-import { slot, enRuta } from './ads.js';
+import { slot, enRuta, hayBonificado, verBonificado } from './ads.js';
 import * as nube from './nube.js';
 
 const view = $('#view');
@@ -213,7 +213,7 @@ async function asegurarObra(id) {
         }
         chs.push({ name: e.t, pages });
       }
-      it = await imp.guardarComic(chs, { titulo: o.titulo, origen: 'catalogo', extra: { id: 'cat-' + id, obra: id, portada: o.portada, autor: o.autor, kind: 'comic', dir: 'ltr', mode: 'vertical' } });
+      it = await imp.guardarComic(chs, { titulo: o.titulo, origen: 'catalogo', extra: { id: 'cat-' + id, obra: id, creador: o.creador || null, portada: o.portada, autor: o.autor, kind: 'comic', dir: 'ltr', mode: 'vertical' } });
       closeModal(); await cargarItems(); return it;
     } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
   }
@@ -221,7 +221,7 @@ async function asegurarObra(id) {
     const r = await fetch(o.archivo); if (!r.ok) throw new Error('red');
     const d = await r.json();
     m.querySelector('.pbar i').style.width = '80%';
-    it = await imp.guardarLibro({ id: 'cat-' + id, titulo: o.titulo, autor: o.autor, caps: d.capitulos.map(c => ({ t: c.t, h: c.h })) }, null, 'Clásico', { origen: 'catalogo', item: { obra: id, portada: o.portada } });
+    it = await imp.guardarLibro({ id: 'cat-' + id, titulo: o.titulo, autor: o.autor, caps: d.capitulos.map(c => ({ t: c.t, h: c.h })) }, null, 'Clásico', { origen: 'catalogo', item: { obra: id, creador: o.creador || null, portada: o.portada } });
     closeModal(); await cargarItems(); return it;
   } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
 }
@@ -472,13 +472,14 @@ function vPerfil() {
     <div class="badges">${insignias.map(([i, t, on]) => `<div class="bdg ${on ? 'on' : ''}"><i>${i}</i><span>${t}</span></div>`).join('')}</div>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links"><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? '✓ Hoy no ves banners' : '🎁 Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   conectar($('#ajL').parentElement, 'libro');
   conectar($('#ajC').parentElement, 'comic');
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
     if (a === 'ayuda') ayuda(); else if (a === 'guia') tour(); else if (a === 'creditos') creditos();
     else if (a === 'borrar') {
       const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
