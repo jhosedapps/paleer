@@ -342,3 +342,6 @@ a.autor:hover{color:#fff;border-color:var(--acc,#7c5cff)}
 .opc span{position:relative;flex:1}
 .opc small{position:relative;font-weight:700}
 .opc.mia{border-color:#7c5cff}
+
+/* Espacio para el banner de AdMob (app de Android) */
+body.con-banner #view{padding-bottom:70px}

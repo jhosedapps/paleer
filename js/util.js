@@ -56,17 +56,19 @@ let lectorAbierto = null, ignorarPop = false;
 export function entrarLector(cerrar) {
   if (!lectorAbierto) history.pushState({ paleerLector: 1 }, '');
   lectorAbierto = cerrar;
+  dispatchEvent(new CustomEvent('paleer:lector', { detail: true }));
 }
 export function salirLector() {
   if (!lectorAbierto) return;
   lectorAbierto = null;
+  dispatchEvent(new CustomEvent('paleer:lector', { detail: false }));
   if (history.state?.paleerLector) { ignorarPop = true; history.back(); }
 }
-export function olvidarLector() { lectorAbierto = null; }
+export function olvidarLector() { lectorAbierto = null; dispatchEvent(new CustomEvent('paleer:lector', { detail: false })); }
 addEventListener('popstate', () => {
   if (ignorarPop) { ignorarPop = false; return; }
   if (!lectorAbierto) return;
   if (!$('#sheet').hidden) closeSheet();
   if (!$('#modal').hidden) closeModal();
-  const f = lectorAbierto; lectorAbierto = null; f();
+  const f = lectorAbierto; lectorAbierto = null; dispatchEvent(new CustomEvent('paleer:lector', { detail: false })); f();
 });

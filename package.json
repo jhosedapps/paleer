@@ -9,6 +9,7 @@
     "apk": "npm run android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^9.1.2",
     "@capacitor-community/text-to-speech": "^9.0.0",
     "@capacitor-mlkit/language-identification": "^9.0.0",
     "@capacitor-mlkit/text-recognition": "^9.0.0",

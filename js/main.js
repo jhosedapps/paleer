@@ -6,7 +6,7 @@ import * as imp from './importar.js';
 import { abrirComic, cerrarComic } from './manga.js';
 import { abrirLibro, cerrarLibro } from './libro.js';
 import * as stats from './stats.js';
-import { slot } from './ads.js';
+import { slot, enRuta } from './ads.js';
 import * as nube from './nube.js';
 
 const view = $('#view');
@@ -545,6 +545,7 @@ async function render() {
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
   const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil' }[ruta] || 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
+  enRuta(ruta || 'explorar');
   if (ruta === 'leer' && arg) { history.replaceState(null, '', '#/obra/' + arg); await vObra(decodeURIComponent(arg)); leerObra(decodeURIComponent(arg)); return; }
   if (ruta === 'obra') await vObra(decodeURIComponent(arg));
   else if (ruta === 'creador') vCreador(decodeURIComponent(arg));
