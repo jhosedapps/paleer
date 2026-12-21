@@ -92,7 +92,7 @@ main{outline:none;padding-bottom:64px}
 .dh{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:36px;align-items:end}
 @media(max-width:640px){.dh{grid-template-columns:120px minmax(0,1fr);gap:18px}}
 .dh h1{font-size:clamp(28px,5vw,56px);margin:6px 0 8px;overflow-wrap:anywhere}
-.dh .kind{color:var(--acc2);font-weight:600}
+.dh .kind,.crh .kind{color:var(--acc2);font-weight:600}
 .syn{max-width:65ch;margin:22px 0 0;font-size:17px;opacity:.9}
 .opts{display:flex;flex-wrap:wrap;gap:14px;margin:22px 0}
 .opts label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -284,3 +284,15 @@ button.apoyar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 .apo-qr{display:flex;justify-content:center;margin:14px 0}
 .apo-qr img{width:220px;max-width:70vw;background:#fff;border-radius:12px;padding:10px}
 .apo-aviso{font-size:13px;margin-top:18px}
+
+/* Creadores */
+a.autor{color:inherit;text-decoration:none;border-bottom:1px dashed rgba(255,255,255,.35)}
+a.autor:hover{color:#fff;border-color:var(--acc,#7c5cff)}
+.crea{padding-top:20px}
+.crh{display:flex;gap:22px;align-items:flex-start;margin:18px 0 10px}
+.crh h1{margin:4px 0}
+.crh .av{flex:none;width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#3b2a99);display:grid;place-items:center;font-size:40px;font-weight:800;overflow:hidden}
+.crh .av img{width:100%;height:100%;object-fit:cover}
+.crreq{padding-left:18px;line-height:1.5}
+.crreq li{margin:8px 0}
+@media (max-width:600px){.crh{flex-direction:column;gap:12px}.crh .av{width:72px;height:72px;font-size:30px}}

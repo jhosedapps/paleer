@@ -178,10 +178,7 @@
    "licencia": "CC BY 4.0",
    "fuente": "peppercarrot.com",
    "credito": "Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de México hecha por la comunidad de Pepper&Carrot. Imágenes reducidas para leer en el celular.",
-   "apoyo": {
-    "enlace": "https://www.peppercarrot.com/es/support/index.html",
-    "nota": "David Revoy vive de los aportes de sus lectores. Su cómic es libre gracias a ellos."
-   }
+   "creador": "david-revoy"
   },
   {
    "id": "cuentos-quiroga",
@@ -499,5 +496,19 @@
   }
  ],
  "masLeidos": [],
- "creadores": []
+ "creadores": [
+  {
+   "id": "david-revoy",
+   "nombre": "David Revoy",
+   "pais": "Francia",
+   "bio": "Ilustrador francés. Publica Pepper&Carrot libre y gratis desde 2014, y vive de los aportes de sus lectores.",
+   "redes": {
+    "web": "https://www.peppercarrot.com/es/"
+   },
+   "apoyo": {
+    "enlace": "https://www.peppercarrot.com/es/support/index.html",
+    "nota": "David Revoy vive de los aportes de sus lectores. Su cómic es libre gracias a ellos."
+   }
+  }
+ ]
 }

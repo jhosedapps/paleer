@@ -35,3 +35,7 @@ Una obra del catálogo puede llevar `apoyo` en `data/catalogo.json`. Si lo tiene
 ```
 
 Todos los campos son opcionales. `llave` es una llave Bre-B, que se paga desde Nequi, Daviplata o cualquier banco. El aporte va directo al creador: Pa'leer no cobra comisión, no procesa pagos y no guarda saldos.
+
+## Creadores
+
+Los creadores van en `catalogo.creadores` (`id`, `nombre`, `pais`, `bio`, `foto`, `redes`, `apoyo`). Una obra se enlaza con `"creador": "<id>"` y `"origen": "creador"` para salir en la fila «Creadores latinos». Si la obra no tiene `apoyo`, usa el del creador. Página: `#/creador/<id>`.

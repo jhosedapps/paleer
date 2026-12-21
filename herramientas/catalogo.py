@@ -46,6 +46,10 @@ if eps:
         episodios=[dict(t=f"Episodio {e['n']}: {TIT[e['n']-1]}", paginas=[f"data/comics/pepper-carrot/{p}" for p in e['paginas']]) for e in eps],
         licencia="CC BY 4.0", fuente="peppercarrot.com",
         credito="Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de México hecha por la comunidad de Pepper&Carrot. Imágenes reducidas para leer en el celular.",
+        creador="david-revoy"))
+    cat["creadores"].append(dict(id="david-revoy", nombre="David Revoy", pais="Francia",
+        bio="Ilustrador francés. Publica Pepper&Carrot libre y gratis desde 2014, y vive de los aportes de sus lectores.",
+        redes=dict(web="https://www.peppercarrot.com/es/"),
         apoyo=dict(enlace="https://www.peppercarrot.com/es/support/index.html", nota="David Revoy vive de los aportes de sus lectores. Su cómic es libre gracias a ellos.")))
 json.dump(cat, open(f"{out}/catalogo.json", 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(cat['obras']), 'obras')

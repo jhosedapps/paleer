@@ -92,8 +92,8 @@ async function vExplorar() {
     ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
     ${fila('Clásicos de España', obras.filter(o => o.region === 'espana').map(o => tarjetaObra(o)))}
     ${fila('Para leer en un rato', obras.filter(o => o.tipo !== 'comic' && o.palabras < 60000).sort((a, b) => a.palabras - b.palabras).map(o => tarjetaObra(o, dur(o))))}
-    ${catalogo.creadores?.length ? fila('Creadores latinos', catalogo.creadores.map(c => tarjetaObra(c))) : `
-    <section class="shelf"><div class="promo"><div><h3>Creadores latinos, muy pronto</h3><p>Aquí vas a encontrar cómics, manga y novelas hechos en Latinoamérica, gratis para leer y con un botón para apoyar a quien los crea. Nunca se cobra por capítulos.</p></div><span class="chip" style="background:rgba(124,92,255,.25);color:#cfc6ff;font-weight:700">Próximamente</span></div></section>`}
+    ${obras.some(o => o.origen === 'creador') ? fila('Creadores latinos', obras.filter(o => o.origen === 'creador').map(o => tarjetaObra(o))) : `
+    <section class="shelf"><div class="promo"><div><h3>Creadores latinos, muy pronto</h3><p>Aquí vas a encontrar cómics, manga y novelas hechos en Latinoamérica, gratis para leer y con un botón para apoyar a quien los crea. Nunca se cobra por capítulos.</p><button data-soycreador style="margin-top:12px">¿Eres creador? Mira cómo publicar</button></div><span class="chip" style="background:rgba(124,92,255,.25);color:#cfc6ff;font-weight:700">Próximamente</span></div></section>`}
     ${slot('explorar')}
     <section class="shelf"><div class="sh"><h2>Todo el catálogo</h2><small class="meta">${plural(lista.length, 'obra')} · gratis y legales</small></div>
       <div class="genres" id="gen">${generos.map(g => `<button class="${g === genero ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
@@ -101,6 +101,7 @@ async function vExplorar() {
     </section>
     <p class="lic">Todo el catálogo es de dominio público o tiene licencia libre. Textos de Project Gutenberg, cómics de autores que permiten compartirlos y portadas con pinturas de dominio público de Wikimedia Commons.</p>
   </div>`;
+  view.querySelector('[data-soycreador]')?.addEventListener('click', soyCreador);
   $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
   pintarPortadas(view);
 }
@@ -118,14 +119,16 @@ async function vObra(id) {
     ? o.episodios.map((e, i) => { const c = it?.chapters[i]; return `<li><button data-ch="${i}" class="${c?.read ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(e.t)}</span><small>${e.paginas.length} págs${c?.read ? ' · leído' : ''}</small></button></li>`; }).join('')
     : it ? it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round(c.n / 230)) + ' min'}</small></button></li>`).join('') : '';
   const cp = o.creditoPortada;
+  const cr = creador(o.creador);
+  const apoyo = o.apoyo || cr?.apoyo;
   view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(o.portada)}')"></div><div class="wrap">
     <button class="back" data-back>← Volver</button>
     <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
       <span class="kind">${comic ? 'Cómic libre' : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
       <h1>${esc(o.titulo)}</h1>
-      <p class="meta" style="margin:0 0 16px;font-size:18px">${esc(o.autor)}</p>
+      <p class="meta" style="margin:0 0 16px;font-size:18px">${cr ? `<a class="autor" href="#/creador/${esc(cr.id)}">${esc(o.autor)} ›</a>` : esc(o.autor)}</p>
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.round(horas * 60) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
-      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${o.apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
+      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${lista ? `<ul class="chs">${lista}</ul>` : ''}
@@ -133,8 +136,42 @@ async function vObra(id) {
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, Wikimedia Commons).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
-  view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar(o));
+  view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
+}
+
+/* ---------- Creadores ---------- */
+const creador = id => id ? (catalogo.creadores || []).find(c => c.id === id) : null;
+function vCreador(id) {
+  const c = creador(id); if (!c) return vNoExiste();
+  const suyas = catalogo.obras.filter(o => o.creador === c.id);
+  const redes = Object.entries(c.redes || {}).filter(([, u]) => /^https:\/\//.test(u));
+  view.innerHTML = `<div class="wrap crea">
+    <button class="back" data-back>← Volver</button>
+    <div class="crh"><div class="av">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : esc((c.nombre || '?')[0])}</div><div>
+      <span class="kind">Creador · ${esc(c.pais || '')}</span><h1>${esc(c.nombre)}</h1>
+      ${c.bio ? `<p class="syn" style="margin:6px 0 12px">${esc(c.bio)}</p>` : ''}
+      <div class="row">${c.apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar a ${esc(c.nombre)}</button>` : ''}
+      ${redes.map(([r, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><button class="ghost">${esc(r[0].toUpperCase() + r.slice(1))}</button></a>`).join('')}</div>
+    </div></div>
+    <section class="shelf"><div class="sh"><h2>Sus obras en Pa'leer</h2><small class="meta">${plural(suyas.length, 'obra')}</small></div>
+    <div class="grid">${suyas.map(o => tarjetaObra(o)).join('')}</div></section>
+  </div>`;
+  view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
+  view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ titulo: suyas[0]?.titulo || c.nombre, autor: c.nombre, apoyo: c.apoyo }));
+}
+function soyCreador() {
+  openModal(`<h2>Publica tu obra en Pa'leer</h2>
+    <p class="meta">Estamos armando el espacio para creadores latinos de cómic, manga, manhwa y novela.</p>
+    <ul class="crreq">
+      <li><b>Tu obra, tus derechos.</b> Solo obras propias o con permiso de todos sus autores. Nada de fan-traducciones ni escaneos.</li>
+      <li><b>Gratis para leer.</b> Nunca se cobra por capítulos.</li>
+      <li><b>Apoyo directo.</b> Tus lectores te apoyan con tu llave Bre-B (Nequi, Daviplata o tu banco). El 100% es para ti.</li>
+      <li><b>Sigues siendo dueño.</b> Puedes retirar tu obra cuando quieras.</li>
+    </ul>
+    <p class="meta">Muy pronto podrás enviar tu obra desde aquí. Mientras tanto, búscanos en redes como Pa'leer.</p>
+    <div class="row" style="justify-content:flex-end"><button class="pri" data-cerrar>Entendido</button></div>`);
+  $('#mbox [data-cerrar]').onclick = closeModal;
 }
 
 /* ---------- Apoyar al autor ----------
@@ -472,11 +509,13 @@ let primera = true, pendiente = null;
 async function render() {
   const h = location.hash.replace(/^#\/?/, '');
   const [ruta, arg] = h.split('/');
+  if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
-  const tab = { explorar: 'explorar', obra: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil' }[ruta] || 'explorar';
+  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil' }[ruta] || 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   if (ruta === 'leer' && arg) { history.replaceState(null, '', '#/obra/' + arg); await vObra(decodeURIComponent(arg)); leerObra(decodeURIComponent(arg)); return; }
   if (ruta === 'obra') await vObra(decodeURIComponent(arg));
+  else if (ruta === 'creador') vCreador(decodeURIComponent(arg));
   else if (ruta === 'item') await vItem(decodeURIComponent(arg));
   else if (ruta === 'biblioteca') await vBiblioteca();
   else if (ruta === 'comunidad') vComunidad();
