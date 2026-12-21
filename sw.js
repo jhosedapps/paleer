@@ -1,0 +1,39 @@
+/* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
+const VERSION = 'paleer-v1';
+const SHELL = [
+  './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
+  'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
+  'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'data/catalogo.json'
+];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k.startsWith('paleer-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // fuentes de Google: guardar en caché al primer uso
+  if (url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') { e.respondWith(cacheFirst(req, 'paleer-fuentes')); return; }
+  if (url.origin !== location.origin) return;
+  // el catálogo y el código: red primero (para recibir novedades), caché si no hay conexión
+  if (url.pathname.endsWith('/data/catalogo.json') || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req)); return; }
+  // los libros del catálogo se guardan en IndexedDB al abrirlos: no duplicarlos aquí
+  if (url.pathname.includes('/data/libros/')) return;
+  // diccionario, portadas, librerías: caché primero
+  e.respondWith(cacheFirst(req, VERSION));
+});
+async function cacheFirst(req, name) {
+  const hit = await caches.match(req); if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok || res.type === 'opaque') { const c = await caches.open(name); c.put(req, res.clone()); }
+  return res;
+}
+async function networkFirst(req) {
+  try {
+    const res = await fetch(req);
+    if (res.ok) { const c = await caches.open(VERSION); c.put(req, res.clone()); }
+    return res;
+  } catch {
+    return (await caches.match(req)) || (await caches.match('index.html')) || Response.error();
+  }
+}

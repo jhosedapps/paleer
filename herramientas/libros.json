@@ -1,0 +1,141 @@
+[
+ {
+  "id": "don-quijote",
+  "titulo": "Don Quijote de la Mancha",
+  "autor": "Miguel de Cervantes",
+  "src": "2000/2000-h/2000-h.htm",
+  "split": [
+   "h3"
+  ],
+  "enc": "utf-8"
+ },
+ {
+  "id": "lazarillo",
+  "titulo": "Lazarillo de Tormes",
+  "autor": "Anónimo",
+  "src": "320/320-8.txt",
+  "pat": "^(Prólogo|Tratado)",
+  "enc": "latin-1",
+  "skip": 0
+ },
+ {
+  "id": "cuentos-quiroga",
+  "titulo": "Cuentos de amor, de locura y de muerte",
+  "autor": "Horacio Quiroga",
+  "src": "13507/13507-8.txt",
+  "pat": "^(?![IVXL]+\\.?$)[A-ZÁÉÍÓÚÑÜ ,\\.¡!¿?]+$",
+  "enc": "latin-1",
+  "sin_inicio": true
+ },
+ {
+  "id": "marianela",
+  "titulo": "Marianela",
+  "autor": "Benito Pérez Galdós",
+  "src": "17340/17340-h/17340-h.htm",
+  "split": [
+   "h2"
+  ],
+  "enc": "latin-1",
+  "skip": 1
+ },
+ {
+  "id": "niebla",
+  "titulo": "Niebla",
+  "autor": "Miguel de Unamuno",
+  "src": "49836/49836-h/49836-h.htm",
+  "split": [
+   "h2"
+  ],
+  "enc": "utf-8",
+  "skip": 0
+ },
+ {
+  "id": "martin-fierro",
+  "titulo": "El gaucho Martín Fierro",
+  "autor": "José Hernández",
+  "src": "14765/14765-8.txt",
+  "pat": "^[IVXL]+ ?- ",
+  "enc": "latin-1",
+  "primero": "Carta del autor"
+ },
+ {
+  "id": "tradiciones-peruanas",
+  "titulo": "Tradiciones peruanas",
+  "autor": "Ricardo Palma",
+  "src": "21282/21282-h/21282-h.htm",
+  "split": [
+   "h2"
+  ],
+  "enc": "latin-1",
+  "skip": 1
+ },
+ {
+  "id": "azul",
+  "titulo": "Azul...",
+  "autor": "Rubén Darío",
+  "src": "52894/52894-h/52894-h.htm",
+  "split": [
+   "h2"
+  ],
+  "enc": "utf-8",
+  "minlen": 150,
+  "skip": 1
+ },
+ {
+  "id": "edad-de-oro",
+  "titulo": "La Edad de Oro",
+  "autor": "José Martí",
+  "src": "19898/19898-h/19898-h.htm",
+  "split": [
+   "h2"
+  ],
+  "enc": "latin-1",
+  "skip": 1
+ },
+ {
+  "id": "la-regenta",
+  "titulo": "La Regenta",
+  "autor": "Leopoldo Alas «Clarín»",
+  "src": "17073/17073-h/17073-h.htm",
+  "split": [
+   "h2"
+  ],
+  "enc": "latin-1",
+  "skip": 2
+ },
+ {
+  "id": "facundo",
+  "titulo": "Facundo",
+  "autor": "Domingo Faustino Sarmiento",
+  "src": "33267/33267-h/33267-h.htm",
+  "split": [
+   "h3"
+  ],
+  "skip": 1
+ },
+ {
+  "id": "sab",
+  "titulo": "Sab",
+  "autor": "Gertrudis Gómez de Avellaneda",
+  "src": "75126/75126-h/75126-h.htm",
+  "split": [
+   "h3"
+  ],
+  "skip": 1
+ },
+ {
+  "id": "pepita-jimenez",
+  "titulo": "Pepita Jiménez",
+  "autor": "Juan Valera",
+  "src": "17223/17223-h/17223-h.htm",
+  "split": [
+   "h2"
+  ],
+  "renombrar": {
+   "0": "Nescit labi virtus",
+   "1": "I. Cartas de mi sobrino",
+   "2": "II. Paralipómenos",
+   "3": "III. Epílogo"
+  }
+ }
+]

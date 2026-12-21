@@ -1,0 +1,68 @@
+/* Ajustes de lectura: unos para libros y otros para manga/cómic */
+import { store, esc } from './util.js';
+
+export const DEF = {
+  libro: { tam: 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', ancho: 680, justificar: false },
+  comic: { filtro: 'normal', modoManga: 'paged', modoManhwa: 'vertical', sentido: 'rtl' }
+};
+export const aj = {
+  libro: { ...DEF.libro, ...store.get('aj-libro', {}) },
+  comic: { ...DEF.comic, ...store.get('aj-comic', {}) }
+};
+export function guardar(tipo) { store.set('aj-' + tipo, aj[tipo]); }
+
+const FUENTES = { serif: "'Literata',Georgia,serif", sans: "'Outfit',system-ui,sans-serif", sistema: 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif' };
+export function aplicarLibro(el) {
+  const a = aj.libro;
+  el.style.setProperty('--rfs', a.tam + 'px');
+  el.style.setProperty('--rlh', a.inter);
+  el.style.setProperty('--rw', a.ancho + 'px');
+  el.style.setProperty('--rfont', FUENTES[a.fuente] || FUENTES.serif);
+  el.classList.remove('t-oscuro', 't-negro', 't-sepia', 't-claro');
+  el.classList.add('t-' + a.tema);
+  el.querySelector('.btext')?.classList.toggle('just', a.justificar);
+}
+
+const opt = (k, v, label, cur) => `<button data-k="${k}" data-v="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${label}</button>`;
+
+export function htmlLibro() {
+  const a = aj.libro;
+  return `
+  <div class="setrow"><span>Tamaño</span><div class="row"><button data-step="tam:-1" aria-label="Letra más pequeña">A−</button><b style="min-width:44px;text-align:center">${a.tam}</b><button data-step="tam:1" aria-label="Letra más grande">A+</button></div></div>
+  <div class="setrow"><span>Letra</span><div class="row">${opt('fuente', 'serif', 'Clásica', a.fuente)}${opt('fuente', 'sans', 'Moderna', a.fuente)}${opt('fuente', 'sistema', 'Del sistema', a.fuente)}</div></div>
+  <div class="setrow"><span>Fondo</span><div class="row themes">
+    <button data-k="tema" data-v="oscuro" class="${a.tema === 'oscuro' ? 'on' : ''}" style="background:#0f0f14;color:#e8e6ef" aria-label="Oscuro">Aa</button>
+    <button data-k="tema" data-v="negro" class="${a.tema === 'negro' ? 'on' : ''}" style="background:#000;color:#d8d6e0" aria-label="Negro">Aa</button>
+    <button data-k="tema" data-v="sepia" class="${a.tema === 'sepia' ? 'on' : ''}" style="background:#f4ecd8;color:#3b2f22" aria-label="Sepia">Aa</button>
+    <button data-k="tema" data-v="claro" class="${a.tema === 'claro' ? 'on' : ''}" style="background:#fbfbfd;color:#1d1d24" aria-label="Claro">Aa</button></div></div>
+  <div class="setrow"><span>Interlineado</span><div class="row">${opt('inter', 1.45, 'Junto', a.inter)}${opt('inter', 1.7, 'Normal', a.inter)}${opt('inter', 2, 'Amplio', a.inter)}</div></div>
+  <div class="setrow"><span>Ancho</span><div class="row">${opt('ancho', 560, 'Angosto', a.ancho)}${opt('ancho', 680, 'Normal', a.ancho)}${opt('ancho', 860, 'Ancho', a.ancho)}</div></div>
+  <div class="setrow"><span>Alinear</span><div class="row">${opt('justificar', false, 'Izquierda', a.justificar)}${opt('justificar', true, 'Justificado', a.justificar)}</div></div>`;
+}
+export function htmlComic() {
+  const a = aj.comic;
+  return `
+  <div class="setrow"><span>Manga</span><div class="row">${opt('modoManga', 'paged', 'Por páginas', a.modoManga)}${opt('modoManga', 'vertical', 'Vertical', a.modoManga)}</div></div>
+  <div class="setrow"><span>Manhwa</span><div class="row">${opt('modoManhwa', 'vertical', 'Vertical', a.modoManhwa)}${opt('modoManhwa', 'paged', 'Por páginas', a.modoManhwa)}</div></div>
+  <div class="setrow"><span>Sentido manga</span><div class="row">${opt('sentido', 'rtl', 'Derecha a izquierda', a.sentido)}${opt('sentido', 'ltr', 'Izquierda a derecha', a.sentido)}</div></div>
+  <div class="setrow"><span>Filtro</span><div class="row">${opt('filtro', 'normal', 'Normal', a.filtro)}${opt('filtro', 'noche', 'Noche', a.filtro)}${opt('filtro', 'sepia', 'Sepia', a.filtro)}</div></div>`;
+}
+
+/* Conecta los botones de un panel de ajustes; onChange se llama tras cada cambio */
+export function conectar(root, tipo, onChange) {
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-k],[data-step]'); if (!b || !root.contains(b)) return;
+    const a = aj[tipo];
+    if (b.dataset.step) {
+      const [k, d] = b.dataset.step.split(':');
+      a[k] = Math.min(32, Math.max(14, a[k] + Number(d)));
+    } else {
+      const k = b.dataset.k, v = b.dataset.v, base = DEF[tipo][k];
+      a[k] = typeof base === 'number' ? Number(v) : typeof base === 'boolean' ? v === 'true' : v;
+    }
+    guardar(tipo);
+    const host = b.closest('[data-aj]');
+    if (host) host.innerHTML = tipo === 'libro' ? htmlLibro() : htmlComic();
+    onChange && onChange();
+  });
+}

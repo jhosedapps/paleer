@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pa'leer · Lee manga, cómics y libros gratis</title>
+<meta name="description" content="Pa'leer: lee clásicos gratis y abre tus propios mangas, cómics y libros (PDF, EPUB, CBZ y más) en tu celular. De Beltec Software.">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top" id="top">
+  <a class="logo" href="#/explorar" aria-label="Pa'leer, inicio">Pa'leer<span>.</span></a>
+  <nav class="tabs" id="tabs" aria-label="Secciones">
+    <a href="#/explorar" data-tab="explorar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></a>
+    <a href="#/biblioteca" data-tab="biblioteca"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.8-1 2.2 15.5-3.8 1z"/></svg><span>Mi biblioteca</span></a>
+    <a href="#/comunidad" data-tab="comunidad"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg><span>Comunidad</span></a>
+    <a href="#/perfil" data-tab="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/></svg><span>Perfil</span></a>
+  </nav>
+  <button class="ghost" id="helpBtn" aria-label="Ayuda">Ayuda</button>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<!-- Lector de manga / cómic -->
+<div id="rd" class="reader" hidden>
+  <div id="vs" hidden></div>
+  <div id="pg" hidden></div>
+  <div id="rLoad" class="load">Cargando…</div>
+  <div id="hint" class="hint" hidden><h3>Cómo leer</h3><ul id="hintList"></ul><button class="pri" id="hintOk">Entendido</button></div>
+  <div class="ui t">
+    <button id="rClose" aria-label="Cerrar lector">✕</button>
+    <div class="rt"><b id="rTitle"></b><small id="rCh"></small></div>
+    <button id="rAsBook" hidden>Abrir como libro</button>
+    <button id="rFull" aria-label="Pantalla completa">⛶</button>
+  </div>
+  <div class="ui b">
+    <button id="rPrev">‹ Cap.</button>
+    <input type="range" id="rSl" min="0" value="0" aria-label="Página">
+    <span id="rNum"></span>
+    <button id="rNext">Cap. ›</button>
+    <div class="row2"><button id="rMode"></button><button id="rDir"></button><button id="rFil"></button></div>
+  </div>
+</div>
+
+<!-- Lector de libros -->
+<div id="bk" class="breader" hidden>
+  <div class="bbar t">
+    <button id="bClose" aria-label="Cerrar libro">✕</button>
+    <div class="rt"><b id="bTitle"></b><small id="bCh"></small></div>
+    <button id="bMark" aria-label="Marcador" title="Marcador"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+    <button id="bToc" aria-label="Índice, marcadores y notas" title="Índice"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button id="bSet" aria-label="Ajustes de lectura" title="Ajustes">Aa</button>
+  </div>
+  <div id="bScroll" class="bscroll"><article id="bText" class="btext"></article></div>
+  <div class="bbar b"><div class="bprog"><i id="bProg"></i></div><small id="bPos"></small><button id="bAsComic" hidden>Ver como páginas</button></div>
+  <div id="selBar" class="selbar" hidden role="toolbar" aria-label="Acciones con el texto">
+    <button data-sel="def">Definir</button>
+    <button data-sel="hl" class="sw" style="--c:#7c5cff" aria-label="Subrayar morado"></button>
+    <button data-sel="hl" class="sw" style="--c:#2fb8a0" aria-label="Subrayar verde"></button>
+    <button data-sel="hl" class="sw" style="--c:#e6b422" aria-label="Subrayar amarillo"></button>
+    <button data-sel="note">Nota</button>
+    <button data-sel="copy">Copiar</button>
+  </div>
+  <div id="hlBar" class="selbar" hidden role="toolbar"><button data-hl="note">Nota</button><button data-hl="del">Quitar subrayado</button></div>
+</div>
+
+<!-- Paneles y diálogos -->
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true"><div class="sbox" id="sbox"></div></div>
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="toast" hidden role="status"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

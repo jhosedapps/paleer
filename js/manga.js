@@ -1,0 +1,135 @@
+/* Lector de manga, manhwa y cómic. Sin anuncios dentro del lector. */
+import { $, esc, store, toast } from './util.js';
+import { DB } from './db.js';
+import { aj, guardar } from './ajustes.js';
+import * as stats from './stats.js';
+
+const R = { s: null, ch: 0, urls: [], page: 0, mode: 'paged', dir: 'rtl', end: false, onClose: null };
+const FIL = ['normal', 'noche', 'sepia'];
+let saveT, hideT;
+
+export function modoEfectivo(s) { return s.mode === 'auto' ? (s.kind === 'manhwa' ? aj.comic.modoManhwa : aj.comic.modoManga) : s.mode; }
+
+function freeUrls() { R.urls.forEach(u => u && URL.revokeObjectURL(u)); R.urls = []; }
+
+export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}) {
+  if (!s.chapters[ch]) return;
+  if (onClose) R.onClose = onClose;
+  if (onAsBook !== undefined) R.onAsBook = onAsBook;
+  R.s = s; R.ch = ch; R.page = page || 0; R.end = false; R.mode = modoEfectivo(s); R.dir = s.dir;
+  freeUrls();
+  const c = s.chapters[ch];
+  const rd = $('#rd'); rd.hidden = false; document.body.style.overflow = 'hidden';
+  $('#rTitle').textContent = s.titulo; $('#rCh').textContent = c.name;
+  $('#rAsBook').hidden = !(s.formato === 'PDF' && s.src && R.onAsBook);
+  $('#vs').hidden = true; $('#pg').hidden = true; $('#rLoad').hidden = false;
+  const blobs = await Promise.all(Array.from({ length: c.count }, (_, i) => DB.blob(c.id + ':' + i)));
+  R.urls = blobs.map(b => b ? URL.createObjectURL(b) : '');
+  $('#rLoad').hidden = true;
+  if (R.page >= c.count) R.page = 0;
+  s.progress = { ch, page: R.page, started: true }; s.updated = Date.now(); DB.put(s);
+  stats.empezar(s);
+  applyFil(); render(true); showUI(); maybeHint();
+}
+export function cerrarComic() {
+  if ($('#rd').hidden) return;
+  stats.parar();
+  freeUrls(); $('#rd').hidden = true; $('#hint').hidden = true; document.body.style.overflow = ''; $('#vs').innerHTML = ''; $('#pg').innerHTML = '';
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
+  R.onClose && R.onClose();
+}
+function endHTML() {
+  const s = R.s, last = R.ch >= s.chapters.length - 1;
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div></div>`;
+}
+function render(restore) {
+  const vs = $('#vs'), pg = $('#pg'), c = R.s.chapters[R.ch];
+  $('#rMode').textContent = R.mode === 'vertical' ? 'Modo: vertical' : 'Modo: páginas';
+  $('#rDir').hidden = R.mode !== 'paged';
+  $('#rDir').textContent = R.dir === 'rtl' ? 'Sentido: derecha → izquierda' : 'Sentido: izquierda → derecha';
+  $('#rPrev').disabled = R.ch === 0; $('#rNext').disabled = R.ch >= R.s.chapters.length - 1;
+  $('#rPrev').hidden = $('#rNext').hidden = R.s.chapters.length < 2;
+  const sl = $('#rSl'); sl.max = Math.max(0, c.count - 1); sl.dir = R.mode === 'paged' && R.dir === 'rtl' ? 'rtl' : 'ltr';
+  if (R.mode === 'vertical') {
+    pg.hidden = true; pg.innerHTML = ''; vs.hidden = false;
+    vs.innerHTML = R.urls.map((u, i) => `<img src="${u}" alt="Página ${i + 1}" data-i="${i}" loading="${i < 4 ? 'eager' : 'lazy'}">`).join('') + endHTML();
+    vs.scrollTop = 0;
+    if (restore && R.page > 0) { const imgs = [...vs.querySelectorAll('img')].slice(0, R.page + 1); Promise.all(imgs.map(i => i.decode().catch(() => {}))).then(() => imgs[R.page] && imgs[R.page].scrollIntoView()); }
+    updSlider();
+  } else { vs.hidden = true; vs.innerHTML = ''; pg.hidden = false; showPage(); }
+}
+function updSlider() { const n = R.s.chapters[R.ch].count; $('#rSl').value = R.page; $('#rNum').textContent = R.end ? 'Fin' : `${R.page + 1} / ${n}`; }
+function saveProg() { clearTimeout(saveT); saveT = setTimeout(() => { R.s.progress = { ch: R.ch, page: R.page, started: true }; R.s.updated = Date.now(); DB.put(R.s); }, 500); }
+function markRead() {
+  const c = R.s.chapters[R.ch];
+  if (!c.read) { c.read = true; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); }
+}
+function showPage() {
+  const pg = $('#pg');
+  if (R.end) { pg.innerHTML = endHTML(); markRead(); }
+  else { pg.innerHTML = `<img src="${R.urls[R.page]}" alt="Página ${R.page + 1}">`; if (R.urls[R.page + 1]) { const i = new Image(); i.src = R.urls[R.page + 1]; } }
+  updSlider(); saveProg();
+}
+function go(d) {
+  if (R.mode !== 'paged') return;
+  const n = R.s.chapters[R.ch].count;
+  if (R.end) { if (d < 0) { R.end = false; R.page = n - 1; showPage(); } return; }
+  const p = R.page + d; if (p < 0) return;
+  if (p >= n) { R.end = true; showPage(); return; }
+  R.page = p; showPage();
+}
+function act(a) { if (a === 'next') abrirComic(R.s, R.ch + 1, 0); else if (a === 'close') cerrarComic(); }
+function showUI() { $('#rd').classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => $('#rd').classList.add('hide'), 2800); }
+function toggleUI() { if ($('#rd').classList.contains('hide')) showUI(); else { clearTimeout(hideT); $('#rd').classList.add('hide'); } }
+function applyFil() { const r = $('#rd'); r.classList.remove('f-noche', 'f-sepia'); if (aj.comic.filtro !== 'normal') r.classList.add('f-' + aj.comic.filtro); $('#rFil').textContent = 'Filtro: ' + aj.comic.filtro; }
+
+function maybeHint() {
+  const k = 'hint-' + R.mode; if (store.get(k)) return;
+  const items = R.mode === 'vertical'
+    ? [['↓', 'Desliza hacia abajo para leer de corrido.'], ['•', 'Toca la pantalla para mostrar u ocultar los controles.'], ['⇄', 'En los controles puedes cambiar a modo por páginas.']]
+    : [['⇆', R.dir === 'rtl' ? 'Toca el borde izquierdo o desliza a la derecha para avanzar (estilo manga).' : 'Toca el borde derecho o desliza a la izquierda para avanzar.'], ['•', 'Toca el centro para mostrar u ocultar los controles.'], ['⇄', 'En los controles puedes cambiar el sentido o pasar a modo vertical.']];
+  $('#hintList').innerHTML = items.map(([a, b]) => `<li><i>${a}</i><span>${b}</span></li>`).join('');
+  $('#hint').hidden = false; $('#hintOk').onclick = () => { $('#hint').hidden = true; store.set(k, 1); };
+}
+
+/* ---------- eventos ---------- */
+const vs = $('#vs'), pg = $('#pg'); let raf = 0, px = 0, py = 0, swiped = false;
+vs.addEventListener('scroll', () => {
+  if (raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = 0; const mid = vs.getBoundingClientRect().top + vs.clientHeight * .4; let p = 0;
+    for (const im of vs.querySelectorAll('img')) { if (im.getBoundingClientRect().top <= mid) p = +im.dataset.i; else break; }
+    if (p !== R.page) { R.page = p; updSlider(); saveProg(); }
+    if (vs.scrollTop + vs.clientHeight >= vs.scrollHeight - 60) markRead();
+  });
+}, { passive: true });
+vs.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (a) act(a.dataset.act); else toggleUI(); });
+pg.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; swiped = false; });
+pg.addEventListener('pointerup', e => { const dx = e.clientX - px; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - py)) { swiped = true; go((R.dir === 'rtl' ? dx > 0 : dx < 0) ? 1 : -1); } });
+pg.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (a) { act(a.dataset.act); return; }
+  if (swiped) { swiped = false; return; }
+  if (R.end) return;
+  const x = e.clientX / innerWidth;
+  if (x < .3) go(R.dir === 'rtl' ? 1 : -1); else if (x > .7) go(R.dir === 'rtl' ? -1 : 1); else toggleUI();
+});
+$('#rSl').addEventListener('input', e => {
+  const v = +e.target.value; R.page = v; R.end = false;
+  if (R.mode === 'paged') showPage(); else { const im = vs.querySelector(`img[data-i="${v}"]`); if (im) im.scrollIntoView(); updSlider(); saveProg(); }
+  showUI();
+});
+$('#rClose').onclick = cerrarComic;
+$('#rPrev').onclick = () => abrirComic(R.s, R.ch - 1, 0);
+$('#rNext').onclick = () => abrirComic(R.s, R.ch + 1, 0);
+$('#rMode').onclick = () => { R.mode = R.mode === 'vertical' ? 'paged' : 'vertical'; R.s.mode = R.mode; R.end = false; DB.put(R.s); render(true); showUI(); maybeHint(); };
+$('#rDir').onclick = () => { R.dir = R.dir === 'rtl' ? 'ltr' : 'rtl'; R.s.dir = R.dir; DB.put(R.s); render(false); showUI(); };
+$('#rFil').onclick = () => { aj.comic.filtro = FIL[(FIL.indexOf(aj.comic.filtro) + 1) % FIL.length]; guardar('comic'); applyFil(); showUI(); };
+$('#rFull').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('#rd').requestFullscreen(); } catch { toast('Pantalla completa no disponible aquí'); } };
+$('#rAsBook').onclick = () => { const s = R.s, f = R.onAsBook; cerrarComic(); f && f(s); };
+document.addEventListener('keydown', e => {
+  if ($('#rd').hidden || !$('#modal').hidden || !$('#sheet').hidden) return;
+  if (e.key === 'Escape') cerrarComic();
+  else if (R.mode === 'paged' && e.key === 'ArrowRight') go(R.dir === 'rtl' ? -1 : 1);
+  else if (R.mode === 'paged' && e.key === 'ArrowLeft') go(R.dir === 'rtl' ? 1 : -1);
+  else if (R.mode === 'paged' && (e.key === ' ' || e.key === 'PageDown')) { e.preventDefault(); go(1); }
+});

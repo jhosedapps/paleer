@@ -1,0 +1,52 @@
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+export const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;
+export const hoy = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+let tt;
+export function toast(m) {
+  const t = $('#toast'); t.textContent = m; t.hidden = false;
+  clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200);
+}
+
+export const store = {
+  get(k, def) { try { const v = localStorage.getItem('paleer-' + k); return v == null ? def : JSON.parse(v); } catch { return def; } },
+  set(k, v) { try { localStorage.setItem('paleer-' + k, JSON.stringify(v)); } catch {} }
+};
+
+export const ico = d => `<svg viewBox="0 0 24 24">${d}</svg>`;
+
+/* Modal centrado y hoja inferior reutilizables */
+let modalClose = null;
+export function openModal(html, { onClose, cls = '' } = {}) {
+  const m = $('#modal'), b = $('#mbox');
+  b.className = 'box ' + cls; b.innerHTML = html; m.hidden = false;
+  modalClose = onClose || null;
+  setTimeout(() => (b.querySelector('[autofocus]') || b.querySelector('button,input,select,textarea'))?.focus(), 30);
+  return b;
+}
+export function closeModal() { $('#modal').hidden = true; $('#mbox').innerHTML = ''; const f = modalClose; modalClose = null; f && f(); }
+let sheetClose = null;
+export function openSheet(html, { onClose } = {}) {
+  const s = $('#sheet'), b = $('#sbox');
+  b.innerHTML = `<button class="x" data-x>Cerrar</button>` + html; s.hidden = false; sheetClose = onClose || null;
+  return b;
+}
+export function closeSheet() { $('#sheet').hidden = true; $('#sbox').innerHTML = ''; const f = sheetClose; sheetClose = null; f && f(); }
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') closeModal();
+  if (e.target.id === 'sheet' || e.target.closest('#sbox [data-x]')) closeSheet();
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#sheet').hidden) { closeSheet(); e.stopImmediatePropagation(); }
+  else if (!$('#modal').hidden) { closeModal(); e.stopImmediatePropagation(); }
+}, true);
+
+/* Portada de reserva cuando una obra propia no tiene imagen */
+export function placeholderCover(title) {
+  return `<div class="ph">${esc(title)}</div>`;
+}

@@ -1,0 +1,448 @@
+import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover } from './util.js';
+import { DB } from './db.js';
+import { aj, htmlLibro, htmlComic, conectar } from './ajustes.js';
+import * as imp from './importar.js';
+import { abrirComic, cerrarComic } from './manga.js';
+import { abrirLibro, cerrarLibro } from './libro.js';
+import * as stats from './stats.js';
+import { slot } from './ads.js';
+
+const view = $('#view');
+let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
+const covers = new Map();
+
+/* ---------- datos ---------- */
+async function cargarItems() { items = await DB.items(); items.sort((a, b) => (b.updated || 0) - (a.updated || 0)); }
+async function cargarCatalogo() {
+  try { const r = await fetch('data/catalogo.json', { cache: 'no-cache' }); catalogo = await r.json(); }
+  catch { try { const r = await fetch('data/catalogo.json'); catalogo = await r.json(); } catch {} }
+}
+const propios = () => items.filter(i => i.origen === 'propio');
+const obra = id => catalogo.obras.find(o => o.id === id);
+
+async function portada(it) {
+  if (it.portada) return it.portada;
+  if (covers.has(it.id)) return covers.get(it.id);
+  let b = null;
+  if (it.tipo === 'comic') b = it.chapters[0] ? await DB.blob(it.chapters[0].id + ':0') : null;
+  else if (it.cover) b = await DB.blob(it.id + ':cover');
+  const u = b ? URL.createObjectURL(b) : '';
+  covers.set(it.id, u); return u;
+}
+function olvidarPortada(id) { const u = covers.get(id); if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); covers.delete(id); }
+
+function progreso(it) {
+  if (it.tipo === 'comic') {
+    const n = it.chapters.length, done = it.chapters.filter(c => c.read).length, p = it.progress || {};
+    const pct = n ? Math.round(done / n * 100) : 0;
+    const txt = n && done === n ? 'Terminado' : p.started && it.chapters[p.ch] ? (n > 1 ? `Cap. ${p.ch + 1} de ${n} · pág. ${p.page + 1}` : `Página ${p.page + 1} de ${it.chapters[0].count}`) : n > 1 ? plural(n, 'capítulo') : plural(it.chapters[0]?.count || 0, 'página');
+    return { pct, txt, leyendo: !!p.started && done < n };
+  }
+  const pct = it.terminado ? 100 : it.pct || 0;
+  const p = it.progress || {};
+  const txt = it.terminado ? 'Terminado' : p.started ? `${pct}% · ${it.caps[p.ch]?.t || ''}` : plural(it.caps.length, 'capítulo');
+  return { pct, txt, leyendo: !!p.started && !it.terminado };
+}
+const etiqueta = it => it.tipo === 'comic' ? (it.kind === 'manhwa' ? 'Manhwa' : it.formato === 'PDF' ? 'PDF' : 'Manga') : it.origen === 'catalogo' ? 'Clásico' : it.formato || 'Libro';
+
+/* ---------- tarjetas ---------- */
+function tarjetaObra(o, extra = '') {
+  const it = items.find(i => i.id === 'cat-' + o.id);
+  const p = it ? progreso(it) : null;
+  return `<a class="card" href="#/obra/${esc(o.id)}"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}" loading="lazy">${p && p.pct ? `<div class="bar"><i style="width:${p.pct}%"></i></div>` : ''}</div><b>${esc(o.titulo)}</b><small>${esc(o.autor)}${extra}</small></a>`;
+}
+function tarjetaItem(it) {
+  const p = progreso(it);
+  const href = it.origen === 'catalogo' && it.obra ? `#/obra/${esc(it.obra)}` : `#/item/${esc(it.id)}`;
+  return `<a class="card" href="${href}"><div class="cover"><img data-cv="${esc(it.id)}" alt="Portada de ${esc(it.titulo)}" hidden>${placeholderCover(it.titulo)}<span class="tag">${esc(etiqueta(it))}</span><div class="bar"><i style="width:${p.pct}%"></i></div></div><b>${esc(it.titulo)}</b><small>${esc(p.txt)}</small></a>`;
+}
+async function pintarPortadas(root) {
+  for (const im of $$('img[data-cv]', root)) {
+    const it = items.find(i => i.id === im.dataset.cv); if (!it) continue;
+    const u = await portada(it); if (u) { im.src = u; im.hidden = false; im.nextElementSibling?.classList.contains('ph') && im.nextElementSibling.remove(); }
+  }
+}
+const fila = (titulo, cards, extra = '') => cards.length ? `<section class="shelf"><div class="sh"><h2>${titulo}</h2>${extra}</div><div class="rowc">${cards.join('')}</div></section>` : '';
+
+/* ---------- Explorar ---------- */
+let genero = 'Todo';
+async function vExplorar() {
+  const obras = catalogo.obras;
+  if (!obras.length) { view.innerHTML = `<div class="wrap soon"><h1>Sin conexión</h1><p>Conéctate a internet una vez para cargar el catálogo. Mientras tanto puedes leer lo que tienes en Mi biblioteca.</p><a href="#/biblioteca"><button class="pri">Ir a Mi biblioteca</button></a></div>`; return; }
+  const dia = Math.floor(Date.now() / 864e5);
+  const dest = obras[dia % obras.length];
+  const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
+  const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
+  const lista = genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
+  const minutos = o => Math.round(o.palabras / 230);
+  const dur = o => { const m = minutos(o); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
+  view.innerHTML = `
+  <section class="hero"><div class="hbg" style="background-image:url('${esc(dest.portada)}')"></div>
+    <div class="wrap"><div>
+      <small>Clásico gratis · ${esc(dest.pais)}</small>
+      <h1>${esc(dest.titulo)}</h1>
+      <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)} de lectura</span></div>
+      <p>${esc(dest.sinopsis)}</p>
+      <div class="row"><a href="#/leer/${esc(dest.id)}"><button class="pri">Leer gratis</button></a><a href="#/obra/${esc(dest.id)}"><button>Más información</button></a></div>
+    </div><img class="hcov" src="${esc(dest.portada)}" alt=""></div></section>
+  <div class="wrap">
+    ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
+    ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
+    ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
+    ${fila('Clásicos de España', obras.filter(o => o.region === 'espana').map(o => tarjetaObra(o)))}
+    ${fila('Para leer en un rato', obras.filter(o => o.palabras < 60000).sort((a, b) => a.palabras - b.palabras).map(o => tarjetaObra(o, dur(o))))}
+    ${catalogo.creadores?.length ? fila('Creadores latinos', catalogo.creadores.map(c => tarjetaObra(c))) : `
+    <section class="shelf"><div class="promo"><div><h3>Creadores latinos, muy pronto</h3><p>Aquí vas a encontrar cómics, manga y novelas hechos en Latinoamérica, gratis para leer y con un botón para apoyar a quien los crea. Nunca se cobra por capítulos.</p></div><span class="chip" style="background:rgba(124,92,255,.25);color:#cfc6ff;font-weight:700">Próximamente</span></div></section>`}
+    ${slot('explorar')}
+    <section class="shelf"><div class="sh"><h2>Todo el catálogo</h2><small class="meta">${plural(lista.length, 'obra')} · gratis y legales</small></div>
+      <div class="genres" id="gen">${generos.map(g => `<button class="${g === genero ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <div class="grid" style="margin-top:18px">${lista.map(o => tarjetaObra(o)).join('')}</div>
+    </section>
+    <p class="lic">Todo el catálogo es de dominio público o tiene permiso de sus autores. Textos tomados de Project Gutenberg.</p>
+  </div>`;
+  $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
+  pintarPortadas(view);
+}
+
+/* ---------- Ficha de una obra del catálogo ---------- */
+async function vObra(id) {
+  const o = obra(id); if (!o) return vNoExiste();
+  const it = items.find(i => i.id === 'cat-' + id);
+  const p = it ? progreso(it) : null;
+  const pr = it?.progress;
+  const horas = o.palabras / 230 / 60;
+  view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(o.portada)}')"></div><div class="wrap">
+    <button class="back" data-back>← Volver</button>
+    <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
+      <span class="kind">Clásico · ${esc(o.pais)} · ${o.anio}</span>
+      <h1>${esc(o.titulo)}</h1>
+      <p class="meta" style="margin:0 0 16px;font-size:18px">${esc(o.autor)}</p>
+      <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${plural(o.capitulos, 'capítulo')}</span><span class="chip">${horas < 1 ? Math.round(horas * 60) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span></div>
+      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${pr?.started ? 'Continuar · ' + esc(it.caps[pr.ch]?.t || '') : 'Leer gratis'}</button></a>${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
+    </div></div>
+    <p class="syn">${esc(o.sinopsis)}</p>
+    ${it ? `<ul class="chs">${it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round(c.n / 230)) + ' min'}</small></button></li>`).join('')}</ul>` : ''}
+    <p class="lic">${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.</p>
+  </div></div>`;
+  view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
+  view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
+}
+
+async function asegurarObra(id) {
+  let it = items.find(i => i.id === 'cat-' + id) || await DB.item('cat-' + id);
+  if (it) return it;
+  const o = obra(id); if (!o) throw new Error('No existe');
+  const m = openModal(`<h2>Preparando el libro…</h2><p class="meta">${esc(o.titulo)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:30%"></i></div>`);
+  try {
+    const r = await fetch(o.archivo); if (!r.ok) throw new Error('red');
+    const d = await r.json();
+    m.querySelector('.pbar i').style.width = '80%';
+    it = await imp.guardarLibro({ id: 'cat-' + id, titulo: o.titulo, autor: o.autor, caps: d.capitulos.map(c => ({ t: c.t, h: c.h })) }, null, 'Clásico', { origen: 'catalogo', item: { obra: id, portada: o.portada } });
+    closeModal(); await cargarItems(); return it;
+  } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
+}
+async function leerObra(id, ch) {
+  try { const it = await asegurarObra(id); abrirLibro(it, { ch, p: ch !== undefined && ch !== it.progress?.ch ? 0 : undefined, onClose: alCerrar, onAsComic: null }); } catch {}
+}
+
+/* ---------- Mi biblioteca ---------- */
+let filtro = store.get('filtro', 'todo');
+async function vBiblioteca() {
+  const todos = items;
+  if (!todos.length) {
+    view.innerHTML = `<div class="wrap"><div class="empty"><div>
+      <h2>Tus mangas, cómics y libros, <em>en un solo lugar</em></h2>
+      <p class="meta">Abre tus archivos: PDF, EPUB, TXT, MOBI, AZW3, FB2, imágenes, carpetas o ZIP/CBZ. Pa'leer detecta si es manga (por páginas, de derecha a izquierda), manhwa (scroll vertical) o libro, y recuerda dónde ibas.</p>
+      <div class="row" style="margin-top:22px"><button class="pri" data-add>Abrir mis archivos</button><a href="#/explorar"><button>Ver clásicos gratis</button></a></div>
+      <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos son privados: se quedan en este dispositivo, nunca se suben a internet y no cuentan para ningún ranking.</span></div>
+    </div>${ilustracion()}</div></div>`;
+    view.querySelector('[data-add]').onclick = () => abrirImportar();
+    return;
+  }
+  const lista = todos.filter(i => filtro === 'todo' || (filtro === 'comic' ? i.tipo === 'comic' : i.tipo === 'libro'));
+  const r = todos.find(i => progreso(i).leyendo);
+  view.innerHTML = `<div class="wrap">
+    <div class="libh"><h1>Mi biblioteca</h1><button class="pri" data-add>+ Abrir archivos</button></div>
+    ${r ? `<section class="hero" style="min-height:0;border-radius:20px;margin-bottom:28px"><div class="hbg" id="cBg"></div><div class="wrap" style="grid-template-columns:120px minmax(0,1fr);gap:24px;padding:28px">
+      <div class="cover"><img id="cImg" alt="" hidden>${placeholderCover(r.titulo)}</div>
+      <div><small>Seguir leyendo</small><h1 style="font-size:clamp(26px,4vw,42px);margin:6px 0 8px">${esc(r.titulo)}</h1><p style="margin:0 0 14px">${esc(progreso(r).txt)}</p><button class="pri" data-cont>Continuar</button></div></div></section>` : ''}
+    <div class="filt" id="filt"><button data-f="todo" class="${filtro === 'todo' ? 'on' : ''}">Todo · ${todos.length}</button><button data-f="comic" class="${filtro === 'comic' ? 'on' : ''}">Manga y cómic</button><button data-f="libro" class="${filtro === 'libro' ? 'on' : ''}">Libros</button></div>
+    ${lista.length ? `<div class="grid">${lista.map(tarjetaItem).join('')}</div>` : '<p class="meta">Nada por aquí todavía.</p>'}
+    ${slot('biblioteca')}
+    <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos se quedan en este dispositivo. Si borras los datos del navegador o cambias de celular, tendrás que abrirlos otra vez.</span></div>
+  </div>`;
+  view.querySelector('[data-add]').onclick = () => abrirImportar();
+  $('#filt').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; store.set('filtro', filtro); vBiblioteca(); } };
+  if (r) {
+    view.querySelector('[data-cont]').onclick = () => abrirItem(r);
+    const u = await portada(r); if (u) { const im = $('#cImg'); im.src = u; im.hidden = false; im.nextElementSibling?.remove(); $('#cBg').style.backgroundImage = `url("${u}")`; }
+  }
+  pintarPortadas(view);
+}
+function ilustracion() {
+  return `<svg viewBox="0 0 400 360" role="img" aria-label="Portadas apiladas en abanico" style="width:100%;display:block;stroke:none">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a7a"/><stop offset="1" stop-color="#15121f"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5f8b"/><stop offset="1" stop-color="#101522"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#2a1d63"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#7c5cff" stop-opacity=".45"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="200" cy="200" rx="190" ry="150" fill="url(#gl)"/>
+    <g transform="rotate(-14 120 210)"><rect x="50" y="90" width="140" height="210" rx="12" fill="url(#g2)"/><rect x="66" y="250" width="80" height="8" rx="4" fill="#fff" opacity=".5"/><circle cx="120" cy="160" r="34" fill="#4aa3df" opacity=".6"/></g>
+    <g transform="rotate(14 280 210)"><rect x="210" y="90" width="140" height="210" rx="12" fill="url(#g1)"/><path d="M220 230l40-60 30 40 20-24 30 44v50H220z" fill="#a28bff" opacity=".45"/><rect x="226" y="250" width="70" height="8" rx="4" fill="#fff" opacity=".5"/></g>
+    <rect x="125" y="50" width="150" height="230" rx="14" fill="url(#g3)"/><rect x="125" y="268" width="150" height="5" fill="#fff" opacity=".2"/><rect x="125" y="268" width="96" height="5" fill="#fff"/>
+    <rect x="148" y="90" width="104" height="8" rx="4" fill="#fff" opacity=".85"/><rect x="148" y="110" width="80" height="6" rx="3" fill="#fff" opacity=".5"/><rect x="148" y="124" width="94" height="6" rx="3" fill="#fff" opacity=".5"/><rect x="148" y="138" width="70" height="6" rx="3" fill="#fff" opacity=".5"/>
+    <rect x="143" y="210" width="90" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="143" y="230" width="60" height="8" rx="4" fill="#fff" opacity=".5"/></svg>`;
+}
+
+/* ---------- Ficha de un archivo propio ---------- */
+let delArm = false;
+async function vItem(id) {
+  const it = items.find(i => i.id === id); if (!it) return vNoExiste();
+  delArm = false;
+  const p = progreso(it), pr = it.progress || {};
+  const esComic = it.tipo === 'comic';
+  const contTxt = pr.started ? (esComic ? `Continuar · ${it.chapters[pr.ch]?.name || ''}` : `Continuar · ${it.caps[pr.ch]?.t || ''}`) : 'Empezar a leer';
+  view.innerHTML = `<div class="det"><div class="dbg" id="dBg"></div><div class="wrap">
+    <button class="back" data-back>← Mi biblioteca</button>
+    <div class="dh"><div class="cover"><img id="dCov" alt="" hidden>${placeholderCover(it.titulo)}</div><div>
+      <span class="kind">${esComic ? (it.kind === 'manhwa' ? 'Manhwa · scroll vertical' : 'Manga · por páginas') : 'Libro · ' + esc(it.formato || '')}${esComic && it.formato === 'PDF' ? ' · desde PDF' : ''}</span>
+      <h1>${esc(it.titulo)}</h1>
+      <p class="meta" style="margin:0 0 16px">${it.autor ? esc(it.autor) + ' · ' : ''}${esc(p.txt)}</p>
+      <div class="row"><button class="pri" data-go>${esc(contTxt)}</button>${esComic && it.formato !== 'PDF' ? '<button data-addch>+ Agregar capítulos</button>' : ''}${it.formato === 'PDF' && it.src ? `<button data-conv>${esComic ? 'Abrir como libro' : 'Ver como páginas'}</button>` : ''}</div>
+      ${esComic ? `<div class="opts">
+        <label>Forma de leer<select id="sMode"><option value="auto">Automática</option><option value="vertical">Vertical continua</option><option value="paged">Por páginas</option></select></label>
+        <label>Sentido de las páginas<select id="sDir"><option value="rtl">Derecha a izquierda (manga)</option><option value="ltr">Izquierda a derecha</option></select></label></div>` : '<div style="height:18px"></div>'}
+      <button class="del" data-del>Eliminar de mi biblioteca</button>
+    </div></div>
+    <ul class="chs">${esComic
+      ? it.chapters.map((c, i) => `<li><button data-ch="${i}" class="${c.read ? 'rd' : ''} ${pr.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.name)}</span><small>${c.count} págs${c.read ? ' · leído' : ''}</small></button></li>`).join('')
+      : it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round((c.n || 0) / 230)) + ' min'}</small></button></li>`).join('')}</ul>
+    <p class="lic">Este archivo es privado: está guardado solo en este dispositivo.</p>
+  </div></div>`;
+  const u = await portada(it);
+  if (u) { const im = $('#dCov'); im.src = u; im.hidden = false; im.nextElementSibling?.remove(); $('#dBg').style.backgroundImage = `url("${u}")`; }
+  view.querySelector('[data-back]').onclick = () => location.hash = '#/biblioteca';
+  view.querySelector('[data-go]').onclick = () => abrirItem(it);
+  view.querySelector('[data-addch]')?.addEventListener('click', () => abrirImportar(it));
+  view.querySelector('[data-conv]')?.addEventListener('click', () => convertir(it, esComic ? 'libro' : 'comic'));
+  view.querySelector('.chs').onclick = e => {
+    const b = e.target.closest('[data-ch]'); if (!b) return; const i = +b.dataset.ch;
+    if (esComic) abrirComic(it, i, pr.started && pr.ch === i ? pr.page : 0, { onClose: alCerrar, onAsBook: x => convertir(x, 'libro') });
+    else abrirLibro(it, { ch: i, p: pr.started && pr.ch === i ? pr.p : 0, onClose: alCerrar, onAsComic: x => convertir(x, 'comic') });
+  };
+  if (esComic) {
+    $('#sMode').value = it.mode; $('#sDir').value = it.dir;
+    $('#sMode').onchange = e => { it.mode = e.target.value; DB.put(it); };
+    $('#sDir').onchange = e => { it.dir = e.target.value; DB.put(it); };
+  }
+  const del = view.querySelector('[data-del]');
+  del.onclick = async () => {
+    if (!delArm) { delArm = true; del.textContent = '¿Seguro? Toca otra vez para borrar'; del.classList.add('warn'); setTimeout(() => { delArm = false; del.textContent = 'Eliminar de mi biblioteca'; del.classList.remove('warn'); }, 4000); return; }
+    await imp.borrarItem(it); olvidarPortada(it.id); await cargarItems(); toast('Eliminado'); location.hash = '#/biblioteca';
+  };
+}
+
+function abrirItem(it) {
+  if (it.tipo === 'comic') { const p = it.progress || {}; abrirComic(it, p.started ? p.ch : 0, p.started ? p.page : 0, { onClose: alCerrar, onAsBook: x => convertir(x, 'libro') }); }
+  else abrirLibro(it, { onClose: alCerrar, onAsComic: x => convertir(x, 'comic') });
+}
+async function convertir(it, a) {
+  const m = openModal(`<h2>${a === 'libro' ? 'Abriendo como libro…' : 'Abriendo como páginas…'}</h2><p class="meta" id="cvTxt">Un momento.</p><div class="pbar"><i id="cvBar"></i></div>`);
+  try {
+    const nuevo = await imp.convertirPDF(it, a, (f, t) => { m.querySelector('#cvBar').style.width = Math.round(f * 100) + '%'; if (t) m.querySelector('#cvTxt').textContent = t; });
+    closeModal(); olvidarPortada(it.id); await cargarItems();
+    pendiente = nuevo; location.hash = '#/item/' + nuevo.id;
+  } catch (e) { closeModal(); toast(e.message || 'No se pudo convertir'); }
+}
+async function alCerrar() { await cargarItems(); render(); }
+
+/* ---------- Abrir archivos ---------- */
+let pend = { caps: [], libros: [] }, destino = null;
+function abrirImportar(target = null) {
+  destino = target; pend = { caps: [], libros: [] };
+  const b = openModal(`<h2>${target ? 'Agregar capítulos' : 'Abrir mis archivos'}</h2>
+    <p class="meta" style="margin:0">${target ? `Se agregarán al final de «${esc(target.titulo)}».` : 'Elige archivos o una carpeta. También puedes soltarlos aquí.'}</p>
+    <div class="picks">
+      <label>Archivos<small>${target ? 'Imágenes o ZIP/CBZ' : 'PDF, EPUB, TXT, MOBI, AZW3, FB2, CBZ, ZIP o imágenes'}</small><input type="file" id="fFiles" multiple accept="${target ? '.zip,.cbz,image/*' : imp.ACEPTA}"></label>
+      <label>Carpeta<small>cada subcarpeta es un capítulo</small><input type="file" id="fDir" webkitdirectory multiple></label>
+    </div>
+    <label class="fld" id="aTitleRow" hidden>Nombre de la serie<input id="aTitle" placeholder="Ej: Mi manga favorito" autocomplete="off"></label>
+    <div class="sum" id="aSum" style="margin-top:12px">Todavía no has elegido archivos.</div>
+    <div class="pbar" id="aBar" hidden><i></i></div>
+    <button id="aHelp" class="ghost" style="padding:0;margin-top:8px;color:var(--acc2)">¿Cómo organizo mis carpetas?</button>
+    <div class="row" style="margin-top:18px;justify-content:flex-end"><button id="aCancel">Cancelar</button><button class="pri" id="aSave" disabled>Guardar</button></div>`);
+  b.querySelector('#fFiles').onchange = e => elegir(e.target.files);
+  b.querySelector('#fDir').onchange = e => elegir(e.target.files);
+  b.querySelector('#aCancel').onclick = closeModal;
+  b.querySelector('#aSave').onclick = guardarPend;
+  b.querySelector('#aHelp').onclick = () => { closeModal(); ayuda(); };
+  b.ondragover = e => { e.preventDefault(); b.classList.add('drop'); };
+  b.ondragleave = () => b.classList.remove('drop');
+  b.ondrop = e => { e.preventDefault(); b.classList.remove('drop'); elegir(e.dataTransfer.files); };
+}
+async function elegir(files) {
+  const b = $('#mbox'); if (!files?.length) return;
+  const sum = b.querySelector('#aSum'); sum.textContent = 'Leyendo archivos…';
+  try {
+    const { comics, libros } = imp.separar([...files]);
+    if (comics.length) pend.caps.push(...await imp.aCapitulos(comics));
+    if (!destino) pend.libros.push(...libros);
+    const partes = [];
+    if (pend.caps.length) { const pages = pend.caps.reduce((a, c) => a + c.pages.length, 0); partes.push(`${plural(pend.caps.length, 'capítulo')} de manga o cómic · ${pages} páginas (${pend.caps.slice(0, 3).map(c => esc(c.name)).join(', ')}${pend.caps.length > 3 ? '…' : ''})`); }
+    if (pend.libros.length) partes.push(`${plural(pend.libros.length, 'archivo')}: ${pend.libros.slice(0, 4).map(f => esc(f.name)).join(', ')}${pend.libros.length > 4 ? '…' : ''}`);
+    if (!partes.length) { sum.textContent = 'No encontré archivos que Pa\'leer pueda abrir.'; return; }
+    sum.innerHTML = partes.join('<br>');
+    const tr = b.querySelector('#aTitleRow'), t = b.querySelector('#aTitle');
+    tr.hidden = !pend.caps.length || !!destino;
+    if (!t.value.trim() && pend.caps[0] && pend.caps[0].name !== 'Capítulo') t.value = pend.caps[0].name.split(' / ')[0];
+    b.querySelector('#aSave').disabled = false;
+  } catch (e) { sum.textContent = e.message || 'No pude leer esos archivos.'; }
+}
+async function guardarPend() {
+  const b = $('#mbox'), save = b.querySelector('#aSave'), bar = b.querySelector('#aBar'), sum = b.querySelector('#aSum');
+  save.disabled = true; save.textContent = 'Guardando…'; bar.hidden = false;
+  const prog = (f, t) => { bar.firstElementChild.style.width = Math.round(f * 100) + '%'; if (t) sum.textContent = t; };
+  let ultimo = null, errores = [];
+  try {
+    if (pend.caps.length) { prog(0.1, 'Guardando páginas…'); ultimo = await imp.guardarComic(pend.caps, { titulo: b.querySelector('#aTitle').value.trim(), target: destino }); olvidarPortada(ultimo.id); }
+    for (const [k, f] of pend.libros.entries()) {
+      try { ultimo = await imp.importarLibro(f, (x, t) => prog((k + x) / pend.libros.length, `${f.name}: ${t || ''}`)); }
+      catch (e) { console.error(e); errores.push(f.name); }
+    }
+  } catch (e) { console.error(e); errores.push(e?.name === 'QuotaExceededError' ? 'No hay espacio suficiente en el dispositivo' : 'los archivos'); }
+  closeModal(); await cargarItems();
+  if (errores.length) toast(`No pude abrir: ${errores.join(', ')}`); else toast(destino ? 'Capítulos agregados' : 'Listo, ya está en tu biblioteca');
+  const cuantos = (pend.caps.length ? 1 : 0) + pend.libros.length;
+  if (destino) vItem(destino.id);
+  else if (ultimo && cuantos === 1) location.hash = '#/item/' + ultimo.id;
+  else if (location.hash === '#/biblioteca') render(); else location.hash = '#/biblioteca';
+}
+
+/* ---------- Comunidad ---------- */
+function vComunidad() {
+  view.innerHTML = `<div class="wrap"><div class="soon">
+    <span class="badge">Próximamente</span>
+    <h1>La comunidad de Pa'leer está en camino</h1>
+    <p>Muy pronto vas a poder leer en grupo, comentar y decidir el rumbo de las historias. Gratis, como todo lo demás.</p>
+    <div class="feats">
+      <div class="feat"><b>Clubes de lectura</b><span>Lee un libro con otros al mismo ritmo y comenten cada capítulo.</span></div>
+      <div class="feat"><b>Tú decides la historia</b><span>Vota qué pasa después en las historias de creadores. Un voto por persona, nunca pagado.</span></div>
+      <div class="feat"><b>Comentarios en la viñeta</b><span>Comenta un párrafo o una viñeta exacta, sin spoilers del resto.</span></div>
+      <div class="feat"><b>Retos y concursos</b><span>Retos de lectura y concursos mensuales para creadores latinos.</span></div>
+    </div></div></div>`;
+}
+
+/* ---------- Perfil ---------- */
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function vPerfil() {
+  const r = stats.resumen(), anio = new Date().getFullYear();
+  const top = r.obras.slice(0, 3);
+  const insignias = [
+    ['📖', 'Primer capítulo', r.caps >= 1], ['🔥', 'Racha de 3 días', r.racha >= 3], ['⏱️', '1 hora leyendo', r.total >= 3600],
+    ['🏁', 'Primer libro terminado', r.terminados >= 1], ['🌎', 'Explorador latino', Object.values(r.obras).some(o => ['cuentos-quiroga', 'martin-fierro', 'tradiciones-peruanas', 'azul', 'edad-de-oro', 'facundo', 'sab'].includes((o.id || '').replace('cat-', '')))], ['📚', '5 obras', r.obras.length >= 5]];
+  view.innerHTML = `<div class="wrap">
+    <div class="libh"><h1>Perfil</h1></div>
+    <div class="stats">
+      <div class="stat"><b>${stats.fmtTiempo(r.total)}</b><span>leyendo en total</span></div>
+      <div class="stat"><b>${r.racha}</b><span>${r.racha === 1 ? 'día seguido' : 'días seguidos'}</span></div>
+      <div class="stat"><b>${r.caps}</b><span>capítulos terminados</span></div>
+      <div class="stat"><b>${r.terminados}</b><span>obras terminadas</span></div>
+    </div>
+    <section class="wrapped">
+      <small style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Tu ${anio} en Pa'leer</small>
+      ${r.seg >= 600 ? `<h2 style="margin:10px 0 6px">Leíste</h2><div class="big">${stats.fmtTiempo(r.seg)}</div><p>En ${plural(r.diasLeidos, 'día')} distintos${r.mejorMes >= 0 ? `, y tu mejor mes fue ${MESES[r.mejorMes]}` : ''}.</p>
+        <div class="wgrid">${top.map((o, k) => `<div><small style="opacity:.75">#${k + 1} de tu año</small><b style="display:block;font-size:18px;margin-top:4px">${esc(o.titulo)}</b><small style="opacity:.75">${stats.fmtTiempo(o.seg)}</small></div>`).join('')}</div>`
+      : `<h2 style="margin:10px 0 10px">Tu resumen del año se arma solo</h2><p>Mientras más leas, más completo queda: tus horas de lectura, tus obras favoritas y tu mejor mes. Se queda en tu dispositivo.</p><a href="#/explorar"><button class="pri" style="background:#fff;color:#2a1d63">Empezar a leer</button></a>`}
+    </section>
+    <h2 style="font-size:22px;margin-top:30px">Insignias</h2>
+    <div class="badges">${insignias.map(([i, t, on]) => `<div class="bdg ${on ? 'on' : ''}"><i>${i}</i><span>${t}</span></div>`).join('')}</div>
+    <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
+    <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
+    <div class="links"><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
+  </div>`;
+  conectar($('#ajL').parentElement, 'libro');
+  conectar($('#ajC').parentElement, 'comic');
+  view.querySelector('.links').onclick = async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'ayuda') ayuda(); else if (a === 'guia') tour(); else if (a === 'creditos') creditos();
+    else if (a === 'borrar') {
+      const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
+      b.querySelector('[data-c]').onclick = closeModal;
+      b.querySelector('[data-ok]').onclick = async () => { await DB.borrarTodo(); try { Object.keys(localStorage).filter(k => k.startsWith('paleer-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
+    }
+  };
+}
+function creditos() {
+  openModal(`<h2>Créditos y licencias</h2><div class="help">
+    <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg (vía GITenberg), adaptados para leer en pantalla.</p>
+    <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
+    <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), fuentes Outfit y Literata (SIL Open Font License).</p>
+    <p class="meta">Pa'leer no aloja ni enlaza contenido con derechos de autor sin permiso. Los archivos que abres en Mi biblioteca son tuyos y se quedan en tu dispositivo.</p></div>
+    <div class="row" style="justify-content:flex-end"><button class="pri" data-ok>Cerrar</button></div>`).querySelector('[data-ok]').onclick = closeModal;
+}
+
+/* ---------- Guía y ayuda ---------- */
+const TOUR = [
+  { i: '<path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z"/>', h: "Bienvenido a Pa'leer", p: 'Lee manga, manhwa, cómics y libros en un solo lugar. Todo gratis, sin cobrar por capítulos.' },
+  { i: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>', h: 'Explora clásicos gratis', p: 'En Explorar hay clásicos de Latinoamérica y España listos para leer, también sin conexión.' },
+  { i: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>', h: 'Abre tus propios archivos', p: 'PDF, EPUB, TXT, MOBI, imágenes o ZIP/CBZ. Se quedan en tu dispositivo: nada se sube a internet.' },
+  { i: '<path d="M6 3h12v18l-6-4-6 4z"/>', h: 'Lee a tu manera', p: 'Toca una palabra para ver qué significa, subraya, deja notas y sigue justo donde ibas.' }
+];
+function tour(k = 0) {
+  const t = TOUR[k];
+  const b = openModal(`<div class="tour"><div class="tIco">${ico(t.i)}</div><h2>${t.h}</h2><p>${t.p}</p><div class="dots">${TOUR.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="row" style="justify-content:space-between"><button class="ghost" data-skip>Saltar</button><div class="row">${k ? '<button data-b>Atrás</button>' : ''}<button class="pri" data-n autofocus>${k === TOUR.length - 1 ? 'Empezar' : 'Siguiente'}</button></div></div></div>`, { onClose: () => store.set('tour', 1) });
+  b.querySelector('[data-skip]').onclick = closeModal;
+  b.querySelector('[data-b]')?.addEventListener('click', () => tour(k - 1));
+  b.querySelector('[data-n]').onclick = () => k < TOUR.length - 1 ? tour(k + 1) : closeModal();
+}
+function ayuda() {
+  const b = openModal(`<h2>Cómo usar Pa'leer</h2><div class="help"><ol>
+    <li><b>Leer un clásico</b><span>En Explorar toca una portada y luego «Leer gratis». Queda guardado para leer sin internet.</span></li>
+    <li><b>Abrir tus archivos</b><span>En Mi biblioteca toca «+ Abrir archivos» y elige tus PDF, EPUB, TXT, MOBI, AZW3, FB2, imágenes, carpetas o ZIP/CBZ.</span></li>
+    <li><b>Manga y cómic</b><span>Toca los bordes o desliza para pasar página. Toca el centro para ver los controles. El manhwa se lee bajando.</span></li>
+    <li><b>Libros</b><span>Mantén presionada una palabra para ver qué significa, subrayarla o dejar una nota. El ícono de marcador guarda dónde vas.</span></li>
+    <li><b>PDF</b><span>Si el PDF es de dibujos se abre como manga. Si quieres leerlo como texto, toca «Abrir como libro».</span></li>
+  </ol>
+  <p style="margin:0"><b>Así conviene organizar una carpeta de manga:</b></p>
+  <pre style="background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;overflow:auto">Mi serie/
+  Capítulo 1/
+     001.jpg
+     002.jpg
+  Capítulo 2/
+     001.jpg</pre>
+  <p class="meta" style="font-size:15px;margin:0">Cada subcarpeta se vuelve un capítulo y las páginas se ordenan por nombre. Numera con ceros (001, 002…).</p>
+  <div class="note"><b>Tus archivos son privados.</b> Se guardan solo en este dispositivo y nunca se suben a internet.</div></div>
+  <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="pri" data-ok>Entendido</button></div>`);
+  b.querySelector('[data-ok]').onclick = closeModal;
+}
+$('#helpBtn').onclick = ayuda;
+
+/* ---------- Rutas ---------- */
+function vNoExiste() { view.innerHTML = `<div class="wrap soon"><h1>No encontramos eso</h1><a href="#/explorar"><button class="pri">Ir a Explorar</button></a></div>`; }
+let primera = true, pendiente = null;
+async function render() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [ruta, arg] = h.split('/');
+  if (ruta !== 'leer') { cerrarComic(); cerrarLibro(); }
+  const tab = { explorar: 'explorar', obra: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil' }[ruta] || 'explorar';
+  $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
+  if (ruta === 'leer' && arg) { history.replaceState(null, '', '#/obra/' + arg); await vObra(decodeURIComponent(arg)); leerObra(decodeURIComponent(arg)); return; }
+  if (ruta === 'obra') await vObra(decodeURIComponent(arg));
+  else if (ruta === 'item') await vItem(decodeURIComponent(arg));
+  else if (ruta === 'biblioteca') await vBiblioteca();
+  else if (ruta === 'comunidad') vComunidad();
+  else if (ruta === 'perfil') vPerfil();
+  else await vExplorar();
+  if (!primera) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
+  primera = false;
+  if (pendiente) { const x = pendiente; pendiente = null; abrirItem(x); }
+}
+addEventListener('hashchange', render);
+
+(async () => {
+  await Promise.all([cargarItems(), cargarCatalogo()]);
+  if (!location.hash || location.hash === '#' || location.hash === '#/') {
+    history.replaceState(null, '', propios().length ? '#/biblioteca' : '#/explorar');
+  }
+  await render();
+  if (!store.get('tour')) tour();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
