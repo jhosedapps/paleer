@@ -304,10 +304,16 @@
    "sinopsis": "La revista que José Martí escribió para los niños de América: cuentos, poemas e historias de héroes.",
    "capitulos": 26,
    "palabras": 66365,
-   "portada": "data/portadas/edad-de-oro.svg",
+   "portada": "data/portadas/edad-de-oro.jpg",
    "archivo": "data/libros/edad-de-oro.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "La Edad de Oro, n.º 1, julio de 1889",
+    "autor": "José Martí (editor)",
+    "licencia": "Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:La_Edad_de_Oro-Juillet_1889.jpg"
+   }
   },
   {
    "id": "facundo",
@@ -352,10 +358,16 @@
    "sinopsis": "Sab, un esclavo mulato, ama en silencio a Carlota. Una de las primeras novelas antiesclavistas de América.",
    "capitulos": 19,
    "palabras": 55388,
-   "portada": "data/portadas/sab.svg",
+   "portada": "data/portadas/sab.jpg",
    "archivo": "data/libros/sab.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "En la ausencia",
+    "autor": "Víctor Patricio de Landaluze",
+    "licencia": "Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:V%C3%ADctor_Patr%C3%ADcio_de_Landaluze_-_En_la_ausencia.jpg"
+   }
   },
   {
    "id": "don-quijote",
@@ -428,10 +440,16 @@
    "sinopsis": "Marianela, una muchacha pobre y poco agraciada, guía a Pablo, un joven ciego. Todo cambia cuando él puede volver a ver.",
    "capitulos": 22,
    "palabras": 50548,
-   "portada": "data/portadas/marianela.svg",
+   "portada": "data/portadas/marianela.jpg",
    "archivo": "data/libros/marianela.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "Pauvre Fauvette",
+    "autor": "Jules Bastien-Lepage",
+    "licencia": "Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:Jules_Bastien-Lepage_-_Pauvre_Fauvette.jpg"
+   }
   },
   {
    "id": "niebla",
@@ -448,10 +466,16 @@
    "sinopsis": "Augusto Pérez se enamora, duda y termina enfrentándose a su propio autor. La «nivola» más famosa de Unamuno.",
    "capitulos": 36,
    "palabras": 56800,
-   "portada": "data/portadas/niebla.svg",
+   "portada": "data/portadas/niebla.jpg",
    "archivo": "data/libros/niebla.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "El caminante sobre el mar de nubes",
+    "autor": "Caspar David Friedrich",
+    "licencia": "Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg"
+   }
   },
   {
    "id": "pepita-jimenez",
@@ -469,10 +493,16 @@
    "sinopsis": "Un joven seminarista escribe cartas a su tío y, sin quererlo, se enamora de Pepita, la viuda prometida a su padre.",
    "capitulos": 4,
    "palabras": 56621,
-   "portada": "data/portadas/pepita-jimenez.svg",
+   "portada": "data/portadas/pepita-jimenez.jpg",
    "archivo": "data/libros/pepita-jimenez.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "La Fuensanta",
+    "autor": "Julio Romero de Torres",
+    "licencia": "Dominio público",
+    "url": "https://commons.wikimedia.org/wiki/File:La_Fuensanta,_by_Julio_Romero_de_Torres.jpg"
+   }
   },
   {
    "id": "la-regenta",
