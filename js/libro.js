@@ -1,8 +1,8 @@
 /* Lector de libros: novelas, clásicos, EPUB, TXT, PDF de texto, MOBI/AZW3 y FB2.
    Diccionario al seleccionar, subrayado con notas, marcadores y posición guardada sola. */
-import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal } from './util.js';
+import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal, entrarLector, salirLector } from './util.js';
 import { DB } from './db.js';
-import { aj, aplicarLibro, htmlLibro, conectar } from './ajustes.js';
+import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
 import * as dicc from './dicc.js';
 import * as stats from './stats.js';
 
@@ -17,6 +17,7 @@ export async function abrirLibro(it, { ch, p, onClose, onAsComic } = {}) {
   const pr = it.progress || {};
   B.ch = ch ?? (pr.started ? pr.ch : 0);
   const pos = p ?? (pr.started && B.ch === pr.ch ? pr.p : 0);
+  entrarLector(cerrarLibro);
   bk.hidden = false; document.body.style.overflow = 'hidden';
   aplicarLibro(bk);
   $('#bTitle').textContent = it.titulo;
@@ -30,6 +31,7 @@ export async function abrirLibro(it, { ch, p, onClose, onAsComic } = {}) {
 
 export function cerrarLibro() {
   if (bk.hidden) return;
+  salirLector(); voz.parar();
   guardarPos(true); stats.parar();
   bk.hidden = true; document.body.style.overflow = ''; tx.innerHTML = ''; ocultarSel(); liberar();
   B.onClose && B.onClose();
@@ -47,7 +49,7 @@ async function cargarCap(ch, p = 0) {
   const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   if (prim && /^H[1-4]$/.test(prim.tagName) && norm(prim.textContent) === norm(c.t)) prim.remove();
   $$(':scope > :not([data-fin])', tx).forEach((el, i) => el.dataset.i = i);
-  for (const im of $$('img[data-blob]', tx)) { const b = await DB.blob(im.dataset.blob); if (b) { const u = URL.createObjectURL(b); B.urls.push(u); im.src = u; } }
+  for (const im of $$('img[data-blob]', tx)) { const b = await DB.blob(im.dataset.blob); if (b) { const u = URL.createObjectURL(b); B.urls.push(u); im.src = u; } else im.remove(); }
   $('#bCh').textContent = c.t;
   aplicarNotas();
   const el = p ? tx.querySelector(`[data-i="${p}"]`) : null;
@@ -252,4 +254,95 @@ $('#bAsComic').onclick = () => { const it = B.it, f = B.onAsComic; cerrarLibro()
 document.addEventListener('keydown', e => {
   if (bk.hidden || !$('#modal').hidden || !$('#sheet').hidden) return;
   if (e.key === 'Escape') cerrarLibro();
+});
+
+/* ---------- lectura en voz alta (voz del dispositivo, gratis) ----------
+   En la app de Android (Capacitor) speechSynthesis no existe en el WebView:
+   ahí se cambiará este motor por @capacitor-community/text-to-speech detrás de la misma interfaz. */
+const VELS = [0.8, 1, 1.2, 1.5, 1.8];
+const voz = {
+  activo: false, pausado: false, i: 0, partes: [], k: 0, tok: 0,
+  callar() { this.tok++; try { speechSynthesis.cancel(); } catch {} },
+  ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
+  voces() { return speechSynthesis.getVoices().filter(v => /^es(-|_|$)/i.test(v.lang)); },
+  elegida() {
+    const vs = this.voces(), guard = aj.libro.voz;
+    return vs.find(v => v.voiceURI === guard) || vs.find(v => /es[-_](CO|MX|US|419|AR)/i.test(v.lang)) || vs[0] || null;
+  },
+  bloques() { return $$(':scope > [data-i]', tx).filter(el => el.textContent.trim()); },
+  async empezar() {
+    if (!this.ok) { toast('Tu navegador no tiene voz para leer en voz alta'); return; }
+    if (!speechSynthesis.getVoices().length) await new Promise(r => { speechSynthesis.addEventListener('voiceschanged', r, { once: true }); setTimeout(r, 1200); });
+    if (!speechSynthesis.getVoices().length) { toast('Este dispositivo no tiene voces instaladas para leer en voz alta'); return; }
+    this.fallos = 0;
+    const p = bloqueActual();
+    const bl = this.bloques(); this.i = Math.max(0, bl.findIndex(el => +el.dataset.i >= p));
+    this.activo = true; this.pausado = false; $('#ttsBar').hidden = false; $('#bTts').classList.add('on');
+    this.leer();
+  },
+  leer() {
+    this.callar();
+    const bl = this.bloques(); $$('.tts-on', tx).forEach(e => e.classList.remove('tts-on'));
+    if (this.i >= bl.length) {
+      capLeido();
+      if (B.ch < B.it.caps.length - 1) { cargarCap(B.ch + 1).then(() => { this.i = 0; if (this.activo) this.leer(); }); }
+      else this.parar();
+      return;
+    }
+    const el = bl[this.i]; el.classList.add('tts-on');
+    const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // Chrome corta frases largas: se lee por oraciones
+    this.partes = el.textContent.replace(/\s+/g, ' ').trim().match(/[^.!?;:…]+[.!?;:…»"”]*\s*|.+$/g) || [];
+    this.k = 0; this.hablar();
+  },
+  hablar() {
+    if (!this.activo) return;
+    if (this.k >= this.partes.length) { this.i++; this.leer(); return; }
+    const u = new SpeechSynthesisUtterance(this.partes[this.k]), tok = this.tok;
+    const v = this.elegida(); if (v) { try { u.voice = v; } catch {} u.lang = v.lang; } else u.lang = 'es-419';
+    u.rate = aj.libro.vel || 1;
+    u.onend = () => { if (tok === this.tok && this.activo && !this.pausado) { this.k++; this.hablar(); } };
+    u.onerror = e => {
+      if (tok !== this.tok || e.error === 'interrupted' || e.error === 'canceled' || !this.activo || this.pausado) return;
+      if (++this.fallos >= 3) { this.parar(); toast('No se pudo usar la voz de este dispositivo'); return; }
+      this.k++; this.hablar();
+    };
+    speechSynthesis.speak(u);
+  },
+  pausa() {
+    if (!this.activo) return;
+    this.pausado = !this.pausado;
+    if (this.pausado) this.callar(); else this.hablar();
+    $('#ttsPlay').textContent = this.pausado ? '▶' : '⏸';
+    $('#ttsPlay').setAttribute('aria-label', this.pausado ? 'Seguir leyendo' : 'Pausar');
+  },
+  saltar(d) { if (!this.activo) return; this.i = Math.max(0, this.i + d); this.pausado = false; $('#ttsPlay').textContent = '⏸'; this.leer(); },
+  parar() {
+    if (!this.activo && $('#ttsBar').hidden) return;
+    this.activo = false; this.pausado = false;
+    this.callar();
+    $$('.tts-on', tx).forEach(e => e.classList.remove('tts-on'));
+    $('#ttsBar').hidden = true; $('#bTts').classList.remove('on'); $('#ttsPlay').textContent = '⏸';
+  }
+};
+if (!voz.ok) $('#bTts').hidden = true;
+$('#ttsVel').textContent = String(aj.libro.vel || 1).replace('.', ',') + '×';
+$('#bTts').onclick = () => voz.activo ? voz.parar() : voz.empezar();
+$('#ttsBar').addEventListener('click', e => {
+  const a = e.target.closest('[data-tts]')?.dataset.tts; if (!a) return;
+  if (a === 'play') voz.pausa();
+  else if (a === 'prev') voz.saltar(-1);
+  else if (a === 'next') voz.saltar(1);
+  else if (a === 'stop') voz.parar();
+  else if (a === 'vel') {
+    const v = VELS[(VELS.indexOf(aj.libro.vel || 1) + 1) % VELS.length];
+    aj.libro.vel = v; guardar('libro'); $('#ttsVel').textContent = String(v).replace('.', ',') + '×';
+    if (voz.activo && !voz.pausado) { voz.callar(); voz.hablar(); }
+  } else if (a === 'voz') {
+    const vs = voz.voces();
+    if (!vs.length) { toast('No hay voces en español instaladas en este dispositivo'); return; }
+    const act = voz.elegida();
+    const box = openSheet(`<h3>Voz para leer</h3><ul class="list">${vs.map(v => `<li><button data-v="${esc(v.voiceURI)}" class="${act && v.voiceURI === act.voiceURI ? 'cur' : ''}">${esc(v.name)}<small>${esc(v.lang)}${v.localService ? ' · sin internet' : ''}</small></button></li>`).join('')}</ul>`);
+    box.onclick = ev => { const b = ev.target.closest('[data-v]'); if (!b) return; aj.libro.voz = b.dataset.v; guardar('libro'); closeSheet(); if (voz.activo && !voz.pausado) { voz.callar(); voz.hablar(); } };
+  }
 });

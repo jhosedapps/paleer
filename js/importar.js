@@ -64,7 +64,7 @@ export async function aCapitulos(files) {
 export async function guardarComic(chs, { titulo, target, origen = 'propio', extra = {} } = {}) {
   let s = target; const nuevo = !s;
   if (nuevo) {
-    const kind = await detectarKind(chs.flatMap(c => c.pages.map(p => p.blob)));
+    const kind = extra.kind || await detectarKind(chs.flatMap(c => c.pages.map(p => p.blob)));
     s = { id: uid(), tipo: 'comic', origen, titulo: titulo || 'Sin título', kind, mode: 'auto', dir: kind === 'manga' ? aj.comic.sentido : 'ltr', chapters: [], progress: { ch: 0, page: 0, started: false }, created: Date.now(), ...extra };
   }
   for (const c of chs) {
@@ -183,12 +183,25 @@ async function desdeFoliate(book, file, prog) {
   for (let k = 0; k < secs.length; k++) {
     const { s, i } = secs[k];
     prog(0.1 + 0.85 * k / secs.length, `Preparando ${k + 1} de ${secs.length}…`);
-    let doc; try { doc = await s.createDocument(); } catch { continue; }
-    const ctx = book.loadBlob ? { img: el => {
-      const src = el.getAttribute('src') || el.getAttribute('href') || el.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); if (!src || !s.resolveHref) return '';
-      const key = `${id}:img:${imgs.length}`; imgs.push([key, s.resolveHref(src)]);
+    // EPUB: las imágenes se leen del ZIP. MOBI/AZW3/FB2: se carga la sección ya con sus imágenes (blob: o data:)
+    let doc;
+    try {
+      if (!book.loadBlob && s.load) {
+        const url = await s.load();
+        const txt = await (await fetch(url)).text();
+        doc = new DOMParser().parseFromString(txt, /<\?xml|xmlns=/.test(txt.slice(0, 400)) ? 'application/xhtml+xml' : 'text/html');
+        if (doc.querySelector('parsererror')) doc = new DOMParser().parseFromString(txt, 'text/html');
+      } else doc = await s.createDocument();
+    } catch { try { doc = await s.createDocument(); } catch { continue; } }
+    const ctx = { img: el => {
+      const src = el.getAttribute('src') || el.getAttribute('href') || el.getAttributeNS('http://www.w3.org/1999/xlink', 'href'); if (!src) return '';
+      let ref;
+      if (/^(blob:|data:image)/.test(src)) ref = { url: src };
+      else if (book.loadBlob && s.resolveHref) ref = { path: s.resolveHref(src) };
+      else return '';
+      const key = `${id}:img:${imgs.length}`; imgs.push([key, ref]);
       return `<img data-blob="${key}" alt="">`;
-    } } : {};
+    } };
     const html = limpiar(doc.body || doc.documentElement, ctx);
     if (!html) continue;
     const t = titulos.get(i);
@@ -198,7 +211,13 @@ async function desdeFoliate(book, file, prog) {
   // une secciones sin título con la anterior cuando son muy cortas
   caps.forEach((c, k) => { if (!c.t) c.t = k === 0 ? 'Inicio' : `Sección ${k + 1}`; });
   const imgBlobs = [];
-  for (const [key, path] of imgs) { try { const b = await book.loadBlob(path); if (b) imgBlobs.push([key, b instanceof Blob ? b : new Blob([b])]); } catch {} }
+  for (const [key, ref] of imgs) {
+    try {
+      const b = ref.url ? await (await fetch(ref.url)).blob() : await book.loadBlob(ref.path);
+      if (b && (b.size ?? b.byteLength) > 0) imgBlobs.push([key, b instanceof Blob ? b : new Blob([b])]);
+    } catch {}
+  }
+  for (const s of book.sections) try { s.unload?.(); } catch {}
   let cover = null; try { cover = await book.getCover(); } catch {}
   return { id, titulo: texto(book.metadata?.title) || limpiaTitulo(file.name), autor: texto(book.metadata?.author), caps, cover, extra: imgBlobs };
 }

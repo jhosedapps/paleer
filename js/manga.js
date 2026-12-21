@@ -1,5 +1,5 @@
 /* Lector de manga, manhwa y cómic. Sin anuncios dentro del lector. */
-import { $, esc, store, toast } from './util.js';
+import { $, esc, store, toast, entrarLector, salirLector } from './util.js';
 import { DB } from './db.js';
 import { aj, guardar } from './ajustes.js';
 import * as stats from './stats.js';
@@ -19,6 +19,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}
   R.s = s; R.ch = ch; R.page = page || 0; R.end = false; R.mode = modoEfectivo(s); R.dir = s.dir;
   freeUrls();
   const c = s.chapters[ch];
+  entrarLector(cerrarComic);
   const rd = $('#rd'); rd.hidden = false; document.body.style.overflow = 'hidden';
   $('#rTitle').textContent = s.titulo; $('#rCh').textContent = c.name;
   $('#rAsBook').hidden = !(s.formato === 'PDF' && s.src && R.onAsBook);
@@ -33,6 +34,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}
 }
 export function cerrarComic() {
   if ($('#rd').hidden) return;
+  salirLector();
   stats.parar();
   freeUrls(); $('#rd').hidden = true; $('#hint').hidden = true; document.body.style.overflow = ''; $('#vs').innerHTML = ''; $('#pg').innerHTML = '';
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}

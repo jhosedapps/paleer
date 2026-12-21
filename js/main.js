@@ -1,4 +1,4 @@
-import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover } from './util.js';
+import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector } from './util.js';
 import { DB } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar } from './ajustes.js';
 import * as imp from './importar.js';
@@ -43,7 +43,7 @@ function progreso(it) {
   const txt = it.terminado ? 'Terminado' : p.started ? `${pct}% · ${it.caps[p.ch]?.t || ''}` : plural(it.caps.length, 'capítulo');
   return { pct, txt, leyendo: !!p.started && !it.terminado };
 }
-const etiqueta = it => it.tipo === 'comic' ? (it.kind === 'manhwa' ? 'Manhwa' : it.formato === 'PDF' ? 'PDF' : 'Manga') : it.origen === 'catalogo' ? 'Clásico' : it.formato || 'Libro';
+const etiqueta = it => it.tipo === 'comic' ? (it.origen === 'catalogo' ? 'Cómic' : it.kind === 'manhwa' ? 'Manhwa' : it.formato === 'PDF' ? 'PDF' : 'Manga') : it.origen === 'catalogo' ? 'Clásico' : it.formato || 'Libro';
 
 /* ---------- tarjetas ---------- */
 function tarjetaObra(o, extra = '') {
@@ -75,22 +75,23 @@ async function vExplorar() {
   const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
   const lista = genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
   const minutos = o => Math.round(o.palabras / 230);
-  const dur = o => { const m = minutos(o); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
+  const dur = o => { if (o.tipo === 'comic') return ` · ${o.capitulos} episodios`; const m = minutos(o); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
   view.innerHTML = `
   <section class="hero"><div class="hbg" style="background-image:url('${esc(dest.portada)}')"></div>
     <div class="wrap"><div>
-      <small>Clásico gratis · ${esc(dest.pais)}</small>
+      <small>${dest.tipo === 'comic' ? 'Cómic libre' : 'Clásico gratis'} · ${esc(dest.pais)}</small>
       <h1>${esc(dest.titulo)}</h1>
-      <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)} de lectura</span></div>
+      <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)}${dest.tipo === 'comic' ? '' : ' de lectura'}</span></div>
       <p>${esc(dest.sinopsis)}</p>
       <div class="row"><a href="#/leer/${esc(dest.id)}"><button class="pri">Leer gratis</button></a><a href="#/obra/${esc(dest.id)}"><button>Más información</button></a></div>
     </div><img class="hcov" src="${esc(dest.portada)}" alt=""></div></section>
   <div class="wrap">
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
+    ${fila('Cómics libres', obras.filter(o => o.tipo === 'comic').map(o => tarjetaObra(o, ` · ${o.capitulos} episodios`)))}
     ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
     ${fila('Clásicos de España', obras.filter(o => o.region === 'espana').map(o => tarjetaObra(o)))}
-    ${fila('Para leer en un rato', obras.filter(o => o.palabras < 60000).sort((a, b) => a.palabras - b.palabras).map(o => tarjetaObra(o, dur(o))))}
+    ${fila('Para leer en un rato', obras.filter(o => o.tipo !== 'comic' && o.palabras < 60000).sort((a, b) => a.palabras - b.palabras).map(o => tarjetaObra(o, dur(o))))}
     ${catalogo.creadores?.length ? fila('Creadores latinos', catalogo.creadores.map(c => tarjetaObra(c))) : `
     <section class="shelf"><div class="promo"><div><h3>Creadores latinos, muy pronto</h3><p>Aquí vas a encontrar cómics, manga y novelas hechos en Latinoamérica, gratis para leer y con un botón para apoyar a quien los crea. Nunca se cobra por capítulos.</p></div><span class="chip" style="background:rgba(124,92,255,.25);color:#cfc6ff;font-weight:700">Próximamente</span></div></section>`}
     ${slot('explorar')}
@@ -98,7 +99,7 @@ async function vExplorar() {
       <div class="genres" id="gen">${generos.map(g => `<button class="${g === genero ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <div class="grid" style="margin-top:18px">${lista.map(o => tarjetaObra(o)).join('')}</div>
     </section>
-    <p class="lic">Todo el catálogo es de dominio público o tiene permiso de sus autores. Textos tomados de Project Gutenberg.</p>
+    <p class="lic">Todo el catálogo es de dominio público o tiene licencia libre. Textos de Project Gutenberg, cómics de autores que permiten compartirlos y portadas con pinturas de dominio público de Wikimedia Commons.</p>
   </div>`;
   $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
   pintarPortadas(view);
@@ -110,19 +111,26 @@ async function vObra(id) {
   const it = items.find(i => i.id === 'cat-' + id);
   const p = it ? progreso(it) : null;
   const pr = it?.progress;
-  const horas = o.palabras / 230 / 60;
+  const comic = o.tipo === 'comic';
+  const horas = (o.palabras || 0) / 230 / 60;
+  const cont = pr?.started ? 'Continuar · ' + esc(comic ? it.chapters[pr.ch]?.name || '' : it.caps[pr.ch]?.t || '') : 'Leer gratis';
+  const lista = comic
+    ? o.episodios.map((e, i) => { const c = it?.chapters[i]; return `<li><button data-ch="${i}" class="${c?.read ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(e.t)}</span><small>${e.paginas.length} págs${c?.read ? ' · leído' : ''}</small></button></li>`; }).join('')
+    : it ? it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round(c.n / 230)) + ' min'}</small></button></li>`).join('') : '';
+  const cp = o.creditoPortada;
   view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(o.portada)}')"></div><div class="wrap">
     <button class="back" data-back>← Volver</button>
     <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
-      <span class="kind">Clásico · ${esc(o.pais)} · ${o.anio}</span>
+      <span class="kind">${comic ? 'Cómic libre' : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${esc(o.autor)}</p>
-      <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${plural(o.capitulos, 'capítulo')}</span><span class="chip">${horas < 1 ? Math.round(horas * 60) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span></div>
-      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${pr?.started ? 'Continuar · ' + esc(it.caps[pr.ch]?.t || '') : 'Leer gratis'}</button></a>${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
+      <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.round(horas * 60) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
+      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
-    ${it ? `<ul class="chs">${it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round(c.n / 230)) + ' min'}</small></button></li>`).join('')}</ul>` : ''}
-    <p class="lic">${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.</p>
+    ${lista ? `<ul class="chs">${lista}</ul>` : ''}
+    <p class="lic">${comic ? esc(o.credito) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
+    ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, Wikimedia Commons).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
@@ -132,7 +140,24 @@ async function asegurarObra(id) {
   let it = items.find(i => i.id === 'cat-' + id) || await DB.item('cat-' + id);
   if (it) return it;
   const o = obra(id); if (!o) throw new Error('No existe');
-  const m = openModal(`<h2>Preparando el libro…</h2><p class="meta">${esc(o.titulo)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:30%"></i></div>`);
+  const m = openModal(`<h2>Preparando ${o.tipo === 'comic' ? 'el cómic' : 'el libro'}…</h2><p class="meta">${esc(o.titulo)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:${o.tipo === 'comic' ? 2 : 30}%"></i></div>`);
+  if (o.tipo === 'comic') {
+    try {
+      const total = o.episodios.reduce((a, e) => a + e.paginas.length, 0); let n = 0;
+      const chs = [];
+      for (const e of o.episodios) {
+        const pages = [];
+        for (const u of e.paginas) {
+          const r = await fetch(u); if (!r.ok) throw new Error('red');
+          pages.push({ name: u, blob: await r.blob() }); n++;
+          m.querySelector('.pbar i').style.width = Math.round(n / total * 100) + '%';
+        }
+        chs.push({ name: e.t, pages });
+      }
+      it = await imp.guardarComic(chs, { titulo: o.titulo, origen: 'catalogo', extra: { id: 'cat-' + id, obra: id, portada: o.portada, autor: o.autor, kind: 'comic', dir: 'ltr', mode: 'vertical' } });
+      closeModal(); await cargarItems(); return it;
+    } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
+  }
   try {
     const r = await fetch(o.archivo); if (!r.ok) throw new Error('red');
     const d = await r.json();
@@ -142,7 +167,11 @@ async function asegurarObra(id) {
   } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
 }
 async function leerObra(id, ch) {
-  try { const it = await asegurarObra(id); abrirLibro(it, { ch, p: ch !== undefined && ch !== it.progress?.ch ? 0 : undefined, onClose: alCerrar, onAsComic: null }); } catch {}
+  try {
+    const it = await asegurarObra(id);
+    if (it.tipo === 'comic') { const p = it.progress || {}; const c = ch ?? (p.started ? p.ch : 0); abrirComic(it, c, p.started && p.ch === c ? p.page : 0, { onClose: alCerrar, onAsBook: null }); }
+    else abrirLibro(it, { ch, p: ch !== undefined && ch !== it.progress?.ch ? 0 : undefined, onClose: alCerrar, onAsComic: null });
+  } catch {}
 }
 
 /* ---------- Mi biblioteca ---------- */
@@ -372,6 +401,8 @@ function vPerfil() {
 function creditos() {
   openModal(`<h2>Créditos y licencias</h2><div class="help">
     <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg (vía GITenberg), adaptados para leer en pantalla.</p>
+    <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de México de la comunidad de Pepper&Carrot. Imágenes reducidas para el celular.</p>
+    <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
     <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), fuentes Outfit y Literata (SIL Open Font License).</p>
     <p class="meta">Pa'leer no aloja ni enlaza contenido con derechos de autor sin permiso. Los archivos que abres en Mi biblioteca son tuyos y se quedan en tu dispositivo.</p></div>
@@ -421,7 +452,7 @@ let primera = true, pendiente = null;
 async function render() {
   const h = location.hash.replace(/^#\/?/, '');
   const [ruta, arg] = h.split('/');
-  if (ruta !== 'leer') { cerrarComic(); cerrarLibro(); }
+  if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
   const tab = { explorar: 'explorar', obra: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil' }[ruta] || 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   if (ruta === 'leer' && arg) { history.replaceState(null, '', '#/obra/' + arg); await vObra(decodeURIComponent(arg)); leerObra(decodeURIComponent(arg)); return; }

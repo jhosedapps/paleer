@@ -267,3 +267,9 @@ main{outline:none;padding-bottom:64px}
 .reader .ui button:hover:not(:disabled){background:#33333b}
 .reader .ui button.pri:hover:not(:disabled),.reader .endc button.pri:hover:not(:disabled){background:#8f74ff}
 @media(max-width:520px){.ui.b{gap:6px}.ui.b button{padding:0 12px;font-size:14px}#rSl{min-width:80px}#rNum{min-width:50px;font-size:13px}}
+
+.ttsbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(64px + var(--safe-b));z-index:4;display:flex;gap:6px;align-items:center;background:#1c1c26;border:1px solid #34344a;border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff}
+.ttsbar button{min-height:42px;min-width:42px;padding:0 12px;background:none;color:#fff}
+.ttsbar button:hover:not(:disabled){background:#2c2c3a}
+.ttsbar button.pri{background:var(--acc)}
+.btext .tts-on{background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:6px;box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 16%,transparent)}

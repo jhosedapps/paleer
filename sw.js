@@ -1,5 +1,5 @@
 /* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
-const VERSION = 'paleer-v1';
+const VERSION = 'paleer-v2';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   // el catálogo y el código: red primero (para recibir novedades), caché si no hay conexión
   if (url.pathname.endsWith('/data/catalogo.json') || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req)); return; }
   // los libros del catálogo se guardan en IndexedDB al abrirlos: no duplicarlos aquí
-  if (url.pathname.includes('/data/libros/')) return;
+  if (url.pathname.includes('/data/libros/') || url.pathname.includes('/data/comics/')) return;
   // diccionario, portadas, librerías: caché primero
   e.respondWith(cacheFirst(req, VERSION));
 });

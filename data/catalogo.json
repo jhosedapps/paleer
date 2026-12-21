@@ -3,6 +3,183 @@
  "actualizado": "2026-12-21",
  "obras": [
   {
+   "id": "pepper-carrot",
+   "tipo": "comic",
+   "origen": "libre",
+   "titulo": "Pepper&Carrot",
+   "autor": "David Revoy",
+   "anio": 2014,
+   "pais": "Francia",
+   "region": "mundo",
+   "generos": [
+    "Cómic",
+    "Fantasía",
+    "Humor"
+   ],
+   "sinopsis": "Pepper es una joven bruja que aprende magia con su gato Carrot en un mundo lleno de pociones, dragones y caos. Un webcomic libre, en español de México.",
+   "capitulos": 12,
+   "paginas": 93,
+   "portada": "data/portadas/pepper-carrot.jpg",
+   "episodios": [
+    {
+     "t": "Episodio 1: La poción de vuelo",
+     "paginas": [
+      "data/comics/pepper-carrot/e01p00.jpg",
+      "data/comics/pepper-carrot/e01p01.jpg",
+      "data/comics/pepper-carrot/e01p02.jpg",
+      "data/comics/pepper-carrot/e01p03.jpg",
+      "data/comics/pepper-carrot/e01p04.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 2: Las pociones arcoíris",
+     "paginas": [
+      "data/comics/pepper-carrot/e02p00.jpg",
+      "data/comics/pepper-carrot/e02p01.jpg",
+      "data/comics/pepper-carrot/e02p02.jpg",
+      "data/comics/pepper-carrot/e02p03.jpg",
+      "data/comics/pepper-carrot/e02p04.jpg",
+      "data/comics/pepper-carrot/e02p05.jpg",
+      "data/comics/pepper-carrot/e02p06.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 3: Los ingredientes secretos",
+     "paginas": [
+      "data/comics/pepper-carrot/e03p00.jpg",
+      "data/comics/pepper-carrot/e03p01.jpg",
+      "data/comics/pepper-carrot/e03p02.jpg",
+      "data/comics/pepper-carrot/e03p03.jpg",
+      "data/comics/pepper-carrot/e03p04.jpg",
+      "data/comics/pepper-carrot/e03p05.jpg",
+      "data/comics/pepper-carrot/e03p06.jpg",
+      "data/comics/pepper-carrot/e03p07.jpg",
+      "data/comics/pepper-carrot/e03p08.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 4: Un golpe de genio",
+     "paginas": [
+      "data/comics/pepper-carrot/e04p00.jpg",
+      "data/comics/pepper-carrot/e04p01.jpg",
+      "data/comics/pepper-carrot/e04p02.jpg",
+      "data/comics/pepper-carrot/e04p03.jpg",
+      "data/comics/pepper-carrot/e04p04.jpg",
+      "data/comics/pepper-carrot/e04p06.jpg",
+      "data/comics/pepper-carrot/e04p07.jpg",
+      "data/comics/pepper-carrot/e04p08.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 5: Especial de fiestas",
+     "paginas": [
+      "data/comics/pepper-carrot/e05p00.jpg",
+      "data/comics/pepper-carrot/e05p01.jpg",
+      "data/comics/pepper-carrot/e05p02.jpg",
+      "data/comics/pepper-carrot/e05p03.jpg",
+      "data/comics/pepper-carrot/e05p04.jpg",
+      "data/comics/pepper-carrot/e05p05.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 6: El concurso de pociones",
+     "paginas": [
+      "data/comics/pepper-carrot/e06p00.jpg",
+      "data/comics/pepper-carrot/e06p01.jpg",
+      "data/comics/pepper-carrot/e06p02.jpg",
+      "data/comics/pepper-carrot/e06p03.jpg",
+      "data/comics/pepper-carrot/e06p04.jpg",
+      "data/comics/pepper-carrot/e06p05.jpg",
+      "data/comics/pepper-carrot/e06p06.jpg",
+      "data/comics/pepper-carrot/e06p07.jpg",
+      "data/comics/pepper-carrot/e06p08.jpg",
+      "data/comics/pepper-carrot/e06p09.jpg",
+      "data/comics/pepper-carrot/e06p10.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 7: El deseo",
+     "paginas": [
+      "data/comics/pepper-carrot/e07p00.jpg",
+      "data/comics/pepper-carrot/e07p01.jpg",
+      "data/comics/pepper-carrot/e07p02.jpg",
+      "data/comics/pepper-carrot/e07p03.jpg",
+      "data/comics/pepper-carrot/e07p04.jpg",
+      "data/comics/pepper-carrot/e07p05.jpg",
+      "data/comics/pepper-carrot/e07p06.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 8: La fiesta de cumpleaños de Pepper",
+     "paginas": [
+      "data/comics/pepper-carrot/e08p00.jpg",
+      "data/comics/pepper-carrot/e08p01.jpg",
+      "data/comics/pepper-carrot/e08p02.jpg",
+      "data/comics/pepper-carrot/e08p03.jpg",
+      "data/comics/pepper-carrot/e08p04.jpg",
+      "data/comics/pepper-carrot/e08p05.jpg",
+      "data/comics/pepper-carrot/e08p06.jpg",
+      "data/comics/pepper-carrot/e08p07.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 9: El remedio",
+     "paginas": [
+      "data/comics/pepper-carrot/e09p00.jpg",
+      "data/comics/pepper-carrot/e09p01.jpg",
+      "data/comics/pepper-carrot/e09p02.jpg",
+      "data/comics/pepper-carrot/e09p03.jpg",
+      "data/comics/pepper-carrot/e09p04.jpg",
+      "data/comics/pepper-carrot/e09p05.jpg",
+      "data/comics/pepper-carrot/e09p06.jpg",
+      "data/comics/pepper-carrot/e09p07.jpg",
+      "data/comics/pepper-carrot/e09p08.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 10: Especial de verano",
+     "paginas": [
+      "data/comics/pepper-carrot/e10p00.jpg",
+      "data/comics/pepper-carrot/e10p01.jpg",
+      "data/comics/pepper-carrot/e10p02.jpg",
+      "data/comics/pepper-carrot/e10p03.jpg",
+      "data/comics/pepper-carrot/e10p04.jpg",
+      "data/comics/pepper-carrot/e10p05.jpg",
+      "data/comics/pepper-carrot/e10p06.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 11: Las brujas de Chaosah",
+     "paginas": [
+      "data/comics/pepper-carrot/e11p00.jpg",
+      "data/comics/pepper-carrot/e11p01.jpg",
+      "data/comics/pepper-carrot/e11p02.jpg",
+      "data/comics/pepper-carrot/e11p03.jpg",
+      "data/comics/pepper-carrot/e11p04.jpg",
+      "data/comics/pepper-carrot/e11p05.jpg",
+      "data/comics/pepper-carrot/e11p06.jpg",
+      "data/comics/pepper-carrot/e11p07.jpg"
+     ]
+    },
+    {
+     "t": "Episodio 12: Limpieza de otoño",
+     "paginas": [
+      "data/comics/pepper-carrot/e12p00.jpg",
+      "data/comics/pepper-carrot/e12p01.jpg",
+      "data/comics/pepper-carrot/e12p02.jpg",
+      "data/comics/pepper-carrot/e12p03.jpg",
+      "data/comics/pepper-carrot/e12p04.jpg",
+      "data/comics/pepper-carrot/e12p05.jpg",
+      "data/comics/pepper-carrot/e12p07.jpg",
+      "data/comics/pepper-carrot/e12p08.jpg"
+     ]
+    }
+   ],
+   "licencia": "CC BY 4.0",
+   "fuente": "peppercarrot.com",
+   "credito": "Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de México hecha por la comunidad de Pepper&Carrot. Imágenes reducidas para leer en el celular."
+  },
+  {
    "id": "cuentos-quiroga",
    "tipo": "libro",
    "origen": "clasico",
@@ -18,10 +195,16 @@
    "sinopsis": "Dieciocho cuentos de la selva misionera y de la ciudad, donde el amor, la locura y la muerte se cruzan. Incluye «El almohadón de pluma» y «A la deriva».",
    "capitulos": 18,
    "palabras": 49273,
-   "portada": "data/portadas/cuentos-quiroga.svg",
+   "portada": "data/portadas/cuentos-quiroga.jpg",
    "archivo": "data/libros/cuentos-quiroga.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "Tiger in a Tropical Storm (Surprised!)",
+    "autor": "Henri Rousseau",
+    "licencia": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File%3AHenri_Rousseau_-_Surprise%21.jpg"
+   }
   },
   {
    "id": "martin-fierro",
@@ -39,10 +222,16 @@
    "sinopsis": "Un gaucho canta su historia: la leva forzada, la frontera, la injusticia y la huida. El gran poema nacional argentino.",
    "capitulos": 13,
    "palabras": 12438,
-   "portada": "data/portadas/martin-fierro.svg",
+   "portada": "data/portadas/martin-fierro.jpg",
    "archivo": "data/libros/martin-fierro.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "Spanish:  Los capatacesThe Overseerstitle QS:P1476,es:\"Los capataces\"label QS:Les,\"Los capataces\"label QS:Len,\"The Overs",
+    "autor": "Prilidiano Pueyrredón",
+    "licencia": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File%3ALos_capataces_-_Prilidiano_Pueyrred%C3%B3n_-_Google_Arts_%26_Culture.jpg"
+   }
   },
   {
    "id": "tradiciones-peruanas",
@@ -60,10 +249,16 @@
    "sinopsis": "Relatos cortos, pícaros y llenos de humor sobre la Lima de virreyes, santos y bribones, contados por Ricardo Palma.",
    "capitulos": 27,
    "palabras": 48021,
-   "portada": "data/portadas/tradiciones-peruanas.svg",
+   "portada": "data/portadas/tradiciones-peruanas.jpg",
    "archivo": "data/libros/tradiciones-peruanas.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "A hopefullabel QS:Len,\"A hopeful\"label QS:Les,\"Un suertero\"",
+    "autor": "Pancho Fierro",
+    "licencia": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File%3AUn_suertero_-_Pancho_Fierro.jpg"
+   }
   },
   {
    "id": "azul",
@@ -81,10 +276,16 @@
    "sinopsis": "El libro que inició el modernismo: cuentos y poemas en prosa llenos de color, música y fantasía.",
    "capitulos": 39,
    "palabras": 25613,
-   "portada": "data/portadas/azul.svg",
+   "portada": "data/portadas/azul.jpg",
    "archivo": "data/libros/azul.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "Ophélie, la cape bleue sur les eaux",
+    "autor": "Odilon Redon",
+    "licencia": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File%3AOph%C3%A9lie%2C_la_cape_bleue_sur_les_eaux_Rijksmuseum_SK-A-4840.jpeg"
+   }
   },
   {
    "id": "edad-de-oro",
@@ -166,10 +367,16 @@
    "sinopsis": "Un hidalgo enloquece leyendo libros de caballerías y sale a deshacer entuertos con su escudero Sancho Panza.",
    "capitulos": 135,
    "palabras": 381653,
-   "portada": "data/portadas/don-quijote.svg",
+   "portada": "data/portadas/don-quijote.jpg",
    "archivo": "data/libros/don-quijote.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "Don Quixote 1",
+    "autor": "Gustave Doré",
+    "licencia": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File%3ADon_Quixote_1.jpg"
+   }
   },
   {
    "id": "lazarillo",
@@ -187,10 +394,16 @@
    "sinopsis": "Lázaro cuenta cómo sobrevivió sirviendo a un ciego, un clérigo y un escudero. La primera novela picaresca.",
    "capitulos": 8,
    "palabras": 19950,
-   "portada": "data/portadas/lazarillo.svg",
+   "portada": "data/portadas/lazarillo.jpg",
    "archivo": "data/libros/lazarillo.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "Lazarillo Stealing Grapes from the Poor Blind Beggar",
+    "autor": "Thomas Wijck",
+    "licencia": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File%3ALazarillo_Stealing_Grapes_from_the_Poor_Blind_Beggar_MET_DP828618.jpg"
+   }
   },
   {
    "id": "marianela",

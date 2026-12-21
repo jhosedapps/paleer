@@ -36,5 +36,15 @@ for bid, m in META.items():
     tl = ''.join(f'<text x="40" y="{ty + i*size*1.08:.0f}" font-size="{size}" font-weight="800" fill="#fff" letter-spacing="-1">{html.escape(l)}</text>' for i, l in enumerate(lines))
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient><radialGradient id="r" cx=".85" cy=".1" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="600" fill="url(#g)"/><rect width="400" height="600" fill="url(#r)"/><circle cx="330" cy="120" r="150" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/><circle cx="330" cy="120" r="100" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/><g font-family="Outfit,system-ui,sans-serif"><text x="40" y="70" font-size="20" font-weight="600" fill="#fff" fill-opacity=".75" letter-spacing="3">CLÁSICO · {m['anio']}</text>{tl}<rect x="40" y="{ty + len(lines)*size*1.08 - size*0.4:.0f}" width="60" height="5" rx="2.5" fill="#fff" fill-opacity=".85"/><text x="40" y="{ty + len(lines)*size*1.08 + 30:.0f}" font-size="24" font-weight="500" fill="#fff" fill-opacity=".9">{html.escape(b['autor'])}</text><text x="40" y="560" font-size="18" font-weight="700" fill="#fff" fill-opacity=".6">Pa'leer</text></g></svg>'''
     open(f"{out}/portadas/{bid}.svg", 'w', encoding='utf-8').write(svg)
+# Cómics libres
+eps = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else []
+TIT = ['La poción de vuelo', 'Las pociones arcoíris', 'Los ingredientes secretos', 'Un golpe de genio', 'Especial de fiestas', 'El concurso de pociones', 'El deseo', 'La fiesta de cumpleaños de Pepper', 'El remedio', 'Especial de verano', 'Las brujas de Chaosah', 'Limpieza de otoño']
+if eps:
+    cat["obras"].insert(0, dict(id="pepper-carrot", tipo="comic", origen="libre", titulo="Pepper&Carrot", autor="David Revoy", anio=2014, pais="Francia", region="mundo", generos=["Cómic", "Fantasía", "Humor"],
+        sinopsis="Pepper es una joven bruja que aprende magia con su gato Carrot en un mundo lleno de pociones, dragones y caos. Un webcomic libre, en español de México.",
+        capitulos=len(eps), paginas=sum(len(e['paginas']) for e in eps), portada="data/comics/pepper-carrot/portada.jpg",
+        episodios=[dict(t=f"Episodio {e['n']}: {TIT[e['n']-1]}", paginas=[f"data/comics/pepper-carrot/{p}" for p in e['paginas']]) for e in eps],
+        licencia="CC BY 4.0", fuente="peppercarrot.com",
+        credito="Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de México hecha por la comunidad de Pepper&Carrot. Imágenes reducidas para leer en el celular."))
 json.dump(cat, open(f"{out}/catalogo.json", 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(cat['obras']), 'obras')

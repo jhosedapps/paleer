@@ -50,3 +50,23 @@ document.addEventListener('keydown', e => {
 export function placeholderCover(title) {
   return `<div class="ph">${esc(title)}</div>`;
 }
+
+/* Botón atrás del celular: cierra el lector abierto en vez de salir de la página */
+let lectorAbierto = null, ignorarPop = false;
+export function entrarLector(cerrar) {
+  if (!lectorAbierto) history.pushState({ paleerLector: 1 }, '');
+  lectorAbierto = cerrar;
+}
+export function salirLector() {
+  if (!lectorAbierto) return;
+  lectorAbierto = null;
+  if (history.state?.paleerLector) { ignorarPop = true; history.back(); }
+}
+export function olvidarLector() { lectorAbierto = null; }
+addEventListener('popstate', () => {
+  if (ignorarPop) { ignorarPop = false; return; }
+  if (!lectorAbierto) return;
+  if (!$('#sheet').hidden) closeSheet();
+  if (!$('#modal').hidden) closeModal();
+  const f = lectorAbierto; lectorAbierto = null; f();
+});

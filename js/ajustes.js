@@ -2,7 +2,7 @@
 import { store, esc } from './util.js';
 
 export const DEF = {
-  libro: { tam: 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', ancho: 680, justificar: false },
+  libro: { tam: 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', ancho: 680, justificar: false, vel: 1, voz: '' },
   comic: { filtro: 'normal', modoManga: 'paged', modoManhwa: 'vertical', sentido: 'rtl' }
 };
 export const aj = {
