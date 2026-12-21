@@ -70,10 +70,10 @@ async function cargarCap(ch, p = 0) {
 }
 
 /* ---------- modo pasar página (columnas) ---------- */
-const pag = () => aj.libro.modo === 'paginas';
+const pag = () => aj.libro.modo !== 'scroll';
 let pw = 0;
 function prepararPaginas() {
-  pw = sc.clientWidth;
+  pw = sc.clientWidth; hojaCap = -1;
   bk.style.setProperty('--pw', pw + 'px');
   tx.style.columnWidth = pw + 'px';
 }
@@ -90,7 +90,34 @@ function irABloque(el, suave = true) {
 function pasar(d) {
   const n = paginaActual() + d;
   if (n < 0 || n >= paginas()) return;
-  irAPagina(n); ocultarSel();
+  ocultarSel();
+  if (aj.libro.modo === 'hoja' && !matchMedia('(prefers-reduced-motion: reduce)').matches) hojaVuelta(paginaActual(), n);
+  else irAPagina(n);
+}
+
+/* «Hoja de libro»: una copia de la página que gira sobre su borde izquierdo, como una hoja de papel.
+   Solo se anima un transform (rápido en celulares). La copia se hace una vez por capítulo. */
+let hoja = null, hojaCap = -1, girando = false;
+function prepararHoja() {
+  if (!hoja) { hoja = document.createElement('div'); hoja.className = 'hoja'; hoja.innerHTML = '<div class="hojasombra"></div>'; bk.appendChild(hoja); }
+  if (hojaCap !== B.ch || !hoja.querySelector('.btext')) {
+    hoja.querySelector('.btext')?.remove();
+    const c = tx.cloneNode(true); c.removeAttribute('id'); c.style.columnWidth = pw + 'px';
+    hoja.prepend(c); hojaCap = B.ch;
+  }
+  return hoja.querySelector('.btext');
+}
+function hojaVuelta(de, a) {
+  if (girando) return;
+  girando = true;
+  const adelante = a > de, c = prepararHoja();
+  c.style.transform = `translateX(${-(adelante ? de : a) * pw}px)`;
+  hoja.className = 'hoja ' + (adelante ? 'sale' : 'entra');
+  if (adelante) irAPagina(a, false);
+  hoja.addEventListener('animationend', () => {
+    if (!adelante) irAPagina(a, false);
+    hoja.className = 'hoja'; girando = false;
+  }, { once: true });
 }
 let toque = null;
 sc.addEventListener('touchstart', e => { if (pag() && e.touches.length === 1) toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
@@ -189,6 +216,7 @@ function aplicarNotas() {
   }
 }
 function recargarNotas() {
+  hojaCap = -1;
   for (const m of $$('mark[data-n]', tx)) m.replaceWith(...m.childNodes);
   tx.normalize(); aplicarNotas();
 }
@@ -365,7 +393,7 @@ $('#bTema').onclick = () => {
 };
 function elegirModo() {
   const box = openSheet(`<h3>¿Cómo quieres leer?</h3><p class="meta" style="margin-top:-4px">Puedes cambiarlo cuando quieras en Aa (ajustes).</p>
-    <div class="elegir" data-g="modo"><button data-v="scroll"><b>Deslizar</b><small>Hacia abajo, como una página web</small></button><button data-v="paginas"><b>Pasar página</b><small>Hacia los lados, como un libro</small></button></div>
+    <div class="elegir" data-g="modo" style="grid-template-columns:repeat(3,1fr)"><button data-v="scroll"><b>Deslizar</b><small>Hacia abajo, como una web</small></button><button data-v="paginas"><b>Pasar página</b><small>A los lados, rápido</small></button><button data-v="hoja"><b>Hoja de libro</b><small>La hoja se dobla al pasar</small></button></div>
     <div class="elegir" data-g="tema" style="grid-template-columns:repeat(4,1fr)">${TEMAS.map(t => `<button data-v="${t}"><b>${NOMBRE_TEMA[t]}</b></button>`).join('')}</div>
     <button class="pri" data-ok style="width:100%">Empezar a leer</button>`, { onClose: () => { aj.libro.elegido = true; guardar('libro'); } });
   const marcar = () => box.querySelectorAll('.elegir').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', aj.libro[g.dataset.g] === b.dataset.v)));

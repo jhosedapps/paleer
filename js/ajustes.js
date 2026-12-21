@@ -21,7 +21,7 @@ export function aplicarLibro(el) {
   el.classList.remove('t-oscuro', 't-negro', 't-sepia', 't-claro');
   el.classList.add('t-' + a.tema);
   el.querySelector('.btext')?.classList.toggle('just', a.justificar);
-  el.classList.toggle('paginas', a.modo === 'paginas');
+  el.classList.toggle('paginas', a.modo !== 'scroll');
 }
 
 const opt = (k, v, label, cur) => `<button data-k="${k}" data-v="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${label}</button>`;
@@ -29,7 +29,7 @@ const opt = (k, v, label, cur) => `<button data-k="${k}" data-v="${esc(v)}" clas
 export function htmlLibro() {
   const a = aj.libro;
   return `
-  <div class="setrow"><span>Cómo leer</span><div class="row">${opt('modo', 'scroll', 'Deslizar hacia abajo', a.modo)}${opt('modo', 'paginas', 'Pasar página', a.modo)}</div></div>
+  <div class="setrow"><span>Cómo leer</span><div class="row">${opt('modo', 'scroll', 'Deslizar hacia abajo', a.modo)}${opt('modo', 'paginas', 'Pasar página', a.modo)}${opt('modo', 'hoja', 'Hoja de libro', a.modo)}</div></div>
   <div class="setrow"><span>Tamaño</span><div class="row"><button data-step="tam:-1" aria-label="Letra más pequeña">A−</button><b style="min-width:44px;text-align:center">${a.tam}</b><button data-step="tam:1" aria-label="Letra más grande">A+</button></div></div>
   <div class="setrow"><span>Letra</span><div class="row">${opt('fuente', 'serif', 'Clásica', a.fuente)}${opt('fuente', 'sans', 'Moderna', a.fuente)}${opt('fuente', 'sistema', 'Del sistema', a.fuente)}</div></div>
   <div class="setrow"><span>Fondo</span><div class="row themes">
