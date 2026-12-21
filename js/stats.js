@@ -27,7 +27,7 @@ function acumular() {
 export function parar() { if (actual) acumular(); clearInterval(tick); actual = null; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) acumular(); else t0 = Date.now(); });
 
-export function capituloLeido() { S.caps++; save(); }
+export function capituloLeido() { S.caps++; const m = hoy().slice(0, 7); S.capsMes = S.capsMes || {}; S.capsMes[m] = (S.capsMes[m] || 0) + 1; save(); }
 export function terminado(id) { if (!S.terminados.includes(id)) { S.terminados.push(id); save(); } }
 
 export function resumen(anio = new Date().getFullYear()) {
@@ -44,4 +44,22 @@ export function resumen(anio = new Date().getFullYear()) {
   return { seg, total, obras, racha, diasLeidos: dias.length, caps: S.caps, terminados: S.terminados.length, mejorMes: seg ? mejorMes : -1,
     libros: obras.filter(o => o.tipo === 'libro').length, comics: obras.filter(o => o.tipo === 'comic').length };
 }
-export const fmtTiempo = s => s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(s < 36000 ? 1 : 0).replace('.', ',')} h`;
+export const fmtTiempo = s => s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(s < 36000 ? 1 : 0).replace('.0', '').replace('.', ',')} h`;
+
+/* Retos del mes: se calculan en el dispositivo, sin cuentas. */
+const LATAM = ['cuentos-quiroga', 'martin-fierro', 'tradiciones-peruanas', 'azul', 'edad-de-oro', 'facundo', 'sab'];
+export function retos() {
+  const m = hoy().slice(0, 7);
+  const dias = Object.entries(S.dias).filter(([d]) => d.startsWith(m));
+  const seg = dias.reduce((a, [, s]) => a + s, 0);
+  const delMes = Object.values(S.obras).filter(o => (o.ultimo || '').startsWith(m) && o.origen === 'catalogo');
+  const { racha } = resumen();
+  return [
+    { ico: '📅', t: 'Lee 10 días este mes', v: dias.length, meta: 10 },
+    { ico: '📖', t: 'Termina 15 capítulos', v: (S.capsMes || {})[m] || 0, meta: 15 },
+    { ico: '⏱️', t: 'Suma 3 horas de lectura', v: Math.floor(seg / 60), meta: 180, fmt: v => fmtTiempo(v * 60) },
+    { ico: '🔥', t: 'Racha de 7 días seguidos', v: racha, meta: 7 },
+    { ico: '🌎', t: 'Lee un clásico latinoamericano', v: delMes.some(o => LATAM.includes((o.id || '').replace('cat-', ''))) ? 1 : 0, meta: 1 },
+    { ico: '🎨', t: 'Lee un cómic libre', v: delMes.some(o => o.tipo === 'comic') ? 1 : 0, meta: 1 }
+  ].map(r => ({ ...r, v: Math.min(r.v, r.meta), hecho: r.v >= r.meta }));
+}

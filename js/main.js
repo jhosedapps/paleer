@@ -402,7 +402,16 @@ async function guardarPend() {
 
 /* ---------- Comunidad ---------- */
 function vComunidad() {
-  view.innerHTML = `<div class="wrap"><div class="soon">
+  const rs = stats.retos(), hechos = rs.filter(r => r.hecho).length;
+  const mes = MESES[new Date().getMonth()];
+  view.innerHTML = `<div class="wrap">
+    <section class="retos"><div class="sh"><h2>Retos de ${mes}</h2><small class="meta">${hechos} de ${rs.length} logrados</small></div>
+      <p class="meta" style="margin-top:-4px">Se cuentan solo en este dispositivo, sin cuenta. Cada mes empiezan de nuevo.</p>
+      <div class="rlist">${rs.map(r => `<div class="reto ${r.hecho ? 'ok' : ''}"><span class="ri">${r.hecho ? '✓' : r.ico}</span><div><b>${esc(r.t)}</b>
+        <div class="pbar"><i style="width:${Math.round(r.v / r.meta * 100)}%"></i></div>
+        <small>${r.meta === 1 ? (r.hecho ? 'Logrado' : 'Pendiente') : (r.fmt ? r.fmt(r.v) + ' de ' + r.fmt(r.meta) : r.v + ' de ' + r.meta)}</small></div></div>`).join('')}</div>
+    </section>
+    <div class="soon">
     <span class="badge">Próximamente</span>
     <h1>La comunidad de Pa'leer está en camino</h1>
     <p>Muy pronto vas a poder leer en grupo, comentar y decidir el rumbo de las historias. Gratis, como todo lo demás.</p>

@@ -296,3 +296,15 @@ a.autor:hover{color:#fff;border-color:var(--acc,#7c5cff)}
 .crreq{padding-left:18px;line-height:1.5}
 .crreq li{margin:8px 0}
 @media (max-width:600px){.crh{flex-direction:column;gap:12px}.crh .av{width:72px;height:72px;font-size:30px}}
+
+/* Retos */
+.retos{margin:24px 0 8px}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.reto{display:flex;gap:14px;align-items:center;background:#14141d;border:1px solid #23233a;border-radius:14px;padding:14px 16px}
+.reto .ri{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#1f1f2e;font-size:20px}
+.reto.ok{border-color:rgba(124,92,255,.55)}
+.reto.ok .ri{background:#7c5cff;color:#fff;font-weight:800}
+.reto>div{flex:1;min-width:0}
+.reto b{display:block;margin-bottom:8px}
+.reto small{color:var(--mute);font-size:13px}
+.reto .pbar{margin:0 0 6px}
