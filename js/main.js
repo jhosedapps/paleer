@@ -135,12 +135,19 @@ async function vObra(id) {
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${lista ? `<ul class="chs">${lista}</ul>` : ''}
-    <p class="lic">${comic ? esc(o.credito) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
+    <p class="lic">${comic ? esc(o.credito) + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, Wikimedia Commons).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
+}
+
+const LIC_CC = { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/deed.es', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.es' };
+function licCC(o) {
+  const u = LIC_CC[o.licencia]; if (!u) return '';
+  const fuente = o.fuente ? `<a href="https://${esc(o.fuente.replace(/^https?:\/\//, ''))}" target="_blank" rel="noopener">${esc(o.fuente)}</a>` : '';
+  return `<br>Licencia: <a href="${u}" target="_blank" rel="noopener">${esc(o.licencia)}</a>${fuente ? ' · Original en ' + fuente : ''}. ${esc(o.autor)} no patrocina ni respalda a Pa'leer.`;
 }
 
 /* ---------- Creadores ---------- */

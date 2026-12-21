@@ -2,7 +2,7 @@
 import { store, esc } from './util.js';
 
 export const DEF = {
-  libro: { tam: 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', ancho: 680, justificar: false, vel: 1, voz: '' },
+  libro: { tam: 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', ancho: 680, justificar: false, vel: 1, voz: '', modo: 'scroll', elegido: false },
   comic: { filtro: 'normal', modoManga: 'paged', modoManhwa: 'vertical', sentido: 'rtl' }
 };
 export const aj = {
@@ -21,6 +21,7 @@ export function aplicarLibro(el) {
   el.classList.remove('t-oscuro', 't-negro', 't-sepia', 't-claro');
   el.classList.add('t-' + a.tema);
   el.querySelector('.btext')?.classList.toggle('just', a.justificar);
+  el.classList.toggle('paginas', a.modo === 'paginas');
 }
 
 const opt = (k, v, label, cur) => `<button data-k="${k}" data-v="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${label}</button>`;
@@ -28,13 +29,14 @@ const opt = (k, v, label, cur) => `<button data-k="${k}" data-v="${esc(v)}" clas
 export function htmlLibro() {
   const a = aj.libro;
   return `
+  <div class="setrow"><span>Cómo leer</span><div class="row">${opt('modo', 'scroll', 'Deslizar hacia abajo', a.modo)}${opt('modo', 'paginas', 'Pasar página', a.modo)}</div></div>
   <div class="setrow"><span>Tamaño</span><div class="row"><button data-step="tam:-1" aria-label="Letra más pequeña">A−</button><b style="min-width:44px;text-align:center">${a.tam}</b><button data-step="tam:1" aria-label="Letra más grande">A+</button></div></div>
   <div class="setrow"><span>Letra</span><div class="row">${opt('fuente', 'serif', 'Clásica', a.fuente)}${opt('fuente', 'sans', 'Moderna', a.fuente)}${opt('fuente', 'sistema', 'Del sistema', a.fuente)}</div></div>
   <div class="setrow"><span>Fondo</span><div class="row themes">
-    <button data-k="tema" data-v="oscuro" class="${a.tema === 'oscuro' ? 'on' : ''}" style="background:#0f0f14;color:#e8e6ef" aria-label="Oscuro">Aa</button>
+    <button data-k="tema" data-v="oscuro" class="${a.tema === 'oscuro' ? 'on' : ''}" style="background:#15120f;color:#ebe3d6" aria-label="Noche">Aa</button>
     <button data-k="tema" data-v="negro" class="${a.tema === 'negro' ? 'on' : ''}" style="background:#000;color:#d8d6e0" aria-label="Negro">Aa</button>
     <button data-k="tema" data-v="sepia" class="${a.tema === 'sepia' ? 'on' : ''}" style="background:#f4ecd8;color:#3b2f22" aria-label="Sepia">Aa</button>
-    <button data-k="tema" data-v="claro" class="${a.tema === 'claro' ? 'on' : ''}" style="background:#fbfbfd;color:#1d1d24" aria-label="Claro">Aa</button></div></div>
+    <button data-k="tema" data-v="claro" class="${a.tema === 'claro' ? 'on' : ''}" style="background:#f8f3e8;color:#2a251e" aria-label="Papel">Aa</button></div></div>
   <div class="setrow"><span>Interlineado</span><div class="row">${opt('inter', 1.45, 'Junto', a.inter)}${opt('inter', 1.7, 'Normal', a.inter)}${opt('inter', 2, 'Amplio', a.inter)}</div></div>
   <div class="setrow"><span>Ancho</span><div class="row">${opt('ancho', 560, 'Angosto', a.ancho)}${opt('ancho', 680, 'Normal', a.ancho)}${opt('ancho', 860, 'Ancho', a.ancho)}</div></div>
   <div class="setrow"><span>Alinear</span><div class="row">${opt('justificar', false, 'Izquierda', a.justificar)}${opt('justificar', true, 'Justificado', a.justificar)}</div></div>`;

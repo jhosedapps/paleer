@@ -3,6 +3,7 @@
 import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal, entrarLector, salirLector } from './util.js';
 import { DB } from './db.js';
 import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
+import { icono as ico2 } from './iconos.js';
 import * as dicc from './dicc.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
@@ -31,6 +32,8 @@ export async function abrirLibro(it, { ch, p, onClose, onAsComic } = {}) {
   dicc.precargar();
   await cargarCap(B.ch, pos);
   mostrarBarras();
+  pintarTema();
+  if (!aj.libro.elegido) elegirModo();
 }
 
 export function cerrarLibro() {
@@ -47,8 +50,11 @@ async function cargarCap(ch, p = 0) {
   const html = await DB.blob(`${it.id}:c:${ch}`);
   const c = it.caps[ch];
   const ult = ch >= it.caps.length - 1;
-  tx.innerHTML = `<h2 class="cht">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
-    <div class="chend" data-fin><p>${ult ? 'Fin del libro' : 'Fin del capítulo'}</p>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  const num = /^cap[ií]tulo/i.test(c.t) ? `${ch + 1} de ${it.caps.length}` : `Capítulo ${ch + 1} de ${it.caps.length}`;
+  const rs = stats.resumen();
+  tx.innerHTML = `<h2 class="cht" data-num="${esc(num)}">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
+    <div class="chend" data-fin><h3>${ult ? '¡Terminaste el libro!' : 'Capítulo terminado'}</h3>
+    <div class="chst"><span><b>${rs.racha || 1}</b>${(rs.racha || 1) === 1 ? 'día de racha' : 'días de racha'}</span><span><b>${Math.round((ch + 1) / it.caps.length * 100)}%</b>del libro</span></div>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
   const prim = tx.children[1];
   const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   if (prim && /^H[1-4]$/.test(prim.tagName) && norm(prim.textContent) === norm(c.t)) prim.remove();
@@ -57,13 +63,56 @@ async function cargarCap(ch, p = 0) {
   $('#bCh').textContent = c.t;
   aplicarNotas();
   const el = p ? tx.querySelector(`[data-i="${p}"]`) : null;
-  sc.scrollTop = el ? el.offsetTop - 80 : 0;
+  if (pag()) { prepararPaginas(); sc.scrollLeft = 0; if (el) irABloque(el, false); }
+  else { sc.scrollLeft = 0; sc.scrollTop = el ? el.offsetTop - 80 : 0; }
   lastY = sc.scrollTop;
   actualizarPos();
 }
 
+/* ---------- modo pasar página (columnas) ---------- */
+const pag = () => aj.libro.modo === 'paginas';
+let pw = 0;
+function prepararPaginas() {
+  pw = sc.clientWidth;
+  bk.style.setProperty('--pw', pw + 'px');
+  tx.style.columnWidth = pw + 'px';
+}
+const paginas = () => Math.max(1, Math.round(sc.scrollWidth / pw));
+const paginaActual = () => Math.round(sc.scrollLeft / pw);
+function irAPagina(n, suave = true) {
+  n = Math.max(0, Math.min(paginas() - 1, n));
+  sc.scrollTo({ left: n * pw, behavior: suave ? 'smooth' : 'instant' });
+}
+function irABloque(el, suave = true) {
+  const r = el.getClientRects()[0] || el.getBoundingClientRect();
+  irAPagina(Math.floor((r.left - sc.getBoundingClientRect().left + sc.scrollLeft + 2) / pw), suave);
+}
+function pasar(d) {
+  const n = paginaActual() + d;
+  if (n < 0 || n >= paginas()) return;
+  irAPagina(n); ocultarSel();
+}
+let toque = null;
+sc.addEventListener('touchstart', e => { if (pag() && e.touches.length === 1) toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
+sc.addEventListener('touchend', e => {
+  if (!toque || !pag()) return;
+  const t = e.changedTouches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+  if (Math.abs(dx) > 50 && Math.abs(dy) < 70 && Date.now() - toque.t < 700 && getSelection().isCollapsed) { pasar(dx < 0 ? 1 : -1); toque.swipe = true; }
+  setTimeout(() => toque = null, 50);
+}, { passive: true });
+addEventListener('resize', () => {
+  if (bk.hidden || !pag()) return;
+  const b = bloqueActual(); prepararPaginas();
+  const el = tx.querySelector(`[data-i="${b}"]`); if (el) irABloque(el, false);
+});
+
 /* ---------- posición y progreso ---------- */
 function bloqueActual() {
+  if (pag()) {
+    const izq = sc.getBoundingClientRect().left + 4;
+    for (const el of tx.children) { if (!el.dataset.i) continue; const rs = el.getClientRects(); if (rs.length && rs[rs.length - 1].right > izq) return +el.dataset.i; }
+    return 0;
+  }
   const top = sc.getBoundingClientRect().top + 72;
   let cur = 0;
   for (const el of tx.children) { if (!el.dataset.i) continue; if (el.getBoundingClientRect().bottom > top) { cur = +el.dataset.i; break; } }
@@ -72,11 +121,15 @@ function bloqueActual() {
 function actualizarPos() {
   const it = B.it, total = totalPal(it);
   const antes = it.caps.slice(0, B.ch).reduce((a, c) => a + (c.n || 1), 0);
-  const frac = sc.scrollHeight > sc.clientHeight ? Math.min(1, sc.scrollTop / (sc.scrollHeight - sc.clientHeight)) : 1;
+  const frac = pag() ? (paginas() > 1 ? paginaActual() / (paginas() - 1) : 1)
+    : sc.scrollHeight > sc.clientHeight ? Math.min(1, sc.scrollTop / (sc.scrollHeight - sc.clientHeight)) : 1;
+  $('#bFino').style.width = Math.round(frac * 100) + '%';
+  const capMin = Math.round((it.caps[B.ch].n || 0) * (1 - frac) / 230);
   const pct = Math.min(100, Math.round((antes + frac * (it.caps[B.ch].n || 1)) / total * 100));
   $('#bProg').style.width = pct + '%';
   const restan = Math.max(0, Math.round((total - antes - frac * (it.caps[B.ch].n || 1)) / 230));
-  $('#bPos').textContent = `${pct}%${restan ? ` · ${restan < 60 ? restan + ' min' : Math.round(restan / 60) + ' h'} restantes` : ''}`;
+  $('#bPos').textContent = `${pct}% del libro${capMin >= 1 ? ` · quedan ${capMin} min del capítulo` : restan ? ` · ${restan < 60 ? restan + ' min' : Math.round(restan / 60) + ' h'} en total` : ''}`
+    + (pag() ? ` · pág. ${paginaActual() + 1} de ${paginas()}` : '');
   it.pct = pct;
   marcaActiva();
 }
@@ -94,6 +147,7 @@ sc.addEventListener('scroll', () => {
   raf = requestAnimationFrame(() => {
     raf = 0;
     const y = sc.scrollTop;
+    if (pag()) { actualizarPos(); guardarPos(); if (paginaActual() >= paginas() - 1) capLeido(); ocultarSel(); return; }
     if (Math.abs(y - lastY) > 12) { bk.classList.toggle('hide', y > lastY && y > 120); lastY = y; }
     actualizarPos(); guardarPos();
     if (y + sc.clientHeight >= sc.scrollHeight - 40) capLeido();
@@ -205,7 +259,14 @@ tx.addEventListener('click', e => {
     else if (a === 'next') { capLeido(); entreCapitulos(B.it).finally(() => cargarCap(B.ch + 1)); } else if (a === 'prev') cargarCap(B.ch - 1); else cerrarLibro(); return; }
   const m = e.target.closest('mark[data-n]');
   if (m && getSelection().isCollapsed) { hlSel = B.notas.find(n => n.id === m.dataset.n); if (hlSel) { selBar.hidden = true; posicionar(hlBar, m.getBoundingClientRect()); } return; }
-  if (getSelection().isCollapsed) { ocultarSel(); bk.classList.toggle('hide'); }
+  if (!getSelection().isCollapsed) return;
+  ocultarSel();
+  if (pag() && !toque?.swipe) {
+    const x = e.clientX / innerWidth;
+    if (x < 0.28) { pasar(-1); return; }
+    if (x > 0.72) { pasar(1); return; }
+  }
+  if (!toque?.swipe) bk.classList.toggle('hide');
 });
 hlBar.addEventListener('click', async e => {
   const b = e.target.closest('[data-hl]'); if (!b || !hlSel) return;
@@ -283,14 +344,41 @@ function panel(tab = 'caps') {
 $('#bToc').onclick = () => panel();
 $('#bSet').onclick = () => {
   const box = openSheet(`<h3>Ajustes de lectura</h3><p class="meta" style="margin:0 0 8px">Se aplican a todos tus libros. El manga y el cómic tienen sus propios ajustes.</p><div data-aj>${htmlLibro()}</div>`);
-  conectar(box, 'libro', () => { const p = bloqueActual(); aplicarLibro(bk); const el = tx.querySelector(`[data-i="${p}"]`); if (el) sc.scrollTop = el.offsetTop - 80; });
+  conectar(box, 'libro', () => { const p = bloqueActual(); aplicarLibro(bk); pintarTema(); cargarCap(B.ch, p); });
 };
 $('#bClose').onclick = cerrarLibro;
 $('#bAsComic').onclick = () => { const it = B.it, f = B.onAsComic; cerrarLibro(); f && f(it); };
 document.addEventListener('keydown', e => {
   if (bk.hidden || !$('#modal').hidden || !$('#sheet').hidden) return;
   if (e.key === 'Escape') cerrarLibro();
+  else if (pag() && (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ')) { e.preventDefault(); pasar(1); }
+  else if (pag() && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); pasar(-1); }
 });
+
+/* ---------- fondo a un toque y elegir cómo leer ---------- */
+const TEMAS = ['oscuro', 'claro', 'sepia', 'negro'];
+const NOMBRE_TEMA = { oscuro: 'Noche', claro: 'Papel', sepia: 'Sepia', negro: 'Negro' };
+function pintarTema() { $('#bTema').innerHTML = ico2(['claro', 'sepia'].includes(aj.libro.tema) ? 'sol' : 'luna'); }
+$('#bTema').onclick = () => {
+  aj.libro.tema = TEMAS[(TEMAS.indexOf(aj.libro.tema) + 1) % TEMAS.length]; guardar('libro');
+  aplicarLibro(bk); pintarTema(); toast('Fondo: ' + NOMBRE_TEMA[aj.libro.tema]);
+};
+function elegirModo() {
+  const box = openSheet(`<h3>¿Cómo quieres leer?</h3><p class="meta" style="margin-top:-4px">Puedes cambiarlo cuando quieras en Aa (ajustes).</p>
+    <div class="elegir" data-g="modo"><button data-v="scroll"><b>Deslizar</b><small>Hacia abajo, como una página web</small></button><button data-v="paginas"><b>Pasar página</b><small>Hacia los lados, como un libro</small></button></div>
+    <div class="elegir" data-g="tema" style="grid-template-columns:repeat(4,1fr)">${TEMAS.map(t => `<button data-v="${t}"><b>${NOMBRE_TEMA[t]}</b></button>`).join('')}</div>
+    <button class="pri" data-ok style="width:100%">Empezar a leer</button>`, { onClose: () => { aj.libro.elegido = true; guardar('libro'); } });
+  const marcar = () => box.querySelectorAll('.elegir').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', aj.libro[g.dataset.g] === b.dataset.v)));
+  marcar();
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.elegir button');
+    if (b) {
+      const g = b.closest('.elegir').dataset.g; aj.libro[g] = b.dataset.v; guardar('libro'); marcar();
+      const blq = bloqueActual(); aplicarLibro(bk); pintarTema(); cargarCap(B.ch, blq);
+    }
+    if (e.target.closest('[data-ok]')) closeSheet();
+  });
+}
 
 /* ---------- lectura en voz alta (voz del dispositivo, gratis) ----------
    En la app de Android, js/tts-nativo.js pone la voz nativa detrás de la misma API. */
@@ -325,7 +413,7 @@ const voz = {
       return;
     }
     const el = bl[this.i]; el.classList.add('tts-on');
-    const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (pag()) irABloque(el); else { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     // Chrome corta frases largas: se lee por oraciones
     this.partes = el.textContent.replace(/\s+/g, ' ').trim().match(/[^.!?;:…]+[.!?;:…»"”]*\s*|.+$/g) || [];
     this.k = 0; this.hablar();
