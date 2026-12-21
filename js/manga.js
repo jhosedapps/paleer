@@ -1,5 +1,7 @@
 /* Lector de manga, manhwa y cómic. Sin anuncios dentro del lector. */
-import { $, esc, store, toast, entrarLector, salirLector } from './util.js';
+import { $, esc, store, toast, entrarLector, salirLector, openSheet, closeSheet } from './util.js';
+import * as ocr from './ocr.js';
+import * as tr from './traducir.js';
 import { DB } from './db.js';
 import { aj, guardar } from './ajustes.js';
 import * as stats from './stats.js';
@@ -33,6 +35,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}
   applyFil(); render(true); showUI(); maybeHint();
 }
 export function cerrarComic() {
+  quitarTraduccion();
   if ($('#rd').hidden) return;
   salirLector();
   stats.parar();
@@ -45,6 +48,7 @@ function endHTML() {
   return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div></div>`;
 }
 function render(restore) {
+  quitarTraduccion();
   const vs = $('#vs'), pg = $('#pg'), c = R.s.chapters[R.ch];
   $('#rMode').textContent = R.mode === 'vertical' ? 'Modo: vertical' : 'Modo: páginas';
   $('#rDir').hidden = R.mode !== 'paged';
@@ -67,6 +71,7 @@ function markRead() {
   if (!c.read) { c.read = true; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); }
 }
 function showPage() {
+  quitarTraduccion();
   const pg = $('#pg');
   if (R.end) { pg.innerHTML = endHTML(); markRead(); }
   else { pg.innerHTML = `<img src="${R.urls[R.page]}" alt="Página ${R.page + 1}">`; if (R.urls[R.page + 1]) { const i = new Image(); i.src = R.urls[R.page + 1]; } }
@@ -135,3 +140,55 @@ document.addEventListener('keydown', e => {
   else if (R.mode === 'paged' && e.key === 'ArrowLeft') go(R.dir === 'rtl' ? 1 : -1);
   else if (R.mode === 'paged' && (e.key === ' ' || e.key === 'PageDown')) { e.preventDefault(); go(1); }
 });
+
+/* ---------- traducir la página (OCR + traducción, todo en el dispositivo) ---------- */
+const NOMBRES = { en: 'Inglés', ja: 'Japonés', ko: 'Coreano', zh: 'Chino', pt: 'Portugués', fr: 'Francés', it: 'Italiano', de: 'Alemán' };
+function imgActual() {
+  if (!$('#pg').hidden) return $('#pg img');
+  const imgs = [...$('#vs').querySelectorAll('img')], mid = innerHeight / 2;
+  return imgs.find(im => { const r = im.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }) || imgs.find(im => im.getBoundingClientRect().bottom > 0);
+}
+function quitarTraduccion() { document.querySelectorAll('#rd .trcapa').forEach(e => e.remove()); $('#rTr').classList.remove('on'); }
+$('#rTr').onclick = e => {
+  e.stopPropagation();
+  if ($('#rd .trcapa')) { quitarTraduccion(); return; }
+  if (!tr.motor() || !ocr.motor()) { openSheet(`<h3>Traducir la página</h3><p class="meta">Este navegador no puede traducir dentro del dispositivo. Funciona en la app de Android de Pa'leer y en Chrome de computador.</p>`); return; }
+  const ids = ocr.idiomas(), act = ids.includes(aj.comic.idioma) ? aj.comic.idioma : ids[0];
+  const box = openSheet(`<h3>Traducir esta página al español</h3>
+    <label class="meta trde">Idioma del cómic <select id="trOcr">${ids.map(k => `<option value="${k}" ${k === act ? 'selected' : ''}>${NOMBRES[k] || k}</option>`).join('')}</select></label>
+    ${ocr.motor() === 'web' ? '<p class="meta" style="font-size:13px">En la web por ahora solo se lee inglés. En la app de Android también japonés, coreano y chino.</p>' : ''}
+    <p class="meta" style="font-size:13px">Todo pasa en tu dispositivo: la página no se sube a ningún lado. Toca un globo para ver el original.</p>
+    <button class="pri" id="trGo">Traducir</button>`);
+  box.querySelector('#trGo').onclick = () => { aj.comic.idioma = box.querySelector('#trOcr').value; guardar('comic'); closeSheet(); traducirPagina(aj.comic.idioma); };
+};
+async function traducirPagina(idioma) {
+  const img = imgActual(); if (!img || !img.src) return;
+  const cont = img.parentElement;
+  const capa = document.createElement('div'); capa.className = 'trcapa';
+  capa.innerHTML = '<div class="trest">Leyendo la página…</div>';
+  Object.assign(capa.style, { left: img.offsetLeft + 'px', top: img.offsetTop + 'px', width: img.offsetWidth + 'px', height: img.offsetHeight + 'px' });
+  cont.appendChild(capa); $('#rTr').classList.add('on');
+  const est = capa.querySelector('.trest');
+  try {
+    const blob = await (await fetch(img.src)).blob();
+    const bloques = await ocr.leer(blob, idioma, (st, p) => { est.textContent = (st.startsWith('loading') ? 'Preparando el lector de texto… ' : 'Leyendo la página… ') + Math.round((p || 0) * 100) + '%'; });
+    if (!capa.isConnected) return;
+    if (!bloques.length) { est.textContent = 'No encontré texto en esta página'; setTimeout(() => capa.isConnected && quitarTraduccion(), 2000); return; }
+    est.textContent = 'Traduciendo…';
+    const W = img.naturalWidth, H = img.naturalHeight, k = img.offsetWidth / W;
+    for (const b of bloques) {
+      const t = await tr.traducir(b.texto, idioma, p => { est.textContent = `Descargando el idioma… ${Math.round(p * 100)}%`; });
+      if (!capa.isConnected) return;
+      const g = document.createElement('div'); g.className = 'trglobo'; g.textContent = t;
+      const w = b.w * k, h = b.h * k;
+      Object.assign(g.style, { left: b.x / W * 100 + '%', top: b.y / H * 100 + '%', width: b.w / W * 100 + '%', minHeight: b.h / H * 100 + '%',
+        fontSize: Math.max(9, Math.min(20, Math.sqrt(w * h / Math.max(8, t.length) / 0.55))) + 'px' });
+      g.onclick = ev => { ev.stopPropagation(); g.classList.toggle('ver'); };
+      capa.appendChild(g);
+    }
+    est.remove();
+  } catch (err) {
+    console.warn('traducir', err && (err.stack || err.message || err)); est.textContent = 'No se pudo traducir. Si es la primera vez, necesitas internet para descargar el idioma.';
+    setTimeout(() => capa.isConnected && quitarTraduccion(), 3500);
+  }
+}
