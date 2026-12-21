@@ -25,3 +25,13 @@ Para probar en tu computador: `python3 -m http.server` en esta carpeta y abre ht
 - Nada de contenido con derechos de autor sin permiso. El catálogo es de dominio público o de creadores con permiso.
 - Nunca se cobra por capítulos.
 - Sin anuncios dentro del lector ni junto a archivos propios.
+
+## Apoyar al autor
+
+Una obra del catálogo puede llevar `apoyo` en `data/catalogo.json`. Si lo tiene, la ficha muestra el botón «Apoyar al autor»:
+
+```json
+"apoyo": { "llave": "@creador", "qr": "data/apoyo/creador.png", "enlace": "https://...", "nota": "Texto opcional" }
+```
+
+Todos los campos son opcionales. `llave` es una llave Bre-B, que se paga desde Nequi, Daviplata o cualquier banco. El aporte va directo al creador: Pa'leer no cobra comisión, no procesa pagos y no guarda saldos.

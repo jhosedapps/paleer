@@ -125,7 +125,7 @@ async function vObra(id) {
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${esc(o.autor)}</p>
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.round(horas * 60) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
-      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
+      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${o.apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${lista ? `<ul class="chs">${lista}</ul>` : ''}
@@ -133,7 +133,27 @@ async function vObra(id) {
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, Wikimedia Commons).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
+  view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar(o));
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
+}
+
+/* ---------- Apoyar al autor ----------
+   Fase 0: el aporte va directo del lector al creador (llave Bre-B, QR o su propia página).
+   Pa'leer no cobra, no procesa pagos ni guarda saldos. */
+export function apoyar(o) {
+  const a = o.apoyo; if (!a) return;
+  const m = openModal(`<h2>Apoyar a ${esc(o.autor)}</h2>
+    <p class="meta">${esc(a.nota || `Leer ${o.titulo} es gratis y lo seguirá siendo. Si te gusta, puedes darle un aporte a quien lo crea.`)}</p>
+    ${a.llave ? `<div class="apo-llave"><small>Llave Bre-B</small><b>${esc(a.llave)}</b><button class="pri" data-copiar>Copiar llave</button></div>
+      <p class="meta" style="font-size:14px">Ábrela en Nequi, Daviplata o la app de tu banco, en «Enviar con llave». Tú eliges cuánto.</p>` : ''}
+    ${a.qr ? `<div class="apo-qr"><img src="${esc(a.qr)}" alt="Código QR para apoyar a ${esc(o.autor)}"></div>` : ''}
+    ${a.enlace ? `<p><a href="${esc(a.enlace)}" target="_blank" rel="noopener"><button class="${a.llave ? '' : 'pri'}">Ir a la página de apoyo de ${esc(o.autor)}</button></a></p>` : ''}
+    <p class="meta apo-aviso">El 100% va directo al creador. Pa'leer no cobra comisión, no procesa el pago ni guarda tu dinero. Apoyar es voluntario: nunca se cobra por leer.</p>
+    <div class="row" style="justify-content:flex-end"><button class="ghost" data-cerrar>Cerrar</button></div>`, { cls: 'apo' });
+  m.querySelector('[data-cerrar]').onclick = closeModal;
+  m.querySelector('[data-copiar]')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(a.llave); toast('Llave copiada'); } catch { toast('No se pudo copiar: ' + a.llave); }
+  });
 }
 
 async function asegurarObra(id) {

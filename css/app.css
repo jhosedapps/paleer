@@ -273,3 +273,14 @@ main{outline:none;padding-bottom:64px}
 .ttsbar button:hover:not(:disabled){background:#2c2c3a}
 .ttsbar button.pri{background:var(--acc)}
 .btext .tts-on{background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:6px;box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 16%,transparent)}
+
+/* Apoyar al autor */
+button.apoyar{background:rgba(124,92,255,.16);color:#d9d2ff;border:1px solid rgba(124,92,255,.45);display:inline-flex;align-items:center;gap:8px}
+button.apoyar:hover{background:rgba(124,92,255,.28)}
+button.apoyar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.apo-llave{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#15151f;border:1px solid #2a2a3a;border-radius:14px;padding:14px 16px;margin:16px 0 8px}
+.apo-llave small{width:100%;color:var(--mute);font-size:13px}
+.apo-llave b{font-size:19px;flex:1 1 100%;word-break:break-all}
+.apo-qr{display:flex;justify-content:center;margin:14px 0}
+.apo-qr img{width:220px;max-width:70vw;background:#fff;border-radius:12px;padding:10px}
+.apo-aviso{font-size:13px;margin-top:18px}

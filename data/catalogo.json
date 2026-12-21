@@ -177,7 +177,11 @@
    ],
    "licencia": "CC BY 4.0",
    "fuente": "peppercarrot.com",
-   "credito": "Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de México hecha por la comunidad de Pepper&Carrot. Imágenes reducidas para leer en el celular."
+   "credito": "Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de México hecha por la comunidad de Pepper&Carrot. Imágenes reducidas para leer en el celular.",
+   "apoyo": {
+    "enlace": "https://www.peppercarrot.com/es/support/index.html",
+    "nota": "David Revoy vive de los aportes de sus lectores. Su cómic es libre gracias a ellos."
+   }
   },
   {
    "id": "cuentos-quiroga",
@@ -324,10 +328,16 @@
    "sinopsis": "Civilización o barbarie: Sarmiento retrata al caudillo Facundo Quiroga y la Argentina de su tiempo.",
    "capitulos": 23,
    "palabras": 101001,
-   "portada": "data/portadas/facundo.svg",
+   "portada": "data/portadas/facundo.jpg",
    "archivo": "data/libros/facundo.json",
    "licencia": "Dominio público",
-   "fuente": "Project Gutenberg"
+   "fuente": "Project Gutenberg",
+   "creditoPortada": {
+    "obra": "Facundo Quiroga por García del Molino",
+    "autor": "Fernando García del Molino",
+    "licencia": "Public domain",
+    "url": "https://commons.wikimedia.org/wiki/File%3AFacundo_Quiroga_por_Garc%C3%ADa_del_Molino.jpg"
+   }
   },
   {
    "id": "sab",
