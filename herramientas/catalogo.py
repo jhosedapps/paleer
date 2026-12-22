@@ -44,6 +44,8 @@ if eps:
         sinopsis="Pepper es una joven bruja que aprende magia con su gato Carrot en un mundo lleno de pociones, dragones y caos. Un webcomic libre, en español de México.",
         capitulos=len(eps), paginas=sum(len(e['paginas']) for e in eps), portada="data/comics/pepper-carrot/portada.jpg",
         episodios=[dict(t=f"Episodio {e['n']}: {TIT[e['n']-1]}", paginas=[f"data/comics/pepper-carrot/{p}" for p in e['paginas']]) for e in eps],
+        versiones=dict(en=dict(nombre="English", episodios=[[f"data/comics/pepper-carrot/en/{p}" for p in e['paginas']] for e in eps],
+            credito="Versión en inglés: Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Imágenes reducidas para leer en el celular.")),
         licencia="CC BY 4.0", fuente="peppercarrot.com",
         credito="Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de México hecha por la comunidad de Pepper&Carrot. Imágenes reducidas para leer en el celular.",
         creador="david-revoy"))

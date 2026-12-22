@@ -15,7 +15,7 @@ let saveT, hideT;
 
 export function modoEfectivo(s) { return s.mode === 'auto' ? (s.kind === 'manhwa' ? aj.comic.modoManhwa : aj.comic.modoManga) : s.mode; }
 
-function freeUrls() { R.urls.forEach(u => u && URL.revokeObjectURL(u)); R.urls = []; }
+function freeUrls() { (R.urlsEs || R.urls).forEach(u => u && u.startsWith('blob:') && URL.revokeObjectURL(u)); R.urls = []; R.urlsEs = []; }
 
 export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}) {
   if (!s.chapters[ch]) return;
@@ -27,12 +27,18 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}
   entrarLector(cerrarComic);
   const rd = $('#rd'); rd.hidden = false; document.body.style.overflow = 'hidden';
   $('#rTitle').textContent = s.titulo; $('#rCh').textContent = c.name;
-  // obras del catálogo ya en español: no hay nada que traducir
-  $('#rTr').hidden = s.origen === 'catalogo' && (s.idioma || 'es') === 'es';
+  // ya en español (obra del catálogo o detectado al traducir antes): no hay nada que traducir
+  $('#rTr').hidden = idiomaDe(s) === 'es';
+  if (R.langObra !== s.id) { R.lang = 'es'; R.langObra = s.id; }   // siempre abre en español
+  const otra = s.versiones?.en?.episodios?.[ch];
+  if (!otra) R.lang = 'es';
+  $('#rLang').hidden = !otra;
   $('#rAsBook').hidden = !(s.formato === 'PDF' && s.src && R.onAsBook);
   $('#vs').hidden = true; $('#pg').hidden = true; $('#rLoad').hidden = false;
   const blobs = await Promise.all(Array.from({ length: c.count }, (_, i) => DB.blob(c.id + ':' + i)));
-  R.urls = blobs.map(b => b ? URL.createObjectURL(b) : '');
+  R.urlsEs = blobs.map(b => b ? URL.createObjectURL(b) : '');
+  R.urls = R.lang === 'en' && otra ? otra.slice() : R.urlsEs;
+  pintarLang();
   $('#rLoad').hidden = true;
   if (R.page >= c.count) R.page = 0;
   s.progress = { ch, page: R.page, started: true }; s.updated = Date.now(); DB.put(s);
@@ -52,6 +58,16 @@ function endHTML() {
   const s = R.s, last = R.ch >= s.chapters.length - 1;
   return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
+const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
+function pintarLang() { $('#rLang').textContent = R.lang === 'en' ? 'Español' : 'English'; $('#rLang').setAttribute('aria-label', R.lang === 'en' ? 'Leer en español' : 'Leer en inglés'); }
+$('#rLang').onclick = e => {
+  e.stopPropagation();
+  const otra = R.s.versiones?.en?.episodios?.[R.ch]; if (!otra) return;
+  R.lang = R.lang === 'en' ? 'es' : 'en';
+  R.urls = R.lang === 'en' ? otra.slice() : R.urlsEs;
+  pintarLang(); render(true); showUI();
+  toast(R.lang === 'en' ? 'Reading in English' : 'Leyendo en español');
+};
 function render(restore) {
   quitarTraduccion();
   const vs = $('#vs'), pg = $('#pg'), c = R.s.chapters[R.ch];
@@ -65,7 +81,7 @@ function render(restore) {
     pg.hidden = true; pg.innerHTML = ''; vs.hidden = false;
     vs.innerHTML = R.urls.map((u, i) => `<img src="${u}" alt="Página ${i + 1}" data-i="${i}" loading="${i < 4 ? 'eager' : 'lazy'}">`).join('') + endHTML();
     vs.scrollTop = 0;
-    if (restore && R.page > 0) { const imgs = [...vs.querySelectorAll('img')].slice(0, R.page + 1); Promise.all(imgs.map(i => i.decode().catch(() => {}))).then(() => imgs[R.page] && imgs[R.page].scrollIntoView()); }
+    if (restore && R.page > 0) { const t = R.page, imgs = [...vs.querySelectorAll('img')].slice(0, t + 1); Promise.all(imgs.map(i => i.decode().catch(() => {}))).then(() => { if (imgs[t]) { imgs[t].scrollIntoView(); R.page = t; updSlider(); } }); }
     updSlider();
   } else { vs.hidden = true; vs.innerHTML = ''; pg.hidden = false; showPage(); }
 }
@@ -181,7 +197,9 @@ async function traducirPagina(idioma) {
     const bloques = await ocr.leer(blob, idioma, (st, p) => { est.textContent = (st.startsWith('loading') ? 'Preparando el lector de texto… ' : 'Leyendo la página… ') + Math.round((p || 0) * 100) + '%'; });
     if (!capa.isConnected) return;
     if (!bloques.length) { est.textContent = 'No encontré texto en esta página'; setTimeout(() => capa.isConnected && quitarTraduccion(), 2000); return; }
-    if (await tr.detectar(bloques.map(b => b.texto).join(' ')) === 'es') { est.textContent = 'Esta página ya está en español'; setTimeout(() => capa.isConnected && quitarTraduccion(), 2500); return; }
+    const detectado = await tr.detectar(bloques.map(b => b.texto).join(' '));
+    if (detectado && !R.s.idioma) { R.s.idioma = detectado; DB.put(R.s); }
+    if (detectado === 'es') { $('#rTr').hidden = true; est.textContent = 'Esta página ya está en español'; setTimeout(() => capa.isConnected && quitarTraduccion(), 2500); return; }
     est.textContent = 'Traduciendo…';
     const W = img.naturalWidth, H = img.naturalHeight, k = img.offsetWidth / W;
     for (const b of bloques) {

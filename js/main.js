@@ -3,7 +3,7 @@ import './tts-nativo.js';
 import { DB } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar } from './ajustes.js';
 import * as imp from './importar.js';
-import { abrirComic, cerrarComic } from './manga.js';
+import { abrirComic as abrirComicBase, cerrarComic } from './manga.js';
 import { abrirLibro, cerrarLibro } from './libro.js';
 import * as stats from './stats.js';
 import { slot, enRuta, hayBonificado, verBonificado } from './ads.js';
@@ -23,6 +23,8 @@ async function cargarCatalogo() {
 }
 const propios = () => items.filter(i => i.origen === 'propio');
 const obra = id => catalogo.obras.find(o => o.id === id);
+// las obras del catálogo pueden traer otras versiones oficiales (p. ej. Pepper&Carrot en inglés)
+const abrirComic = (it, ...a) => { if (it.obra) it.versiones = obra(it.obra)?.versiones || null; return abrirComicBase(it, ...a); };
 
 async function portada(it) {
   if (it.portada) return it.portada;
@@ -136,7 +138,7 @@ async function vObra(id) {
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${lista ? `<ul class="chs">${lista}</ul>` : ''}
-    <p class="lic">${comic ? esc(o.credito) + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
+    <p class="lic">${comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, Wikimedia Commons).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');

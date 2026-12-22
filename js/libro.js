@@ -45,6 +45,17 @@ export function cerrarLibro() {
 }
 function liberar() { B.urls.forEach(u => URL.revokeObjectURL(u)); B.urls = []; }
 
+/* idioma del libro: se detecta una vez con el texto y se guarda; si es español no se ofrece Traducir */
+async function idiomaLibro(it) {
+  const boton = document.querySelector('[data-sel="tr"]');
+  const poner = () => { boton.hidden = (it.idioma || (it.origen === 'catalogo' ? 'es' : null)) === 'es'; };
+  poner();
+  if (it.idioma || it.origen === 'catalogo') return;
+  const muestra = tx.textContent.replace(/\s+/g, ' ').slice(0, 1500);
+  if (muestra.length < 200) return;
+  const l = await tr.detectar(muestra);
+  if (l && B.it === it) { it.idioma = l; DB.put(it); poner(); }
+}
 async function cargarCap(ch, p = 0) {
   const it = B.it; B.ch = ch; liberar();
   const html = await DB.blob(`${it.id}:c:${ch}`);
@@ -55,6 +66,7 @@ async function cargarCap(ch, p = 0) {
   tx.innerHTML = `<h2 class="cht" data-num="${esc(num)}">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
     <div class="chend" data-fin><h3>${ult ? '¡Terminaste el libro!' : 'Capítulo terminado'}</h3>
     <div class="chst"><span><b>${rs.racha || 1}</b>${(rs.racha || 1) === 1 ? 'día de racha' : 'días de racha'}</span><span><b>${Math.round((ch + 1) / it.caps.length * 100)}%</b>del libro</span></div>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  idiomaLibro(it);
   const prim = tx.children[1];
   const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   if (prim && /^H[1-4]$/.test(prim.tagName) && norm(prim.textContent) === norm(c.t)) prim.remove();
