@@ -30,15 +30,29 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) acumu
 export function capituloLeido() { S.caps++; const m = hoy().slice(0, 7); S.capsMes = S.capsMes || {}; S.capsMes[m] = (S.capsMes[m] || 0) + 1; save(); }
 export function terminado(id) { if (!S.terminados.includes(id)) { S.terminados.push(id); save(); } }
 
+/* Racha: días seguidos con lectura. Si hoy aún no se ha leído, sigue viva hasta la medianoche. */
+export function rachas() {
+  let racha = 0; const d = new Date(), leyoHoy = !!S.dias[hoy(d)];
+  if (!leyoHoy) d.setDate(d.getDate() - 1);
+  while (S.dias[hoy(d)]) { racha++; d.setDate(d.getDate() - 1); }
+  let mejor = 0, n = 0, espera = '';
+  for (const k of Object.keys(S.dias).sort()) {
+    n = k === espera ? n + 1 : 1; mejor = Math.max(mejor, n);
+    const s = new Date(k + 'T12:00'); s.setDate(s.getDate() + 1); espera = hoy(s);
+  }
+  // la semana actual, de lunes a domingo
+  const lunes = new Date(); lunes.setHours(12, 0, 0, 0); lunes.setDate(lunes.getDate() - (lunes.getDay() + 6) % 7);
+  const semana = [...'LMMJVSD'].map((l, i) => { const x = new Date(lunes); x.setDate(x.getDate() + i); const k = hoy(x); return { l, k, leido: !!S.dias[k], hoy: k === hoy(), futuro: k > hoy() }; });
+  // conHoy: la racha contando hoy, para el fin de capítulo (el tiempo de hoy puede no estar guardado todavía)
+  return { racha, mejor, leyoHoy, dias: Object.keys(S.dias).length, semana, conHoy: racha + (leyoHoy ? 0 : 1) };
+}
+
 export function resumen(anio = new Date().getFullYear()) {
   const dias = Object.entries(S.dias).filter(([d]) => d.startsWith(anio + ''));
   const seg = dias.reduce((a, [, s]) => a + s, 0);
   const obras = Object.values(S.obras).filter(o => (o.ultimo || '').startsWith(anio + '')).sort((a, b) => b.seg - a.seg);
   const total = Object.values(S.dias).reduce((a, s) => a + s, 0);
-  // racha de días seguidos hasta hoy
-  let racha = 0; const d = new Date();
-  if (!S.dias[hoy(d)]) d.setDate(d.getDate() - 1);
-  while (S.dias[hoy(d)]) { racha++; d.setDate(d.getDate() - 1); }
+  const { racha } = rachas();
   const porMes = Array(12).fill(0); dias.forEach(([k, s]) => porMes[+k.slice(5, 7) - 1] += s);
   const mejorMes = porMes.indexOf(Math.max(...porMes));
   return { seg, total, obras, racha, diasLeidos: dias.length, caps: S.caps, terminados: S.terminados.length, mejorMes: seg ? mejorMes : -1,
@@ -47,7 +61,8 @@ export function resumen(anio = new Date().getFullYear()) {
 export const fmtTiempo = s => s < 3600 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(s < 36000 ? 1 : 0).replace('.0', '').replace('.', ',')} h`;
 
 /* Retos del mes: se calculan en el dispositivo, sin cuentas. */
-const LATAM = ['cuentos-quiroga', 'martin-fierro', 'tradiciones-peruanas', 'azul', 'edad-de-oro', 'facundo', 'sab'];
+let paises = {}; // id de la obra → país, solo clásicos latinoamericanos
+export function usarCatalogo(obras) { paises = Object.fromEntries(obras.filter(o => o.region === 'latam').map(o => ['cat-' + o.id, o.pais])); }
 export function retos() {
   const m = hoy().slice(0, 7);
   const dias = Object.entries(S.dias).filter(([d]) => d.startsWith(m));
@@ -59,7 +74,40 @@ export function retos() {
     { ico: 'libro', t: '15 capítulos', d: 'Termina 15 capítulos', v: (S.capsMes || {})[m] || 0, meta: 15 },
     { ico: 'reloj', t: '3 horas', d: 'Suma 3 horas de lectura', v: Math.floor(seg / 60), meta: 180, fmt: v => fmtTiempo(v * 60) },
     { ico: 'llama', t: 'Racha de 7', d: 'Lee 7 días seguidos', v: racha, meta: 7 },
-    { ico: 'mundo', t: 'Clásico latino', d: 'Lee un clásico latinoamericano', v: delMes.some(o => LATAM.includes((o.id || '').replace('cat-', ''))) ? 1 : 0, meta: 1 },
+    { ico: 'mundo', t: 'Clásico latino', d: 'Lee un clásico latinoamericano', v: delMes.some(o => paises[o.id]) ? 1 : 0, meta: 1 },
     { ico: 'paleta', t: 'Cómic libre', d: 'Lee un cómic libre', v: delMes.some(o => o.tipo === 'comic') ? 1 : 0, meta: 1 }
   ].map(r => ({ ...r, v: Math.min(r.v, r.meta), hecho: r.v >= r.meta }));
+}
+
+/* Insignias: también en el dispositivo. Una vez ganadas no se pierden (S.insignias guarda la fecha). */
+export function insignias() {
+  const obras = Object.values(S.obras).filter(o => o.seg >= 60), { mejor } = rachas();
+  const total = Object.values(S.dias).reduce((a, s) => a + s, 0), fin = S.terminados.length;
+  const latinas = obras.map(o => paises[o.id]).filter(Boolean);
+  const comics = obras.filter(o => o.tipo === 'comic' && o.origen === 'catalogo').length;
+  const h = v => fmtTiempo(v);
+  return [
+    { id: 'cap1', ico: 'libro', t: 'Primer capítulo', d: 'Termina un capítulo', v: S.caps, meta: 1 },
+    { id: 'cap25', ico: 'libro', t: 'Buen ritmo', d: 'Termina 25 capítulos', v: S.caps, meta: 25 },
+    { id: 'cap100', ico: 'libro', t: 'Centenario', d: 'Termina 100 capítulos', v: S.caps, meta: 100 },
+    { id: 'racha3', ico: 'llama', t: 'Racha de 3', d: 'Lee 3 días seguidos', v: mejor, meta: 3 },
+    { id: 'racha7', ico: 'llama', t: 'Una semana', d: 'Lee 7 días seguidos', v: mejor, meta: 7 },
+    { id: 'racha30', ico: 'llama', t: 'Un mes entero', d: 'Lee 30 días seguidos', v: mejor, meta: 30 },
+    { id: 'racha100', ico: 'llama', t: 'Imparable', d: 'Lee 100 días seguidos', v: mejor, meta: 100 },
+    { id: 'hora1', ico: 'reloj', t: 'Primera hora', d: 'Suma 1 hora de lectura', v: total, meta: 3600, fmt: h },
+    { id: 'hora10', ico: 'reloj', t: '10 horas', d: 'Suma 10 horas de lectura', v: total, meta: 36000, fmt: h },
+    { id: 'hora50', ico: 'reloj', t: '50 horas', d: 'Suma 50 horas de lectura', v: total, meta: 180000, fmt: h },
+    { id: 'fin1', ico: 'bandera', t: 'Hasta el final', d: 'Termina una obra', v: fin, meta: 1 },
+    { id: 'fin5', ico: 'trofeo', t: 'Cinco finales', d: 'Termina 5 obras', v: fin, meta: 5 },
+    { id: 'obras5', ico: 'biblioteca', t: 'Curioso', d: 'Lee 5 obras distintas', v: obras.length, meta: 5 },
+    { id: 'latam1', ico: 'mundo', t: 'Explorador latino', d: 'Lee un clásico latinoamericano', v: latinas.length, meta: 1 },
+    { id: 'latam5', ico: 'mundo', t: 'Vuelta a Latinoamérica', d: 'Lee clásicos de 5 países latinos', v: new Set(latinas).size, meta: 5 },
+    { id: 'comic3', ico: 'paleta', t: 'Fan del cómic', d: 'Lee 3 cómics libres', v: comics, meta: 3 }
+  ].map(b => { const fecha = S.insignias?.[b.id]; return { ...b, fecha, hecho: !!fecha || b.v >= b.meta, v: Math.min(b.v, b.meta) }; });
+}
+/* Guarda las recién ganadas y las devuelve para avisar. La primera vez no avisa: son logros de antes. */
+export function insigniasNuevas() {
+  const primera = !S.insignias, nuevas = insignias().filter(b => b.hecho && !b.fecha);
+  if (primera || nuevas.length) { S.insignias = S.insignias || {}; nuevas.forEach(b => S.insignias[b.id] = hoy()); save(); }
+  return primera ? [] : nuevas;
 }

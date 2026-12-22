@@ -1,5 +1,5 @@
 /* Lector de manga, manhwa y cómic. Sin anuncios dentro del lector. */
-import { $, esc, store, toast, entrarLector, salirLector, openModal, closeModal, openSheet, closeSheet } from './util.js';
+import { $, esc, plural, store, toast, entrarLector, salirLector, openModal, closeModal, openSheet, closeSheet } from './util.js';
 import * as ocr from './ocr.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
@@ -71,7 +71,7 @@ export function cerrarComic() {
 }
 function endHTML() {
   const s = R.s, last = R.ch >= s.chapters.length - 1;
-  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
