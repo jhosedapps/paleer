@@ -12,11 +12,13 @@ def clean_inline(node):
             out.append(html.escape(str(c), quote=False))
         elif isinstance(c, Tag):
             n = c.name
+            if n == 'img' and re.fullmatch(r'[A-ZÁÉÍÓÚÑ¡¿]{1,2}', c.get('alt') or ''): out.append(c['alt']); continue   # letra capital dibujada
             if n in ('script','style','img'): continue
             if n == 'span' and 'pagenum' in (c.get('class') or []): continue
             if n == 'a' and c.get('href','').startswith('#') and re.fullmatch(r'\[?\d+\]?', c.get_text(strip=True) or ''):
                 continue
             inner = clean_inline(c)
+            if n == 'span' and len(inner.strip()) == 1: inner = inner.strip()   # letra capital
             if n == 'br': out.append('<br>')
             elif n in ('em','i'): out.append(f'<em>{inner}</em>')
             elif n in ('b','strong'): out.append(f'<strong>{inner}</strong>')
@@ -29,7 +31,18 @@ def norm(s):
     s = re.sub(r'\s*<br>\s*', '<br>', s)
     return s
 
-def blocks_from_html(body, split):
+BLOQUES = ['p','div','h1','h2','h3','h4','h5','h6','pre','table','ul','ol','dl','li','dd','dt','blockquote','section']
+
+def preparar(body, b):
+    """Quita números de página y notas al pie; une la letra capital con su palabra."""
+    for x in body.select('.pagenum, .toc, .tnote, .transnote, .mw-default-size.ws-pagenum'): x.decompose()
+    if b.get('sin_notas'):
+        for x in body.select('.footnote, .footnotes, .fnanchor, .reference'): x.decompose()
+        for a in body.select('a[href^="#Footnote"], a[href^="#Nota"], a[href^="#fn"]'): a.decompose()
+    if b.get('quitar_css'):
+        for x in body.select(b['quitar_css']): x.decompose()
+
+def blocks_from_html(body, split, versos=False):
     """Devuelve lista de (tipo, contenido) en orden de documento."""
     res = []
     def walk(el):
@@ -45,6 +58,9 @@ def blocks_from_html(body, split):
             elif n in ('h1','h2','h3','h4','h5','h6'):
                 t = norm(clean_inline(c))
                 if t: res.append(('h', t))
+            elif n == 'p' and versos and '\n' in c.get_text().strip():
+                t = '<br>'.join(v for v in (norm(l) for l in clean_inline(c).split('\n')) if v and not re.fullmatch(r'\d+', v))
+                if t: res.append(('p', t))
             elif n == 'p':
                 t = norm(clean_inline(c))
                 if t and not re.fullmatch(r'(&nbsp;|\s)*', t): res.append(('p', t))
@@ -52,6 +68,10 @@ def blocks_from_html(body, split):
                 for para in re.split(r'\n\s*\n', c.get_text()):
                     t = '<br>'.join(html.escape(l.strip(), quote=False) for l in para.strip().splitlines() if l.strip())
                     if t: res.append(('p', t))
+            elif n == 'div' and ('estrofa' in cls or 'stanza' in cls) and c.find(['p', 'div'], recursive=False):
+                # poema con un <p> o <div> por verso: una estrofa, un párrafo
+                t = '<br>'.join(v for v in (norm(clean_inline(x)) for x in c.find_all(['p', 'div'], recursive=False)) if v)
+                if t: res.append(('p', t))
             elif n == 'div' and ('stanza' in cls or 'poem' in cls) and not c.find(['p','div']):
                 t = norm(clean_inline(c).replace('\n','<br>'))
                 if t: res.append(('p', t))
@@ -59,6 +79,8 @@ def blocks_from_html(body, split):
                 for tr in c.find_all('tr'):
                     t = norm(' — '.join(clean_inline(td) for td in tr.find_all(['td','th'])))
                     if t: res.append(('p', t))
+            elif n not in ('ul','ol','dl','section','figure') and not c.find(BLOQUES) and norm(c.get_text()):
+                res.append(('p', norm(clean_inline(c))))   # texto suelto en un div, dd o li
             else:
                 walk(c)
     walk(body)
@@ -129,7 +151,7 @@ def chapters(blocks, minlen=400, sin_inicio=False):
         out = []
         for i, w in enumerate(t.lower().split(' ')):
             core = re.sub(r'[^a-záéíóúñü]', '', w)
-            if re.fullmatch(r'[ivxlc]+', core or '-') and len(core) <= 6 and core not in ('vil','civil','mil','lid'): out.append(w.upper())
+            if re.fullmatch(r'[ivxlc]+', core or '-') and len(core) <= 8 and core not in ('vil','civil','mil','lid'): out.append(w.upper())
             elif i > 0 and core in MENORES: out.append(w)
             else:
                 m = re.search(r'[a-záéíóúñü]', w)
@@ -151,7 +173,8 @@ def main():
             soup = BeautifulSoup(raw, 'lxml')
             # recorta cabecera/pie de Gutenberg
             body = soup.body
-            bl = blocks_from_html(body, set(b['split']))
+            preparar(body, b)
+            bl = blocks_from_html(body, set(b['split']), b.get('versos', False))
             # quita bloques de licencia
             def bad(x): return re.search(r'Project Gutenberg|gutenberg\.org|\*\*\*', x[1], re.I)
             s = 0
@@ -162,6 +185,21 @@ def main():
                 if re.search(r'END OF (THE|THIS) PROJECT GUTENBERG|End of (the )?Project Gutenberg', x[1], re.I):
                     bl = bl[:i]; break
             bl = [x for x in bl if not bad(x)]
+            plano = lambda x: re.sub(r'\s+', ' ', html.unescape(re.sub('<[^>]+>', '', x[1]))).strip()
+            if b.get('pat'): bl = [('H', plano(x)) if x[0] != 'H' and re.match(b['pat'], plano(x)) else x for x in bl]
+            if b.get('desde'):
+                i = next(i for i, x in enumerate(bl) if x[0] in 'Hh' and re.search(b['desde'], plano(x))); bl = bl[i:]
+            if b.get('desde_texto'): bl = bl[next(i for i, x in enumerate(bl) if re.search(b['desde_texto'], plano(x))):]
+            if b.get('hasta'):
+                i = next(i for i, x in enumerate(bl) if i and re.search(b['hasta'], plano(x))); bl = bl[:i]
+            if b.get('sin_notas'):   # notas sueltas en el texto: «[1]» y «[Footnote 1: …]»
+                bl = [(k, re.sub(r'\[\d+\]', '', v)) for k, v in bl if not re.match(r'\[Footnote', plano((k, v)))]
+            bl = [x for x in bl if not re.fullmatch(r'[—–\-_ ]+|FIN\.?|ÍNDICE', plano(x))]
+            if b.get('quitar_p'): bl = [x for x in bl if x[0] == 'H' or not re.search(b['quitar_p'], plano(x))]
+            if b.get('quitar_re'): bl = [(k, re.sub(b['quitar_re'], '', v)) for k, v in bl]
+            # título repetido justo debajo del capítulo
+            bl = [x for i, x in enumerate(bl) if not (i and x[0] == 'h' and bl[i-1][0] == 'H' and plano(x).lower().strip('. ') == plano(bl[i-1]).lower().strip('. '))]
+            bl = [x for i, x in enumerate(bl) if not (i + 1 < len(bl) and bl[i+1][0] == 'H' and x[0] != 'H' and plano(x).lower() == plano(bl[i+1]).lower())]
         else:
             bl = blocks_from_txt(text, b.get('pat'))
         bl = [x for x in bl if not re.search(r'^(E-text prepared|Produced by|\(This file was produced)', re.sub('<[^>]+>','',x[1]).strip(), re.I)]
@@ -169,8 +207,15 @@ def main():
         bl = [x for x in bl if re.sub(r'<[^>]+>|\s','',x[1])]
         skip = b.get('skip', 0)
         chs = chapters(bl, b.get('minlen', 400), b.get('sin_inicio', False))[skip:]
+        if b.get('quitar'): chs = [c for c in chs if not re.search(b['quitar'], c['t'])]
         for c in chs:
+            if b.get('titulo_re'): c['t'] = re.sub(b['titulo_re'][0], b['titulo_re'][1], c['t'])
+            if b.get('frase'): c['t'] = c['t'].strip()[:1].upper() + c['t'].strip()[1:].lower()
+            for de, a in b.get('titulo_sub', []): c['t'] = re.sub(de, a, c['t']).strip()
             if c['t'] == 'Inicio': c['t'] = b.get('primero', 'Presentación')
+        if b.get('titulos'):
+            if len(b['titulos']) != len(chs): raise SystemExit(f"{b['id']}: {len(chs)} capítulos y {len(b['titulos'])} títulos: {[c['t'] for c in chs]}")
+            for c, t in zip(chs, b['titulos']): c['t'] = t
         for i, t in b.get('renombrar', {}).items(): chs[int(i)]['t'] = t
         book = {'id': b['id'], 'titulo': b['titulo'], 'autor': b['autor'], 'capitulos': chs}
         json.dump(book, open(f"{outdir}/{b['id']}.json", 'w', encoding='utf-8'), ensure_ascii=False, separators=(',',':'))

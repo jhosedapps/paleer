@@ -1,0 +1,464 @@
+[
+ {
+  "id": "el-matadero",
+  "paginas": [
+   [
+    "El Matadero",
+    "El matadero"
+   ]
+  ]
+ },
+ {
+  "id": "la-voragine",
+  "paginas": [
+   [
+    "La vorágine/Prólogo",
+    "Prólogo"
+   ],
+   [
+    "La vorágine/***",
+    "Fragmento de una carta"
+   ],
+   [
+    "La vorágine/Primera parte",
+    "Primera parte"
+   ],
+   [
+    "La vorágine/Segunda parte",
+    "Segunda parte"
+   ],
+   [
+    "La vorágine/Tercera parte",
+    "Tercera parte"
+   ],
+   [
+    "La vorágine/Epílogo",
+    "Epílogo"
+   ],
+   [
+    "La vorágine/Vocabulario",
+    "Vocabulario"
+   ]
+  ]
+ },
+ {
+  "id": "cuentos-de-la-selva",
+  "paginas": [
+   [
+    "La tortuga gigante",
+    "La tortuga gigante"
+   ],
+   [
+    "Las medias de los flamencos",
+    "Las medias de los flamencos"
+   ],
+   [
+    "El loro pelado",
+    "El loro pelado"
+   ],
+   [
+    "La guerra de los yacarés",
+    "La guerra de los yacarés"
+   ],
+   [
+    "La gama ciega",
+    "La gama ciega"
+   ],
+   [
+    "Historia de dos cachorros de coatí y de dos cachorros de hombre",
+    "Historia de dos cachorros de coatí y de dos cachorros de hombre"
+   ],
+   [
+    "El paso del Yabebirí",
+    "El paso del Yabebirí"
+   ],
+   [
+    "La abeja haragana",
+    "La abeja haragana"
+   ]
+  ]
+ },
+ {
+  "id": "don-juan-tenorio",
+  "paginas": [
+   [
+    "Don Juan Tenorio (1844)/1",
+    "Parte I, acto primero"
+   ],
+   [
+    "Don Juan Tenorio (1844)/2",
+    "Parte I, acto segundo"
+   ],
+   [
+    "Don Juan Tenorio (1844)/3",
+    "Parte I, acto tercero"
+   ],
+   [
+    "Don Juan Tenorio (1844)/4",
+    "Parte I, acto cuarto"
+   ],
+   [
+    "Don Juan Tenorio (1844)/5",
+    "Parte II, acto primero"
+   ],
+   [
+    "Don Juan Tenorio (1844)/6",
+    "Parte II, acto segundo"
+   ],
+   [
+    "Don Juan Tenorio (1844)/7",
+    "Parte II, acto tercero"
+   ]
+  ]
+ },
+ {
+  "id": "maria",
+  "paginas": [
+   [
+    "María (Isaacs)/A los hermanos de Efraín",
+    "A los hermanos de Efraín"
+   ],
+   [
+    "María (Isaacs)/I",
+    "I"
+   ],
+   [
+    "María (Isaacs)/II",
+    "II"
+   ],
+   [
+    "María (Isaacs)/III",
+    "III"
+   ],
+   [
+    "María (Isaacs)/IV",
+    "IV"
+   ],
+   [
+    "María (Isaacs)/V",
+    "V"
+   ],
+   [
+    "María (Isaacs)/VI",
+    "VI"
+   ],
+   [
+    "María (Isaacs)/VII",
+    "VII"
+   ],
+   [
+    "María (Isaacs)/VIII",
+    "VIII"
+   ],
+   [
+    "María (Isaacs)/IX",
+    "IX"
+   ],
+   [
+    "María (Isaacs)/X",
+    "X"
+   ],
+   [
+    "María (Isaacs)/XI",
+    "XI"
+   ],
+   [
+    "María (Isaacs)/XII",
+    "XII"
+   ],
+   [
+    "María (Isaacs)/XIII",
+    "XIII"
+   ],
+   [
+    "María (Isaacs)/XIV",
+    "XIV"
+   ],
+   [
+    "María (Isaacs)/XV",
+    "XV"
+   ],
+   [
+    "María (Isaacs)/XVI",
+    "XVI"
+   ],
+   [
+    "María (Isaacs)/XVII",
+    "XVII"
+   ],
+   [
+    "María (Isaacs)/XVIII",
+    "XVIII"
+   ],
+   [
+    "María (Isaacs)/XIX",
+    "XIX"
+   ],
+   [
+    "María (Isaacs)/XX",
+    "XX"
+   ],
+   [
+    "María (Isaacs)/XXI",
+    "XXI"
+   ],
+   [
+    "María (Isaacs)/XXII",
+    "XXII"
+   ],
+   [
+    "María (Isaacs)/XXIII",
+    "XXIII"
+   ],
+   [
+    "María (Isaacs)/XXIV",
+    "XXIV"
+   ],
+   [
+    "María (Isaacs)/XXV",
+    "XXV"
+   ],
+   [
+    "María (Isaacs)/XXVI",
+    "XXVI"
+   ],
+   [
+    "María (Isaacs)/XXVII",
+    "XXVII"
+   ],
+   [
+    "María (Isaacs)/XXVIII",
+    "XXVIII"
+   ],
+   [
+    "María (Isaacs)/XXIX",
+    "XXIX"
+   ],
+   [
+    "María (Isaacs)/XXX",
+    "XXX"
+   ],
+   [
+    "María (Isaacs)/XXXI",
+    "XXXI"
+   ],
+   [
+    "María (Isaacs)/XXXII",
+    "XXXII"
+   ],
+   [
+    "María (Isaacs)/XXXIII",
+    "XXXIII"
+   ],
+   [
+    "María (Isaacs)/XXXIV",
+    "XXXIV"
+   ],
+   [
+    "María (Isaacs)/XXXV",
+    "XXXV"
+   ],
+   [
+    "María (Isaacs)/XXXVI",
+    "XXXVI"
+   ],
+   [
+    "María (Isaacs)/XXXVII",
+    "XXXVII"
+   ],
+   [
+    "María (Isaacs)/XXXVIII",
+    "XXXVIII"
+   ],
+   [
+    "María (Isaacs)/XXXIX",
+    "XXXIX"
+   ],
+   [
+    "María (Isaacs)/XL",
+    "XL"
+   ],
+   [
+    "María (Isaacs)/XLI",
+    "XLI"
+   ],
+   [
+    "María (Isaacs)/XLII",
+    "XLII"
+   ],
+   [
+    "María (Isaacs)/XLIII",
+    "XLIII"
+   ],
+   [
+    "María (Isaacs)/XLIV",
+    "XLIV"
+   ],
+   [
+    "María (Isaacs)/XLV",
+    "XLV"
+   ],
+   [
+    "María (Isaacs)/XLVI",
+    "XLVI"
+   ],
+   [
+    "María (Isaacs)/XLVII",
+    "XLVII"
+   ],
+   [
+    "María (Isaacs)/XLVIII",
+    "XLVIII"
+   ],
+   [
+    "María (Isaacs)/XLIX",
+    "XLIX"
+   ],
+   [
+    "María (Isaacs)/L",
+    "L"
+   ],
+   [
+    "María (Isaacs)/LI",
+    "LI"
+   ],
+   [
+    "María (Isaacs)/LII",
+    "LII"
+   ],
+   [
+    "María (Isaacs)/LIII",
+    "LIII"
+   ],
+   [
+    "María (Isaacs)/LIV",
+    "LIV"
+   ],
+   [
+    "María (Isaacs)/LV",
+    "LV"
+   ],
+   [
+    "María (Isaacs)/LVI",
+    "LVI"
+   ],
+   [
+    "María (Isaacs)/LVII",
+    "LVII"
+   ],
+   [
+    "María (Isaacs)/LVIII",
+    "LVIII"
+   ],
+   [
+    "María (Isaacs)/LIX",
+    "LIX"
+   ],
+   [
+    "María (Isaacs)/LX",
+    "LX"
+   ],
+   [
+    "María (Isaacs)/LXI",
+    "LXI"
+   ],
+   [
+    "María (Isaacs)/LXII",
+    "LXII"
+   ],
+   [
+    "María (Isaacs)/LXIII",
+    "LXIII"
+   ],
+   [
+    "María (Isaacs)/LXIV",
+    "LXIV"
+   ],
+   [
+    "María (Isaacs)/LXV",
+    "LXV"
+   ]
+  ]
+ },
+ {
+  "id": "leyendas-becquer",
+  "paginas": [
+   [
+    "Maese Pérez el organista",
+    "Maese Pérez el organista"
+   ],
+   [
+    "El monte de las ánimas",
+    "El monte de las ánimas"
+   ],
+   [
+    "Los ojos verdes",
+    "Los ojos verdes"
+   ],
+   [
+    "El rayo de luna",
+    "El rayo de luna"
+   ],
+   [
+    "El miserere (Bécquer)",
+    "El miserere"
+   ],
+   [
+    "La cruz del Diablo",
+    "La cruz del Diablo"
+   ],
+   [
+    "La ajorca de oro",
+    "La ajorca de oro"
+   ],
+   [
+    "El beso",
+    "El beso"
+   ],
+   [
+    "El Cristo de la calavera",
+    "El Cristo de la calavera"
+   ],
+   [
+    "La cueva de la mora",
+    "La cueva de la mora"
+   ],
+   [
+    "La corza blanca",
+    "La corza blanca"
+   ],
+   [
+    "El gnomo",
+    "El gnomo"
+   ],
+   [
+    "La promesa",
+    "La promesa"
+   ],
+   [
+    "La rosa de pasión",
+    "La rosa de pasión"
+   ],
+   [
+    "Creed en Dios",
+    "Creed en Dios"
+   ],
+   [
+    "El caudillo de las manos rojas",
+    "El caudillo de las manos rojas"
+   ],
+   [
+    "La creación",
+    "La creación"
+   ],
+   [
+    "¡Es raro!",
+    "¡Es raro!"
+   ],
+   [
+    "Tres fechas",
+    "Tres fechas"
+   ]
+  ]
+ }
+]
