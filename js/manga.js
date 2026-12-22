@@ -5,6 +5,7 @@ import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
 import { entreCapitulos } from './ads.js';
+import { finVenta } from './venta.js';
 import { DB } from './db.js';
 import { aj, guardar } from './ajustes.js';
 import * as stats from './stats.js';
@@ -17,9 +18,9 @@ export function modoEfectivo(s) { return s.mode === 'auto' ? (s.kind === 'manhwa
 
 function freeUrls() { (R.urlsEs || R.urls).forEach(u => u && u.startsWith('blob:') && URL.revokeObjectURL(u)); R.urls = []; R.urlsEs = []; }
 
-export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar } = {}) {
+export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar, venta, autor } = {}) {
   if (!s.chapters[ch]) return;
-  if (bajar !== undefined) { R.bajar = bajar; R.precargar = precargar; }
+  if (bajar !== undefined) { R.bajar = bajar; R.precargar = precargar; R.venta = venta; R.autor = autor; }
   if (s.chapters[ch].falta && !await traer(s, ch)) return;
   if (onClose) R.onClose = onClose;
   if (onAsBook !== undefined) R.onAsBook = onAsBook;
@@ -70,7 +71,7 @@ export function cerrarComic() {
 }
 function endHTML() {
   const s = R.s, last = R.ch >= s.chapters.length - 1;
-  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
@@ -147,7 +148,7 @@ vs.addEventListener('scroll', () => {
     if (vs.scrollTop + vs.clientHeight >= vs.scrollHeight - 60) markRead();
   });
 }, { passive: true });
-vs.addEventListener('click', e => { const a = e.target.closest('[data-act]'); if (a) act(a.dataset.act); else toggleUI(); });
+vs.addEventListener('click', e => { if (e.target.closest('a')) return; const a = e.target.closest('[data-act]'); if (a) act(a.dataset.act); else toggleUI(); });
 pg.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; swiped = false; });
 pg.addEventListener('pointerup', e => { const dx = e.clientX - px; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - py)) { swiped = true; go((R.dir === 'rtl' ? dx > 0 : dx < 0) ? 1 : -1); } });
 pg.addEventListener('click', e => {

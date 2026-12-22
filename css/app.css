@@ -305,6 +305,12 @@ button.apoyar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 .apo-llave b{font-size:19px;flex:1 1 100%;word-break:break-all}
 .apo-qr{display:flex;justify-content:center;margin:14px 0}
 .apo-qr img{width:220px;max-width:70vw;background:#fff;border-radius:12px;padding:10px}
+a.comprar{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+a.comprar:hover{background:#8f74ff}
+.venta-aviso{font-size:13px;margin:12px 0 0}
+.venta-fin{display:grid;justify-items:center;gap:12px;width:min(380px,100%);margin-top:14px;padding:20px 18px;background:#15151f;border:1px solid rgba(124,92,255,.45);border-radius:18px}
+.venta-fin b{font-size:19px;color:#fff}
+.venta-fin .venta-aviso{margin:0}
 .apo-aviso{font-size:13px;margin-top:18px}
 
 /* Creadores */
