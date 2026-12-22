@@ -252,7 +252,7 @@ export async function guardarLibro(data, file, formato, { origen = 'propio', gua
   if (data.extra) blobs.push(...data.extra);
   if (guardarOriginal && file) blobs.push([`${id}:src`, file]);
   await DB.putBlobs(blobs);
-  const item = { id, tipo: 'libro', origen, titulo: data.titulo || 'Sin título', autor: data.autor || '', formato, caps: caps.map(c => ({ t: c.t, n: palabras(c.h) })), progress: { ch: 0, p: 0, started: false }, marks: [], cover: !!data.cover, src: guardarOriginal, created: Date.now(), updated: Date.now(), ...extraItem };
+  const item = { id, tipo: 'libro', origen, titulo: data.titulo || 'Sin título', autor: data.autor || '', formato, caps: caps.map(c => ({ t: c.t, n: palabras(c.h), ...(c.leido && { leido: true }) })), progress: { ch: 0, p: 0, started: false }, marks: [], cover: !!data.cover, src: guardarOriginal, created: Date.now(), updated: Date.now(), ...extraItem };
   await DB.put(item); persistir();
   return item;
 }

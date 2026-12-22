@@ -57,6 +57,10 @@ export const DB = {
     if (useMem) return [...mem.notas.values()].filter(n => n.libro === libro);
     try { return (await run('notas', 'readonly', s => s.index('libro').getAll(libro))) || []; } catch { return []; }
   },
+  async todasNotas() {
+    if (useMem) return [...mem.notas.values()];
+    try { return (await run('notas', 'readonly', s => s.getAll())) || []; } catch { return []; }
+  },
   async putNota(n) { mem.notas.set(n.id, n); if (useMem) return; try { await run('notas', 'readwrite', s => s.put(n)); } catch {} },
   async delNota(id) { mem.notas.delete(id); if (useMem) return; try { await run('notas', 'readwrite', s => s.delete(id)); } catch {} },
   async borrarTodo() {

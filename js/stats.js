@@ -111,3 +111,38 @@ export function insigniasNuevas() {
   if (primera || nuevas.length) { S.insignias = S.insignias || {}; nuevas.forEach(b => S.insignias[b.id] = hoy()); save(); }
   return primera ? [] : nuevas;
 }
+
+/* ---------- Copia de seguridad (js/copia.js) ---------- */
+export const datos = () => S;
+const DIA = /^\d{4}-\d\d-\d\d$/, MES = /^\d{4}-\d\d$/;
+const num = (v, max) => Number.isFinite(v) && v > 0 ? Math.min(max, Math.round(v)) : 0;
+const mapa = (o, clave, valor) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => clave.test(k) && k !== '__proto__').map(([k, v]) => [k, valor(v)]).filter(([, v]) => v));
+const fecha = v => DIA.test(v) ? v : '';
+/* Deja pasar solo lo conocido: el archivo de la copia pudo dañarse o venir de otra persona */
+export function limpiar(x) {
+  const t = v => typeof v === 'string' ? v.slice(0, 300) : '';
+  return {
+    dias: mapa(x?.dias, DIA, v => num(v, 86400)), capsMes: mapa(x?.capsMes, MES, v => num(v, 1e6)), caps: num(x?.caps, 1e6),
+    obras: mapa(x?.obras, /^.{1,120}$/, o => o && typeof o === 'object' && { id: t(o.id), titulo: t(o.titulo), autor: t(o.autor), tipo: o.tipo === 'comic' ? 'comic' : 'libro', origen: o.origen === 'catalogo' ? 'catalogo' : 'propio', seg: num(o.seg, 1e9), primero: fecha(o.primero), ultimo: fecha(o.ultimo) }),
+    terminados: Array.isArray(x?.terminados) ? x.terminados.filter(i => typeof i === 'string').map(t) : [],
+    insignias: mapa(x?.insignias, /^\w{1,30}$/, fecha)
+  };
+}
+const menor = (a, b) => a && b ? (a < b ? a : b) : a || b, mayor = (a, b) => (a || '') > (b || '') ? a : b;
+const juntarObra = (a, b) => a ? { ...a, seg: Math.max(a.seg, b.seg), primero: menor(a.primero, b.primero), ultimo: mayor(a.ultimo, b.ultimo) } : { ...b };
+/* Junta con lo de este dispositivo. Se queda con el mayor, no suma: recuperar dos veces la misma copia no infla nada. */
+export function unir(c) {
+  const max = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = Math.max(a[k] || 0, v); return a; };
+  max(S.dias, c.dias); S.capsMes = max(S.capsMes || {}, c.capsMes); S.caps = Math.max(S.caps, c.caps);
+  for (const [k, o] of Object.entries(c.obras)) S.obras[k] = juntarObra(S.obras[k], o);
+  S.terminados = [...new Set([...S.terminados, ...c.terminados])];
+  S.insignias = S.insignias || {};
+  for (const [k, f] of Object.entries(c.insignias)) S.insignias[k] = menor(S.insignias[k], f);
+  save();
+}
+/* Un archivo propio que se volvió a abrir tiene otro id: sus estadísticas pasan al nuevo */
+export function cambiarId(de, a) {
+  if (S.obras[de]) { S.obras[a] = { ...juntarObra(S.obras[a], S.obras[de]), id: a }; delete S.obras[de]; }
+  S.terminados = [...new Set(S.terminados.map(i => i === de ? a : i))];
+  save();
+}
