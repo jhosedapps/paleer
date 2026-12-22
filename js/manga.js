@@ -27,6 +27,8 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}
   entrarLector(cerrarComic);
   const rd = $('#rd'); rd.hidden = false; document.body.style.overflow = 'hidden';
   $('#rTitle').textContent = s.titulo; $('#rCh').textContent = c.name;
+  // obras del catálogo ya en español: no hay nada que traducir
+  $('#rTr').hidden = s.origen === 'catalogo' && (s.idioma || 'es') === 'es';
   $('#rAsBook').hidden = !(s.formato === 'PDF' && s.src && R.onAsBook);
   $('#vs').hidden = true; $('#pg').hidden = true; $('#rLoad').hidden = false;
   const blobs = await Promise.all(Array.from({ length: c.count }, (_, i) => DB.blob(c.id + ':' + i)));
@@ -160,11 +162,9 @@ $('#rTr').onclick = e => {
   const ids = ocr.idiomas().filter(k => !soloMotor || soloMotor.includes(k)), act = ids.includes(aj.comic.idioma) ? aj.comic.idioma : ids[0];
   const box = openSheet(`<h3>Traducir esta página al español</h3>
     <label class="meta trde">Idioma del cómic <select id="trOcr">${ids.map(k => `<option value="${k}" ${k === act ? 'selected' : ''}>${NOMBRES[k] || k}</option>`).join('')}</select></label>
-    ${ocr.motor() === 'web' ? '<p class="meta" style="font-size:13px">En la web por ahora solo se lee inglés. En la app de Android también japonés, coreano y chino.</p>' : ''}
-    <p class="meta" style="font-size:13px">Todo pasa en tu dispositivo: la página no se sube a ningún lado. Toca un globo para ver el original.</p>
-    <p class="meta" style="font-size:13px" id="trPeso"></p>
+    <p class="meta" style="font-size:13px"><span id="trPeso"></span>Se hace en tu dispositivo; la página no se sube a ningún lado.</p>
     <button class="pri" id="trGo">Traducir</button>`);
-  const pesoTxt = async () => { const p = await tr.pesoDescarga(box.querySelector('#trOcr').value); box.querySelector('#trPeso').textContent = p ? `La primera vez se descarga el traductor (${p}, una sola vez; mejor con wifi). Después funciona sin internet.` : ''; };
+  const pesoTxt = async () => { const p = await tr.pesoDescarga(box.querySelector('#trOcr').value); box.querySelector('#trPeso').textContent = p ? `La primera vez se descarga el traductor (${p}, una sola vez). ` : ''; };
   box.querySelector('#trOcr').onchange = pesoTxt; pesoTxt();
   box.querySelector('#trGo').onclick = () => { aj.comic.idioma = box.querySelector('#trOcr').value; guardar('comic'); closeSheet(); traducirPagina(aj.comic.idioma); };
 };

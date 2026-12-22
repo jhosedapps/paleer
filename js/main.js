@@ -222,7 +222,7 @@ async function asegurarObra(id) {
         }
         chs.push({ name: e.t, pages });
       }
-      it = await imp.guardarComic(chs, { titulo: o.titulo, origen: 'catalogo', extra: { id: 'cat-' + id, obra: id, creador: o.creador || null, portada: o.portada, autor: o.autor, kind: 'comic', dir: 'ltr', mode: 'vertical' } });
+      it = await imp.guardarComic(chs, { titulo: o.titulo, origen: 'catalogo', extra: { id: 'cat-' + id, obra: id, idioma: o.idioma || 'es', creador: o.creador || null, portada: o.portada, autor: o.autor, kind: 'comic', dir: 'ltr', mode: 'vertical' } });
       closeModal(); await cargarItems(); return it;
     } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
   }
