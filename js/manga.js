@@ -1,5 +1,5 @@
 /* Lector de manga, manhwa y cómic. Sin anuncios dentro del lector. */
-import { $, esc, store, toast, entrarLector, salirLector, openSheet, closeSheet } from './util.js';
+import { $, esc, store, toast, entrarLector, salirLector, openModal, closeModal, openSheet, closeSheet } from './util.js';
 import * as ocr from './ocr.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
@@ -17,8 +17,10 @@ export function modoEfectivo(s) { return s.mode === 'auto' ? (s.kind === 'manhwa
 
 function freeUrls() { (R.urlsEs || R.urls).forEach(u => u && u.startsWith('blob:') && URL.revokeObjectURL(u)); R.urls = []; R.urlsEs = []; }
 
-export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}) {
+export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar } = {}) {
   if (!s.chapters[ch]) return;
+  if (bajar !== undefined) { R.bajar = bajar; R.precargar = precargar; }
+  if (s.chapters[ch].falta && !await traer(s, ch)) return;
   if (onClose) R.onClose = onClose;
   if (onAsBook !== undefined) R.onAsBook = onAsBook;
   R.s = s; R.ch = ch; R.page = page || 0; R.end = false; R.mode = modoEfectivo(s); R.dir = s.dir;
@@ -44,6 +46,18 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}
   s.progress = { ch, page: R.page, started: true }; s.updated = Date.now(); DB.put(s);
   stats.empezar(s);
   applyFil(); render(true); showUI(); maybeHint();
+  R.precargar?.(s, ch + 1);
+}
+/* Episodio del catálogo que aún no está en el dispositivo: se baja antes de abrirlo */
+async function traer(s, ch) {
+  if (!R.bajar) return false;
+  let sigue = true;
+  const m = openModal(`<h2>Preparando el episodio…</h2><p class="meta">${esc(s.chapters[ch].name)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:4%"></i></div>`, { onClose: () => { sigue = false; } });
+  try {
+    await R.bajar(s, ch, x => { const b = sigue && m.querySelector('.pbar i'); if (b) b.style.width = Math.round(x * 100) + '%'; });
+    if (!sigue) return false;
+    closeModal(); return true;
+  } catch (e) { if (sigue) closeModal(); toast(e?.name === 'QuotaExceededError' ? 'No hay espacio suficiente en el dispositivo' : 'No se pudo descargar el episodio. Revisa tu conexión.'); return false; }
 }
 export function cerrarComic() {
   quitarTraduccion();
