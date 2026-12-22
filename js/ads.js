@@ -2,6 +2,7 @@
    - Solo en Explorar y en Mi biblioteca. Nunca dentro de un capítulo ni del lector,
      ni en la ficha de un archivo propio (AdMob prohíbe anuncios sobre contenido que puede infringir derechos).
    - Intersticial como máximo cada 3 capítulos del catálogo, y con recompensa siempre opcional.
+   - El de traducir sale antes, en una pantalla aparte que tapa el cómic.
    En la web (leer.beltec.me) no hay anuncios por ahora. En la app de Android: banner de AdMob
    (@capacitor-community/admob). El plugin no tiene anuncios nativos; el ID nativo queda guardado para después. */
 import { store } from './util.js';
@@ -82,25 +83,50 @@ export async function entreCapitulos(item) {
   } catch {}
 }
 
-/* Bonificado (siempre opcional): un día sin banners. */
+/* Anuncio con recompensa (siempre opcional). Devuelve:
+   'premio' (lo vio), 'cancelado' (lo cerró antes) o 'sin-anuncio' (no cargó o no se pudo mostrar).
+   sigue() permite desistir mientras carga. */
+const ESPERA = 12000; // si no carga en este tiempo, se sigue sin anuncio
+const conLimite = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), ms))]);
+async function recompensa(alPremio, sigue = () => true) {
+  if (!A || !navigator.onLine) return 'sin-anuncio';
+  try {
+    await conLimite((async () => {
+      if (!(await (listo = listo || iniciar()))) throw new Error('admob');
+      await A.prepareRewardVideoAd({ adId: IDS.bonificado, isTesting: PRUEBA });
+    })(), ESPERA);
+  } catch { return 'sin-anuncio'; }
+  if (!sigue()) return 'cancelado';
+  // el plugin responde al ganar el premio, con el anuncio aún en pantalla: hay que esperar a que se cierre
+  let cerrado; const cierre = new Promise(r => { cerrado = r; });
+  const h = await A.addListener('onRewardedVideoAdDismissed', () => cerrado());
+  try {
+    await A.showRewardVideoAd({ adId: IDS.bonificado });
+    alPremio(); // se entrega apenas se gana, aunque cierren la app
+    registrar('general', null, 'bonificado');
+    await cierre;
+    return 'premio';
+  } catch (e) { return e?.code === 'REWARDED_AD_CANCELLED' ? 'cancelado' : 'sin-anuncio'; }
+  finally { h?.remove?.(); }
+}
+const DIA = 24 * 3600 * 1000;
+
+/* Un día sin banners (Perfil). */
 export const hayBonificado = () => !!A;
 export async function verBonificado() {
-  if (!A || !(await (listo = listo || iniciar()))) return false;
-  let premio = false;
-  const h = await A.addListener('onRewardedVideoAdReward', () => { premio = true; });
-  try {
-    await A.prepareRewardVideoAd({ adId: IDS.bonificado, isTesting: PRUEBA });
-    await A.showRewardVideoAd();
-  } catch {}
-  h?.remove?.();
-  if (premio) {
-    store.set('sinBanner', Date.now() + 24 * 3600 * 1000);
-    registrar('general', null, 'bonificado');
-    await actualizar();
-    return true;
-  }
-  return false;
+  if (await recompensa(() => store.set('sinBanner', Date.now() + DIA)) !== 'premio') return false;
+  await actualizar();
+  return true;
 }
+
+/* Traducir páginas de cómic: la primera es gratis; después, un anuncio opcional da 24 horas.
+   Solo Android. Si el anuncio no carga, se traduce igual. La oferta va en una pantalla aparte (js/manga.js).
+   APAGADO: casi todo lo que se traduce son archivos propios, que pueden tener derechos de autor, y las
+   políticas de Google no aclaran ese caso. Encender solo con el visto bueno de Google o de Jhosed. */
+const ANUNCIO_TRADUCIR = false;
+export const pideAnuncioTraducir = () => ANUNCIO_TRADUCIR && !!A && store.get('trGratis', false) && !(store.get('trHasta', 0) > Date.now());
+export const primeraTraduccionUsada = () => { if (ANUNCIO_TRADUCIR && A) store.set('trGratis', true); };
+export const verAnuncioTraducir = sigue => recompensa(() => store.set('trHasta', Date.now() + DIA), sigue);
 
 /* Impresiones por obra y creador: base para repartir ganancias con los creadores.
    Solo obras del catálogo; nunca se envía nada de archivos propios. */
