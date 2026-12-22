@@ -95,36 +95,131 @@ function pasar(d) {
   else irAPagina(n);
 }
 
-/* «Hoja de libro»: una copia de la página que gira sobre su borde izquierdo, como una hoja de papel.
-   Solo se anima un transform (rápido en celulares). La copia se hace una vez por capítulo. */
-let hoja = null, hojaCap = -1, girando = false;
+/* «Hoja de libro»: la hoja se dobla como papel de verdad.
+   La esquina sigue al dedo (o a una curva suave al tocar). La línea del doblez es la mediatriz entre
+   la esquina y el dedo: de un lado queda la página, del otro se ve el dorso de la hoja y, debajo, la siguiente.
+   Solo se recalculan recortes (clip-path) y degradados, sin librerías. */
+let hoja = null, hojaCap = -1, girando = false, anim = 0;
 function prepararHoja() {
-  if (!hoja) { hoja = document.createElement('div'); hoja.className = 'hoja'; hoja.innerHTML = '<div class="hojasombra"></div>'; bk.appendChild(hoja); }
-  if (hojaCap !== B.ch || !hoja.querySelector('.btext')) {
-    hoja.querySelector('.btext')?.remove();
-    const c = tx.cloneNode(true); c.removeAttribute('id'); c.style.columnWidth = pw + 'px';
-    hoja.prepend(c); hojaCap = B.ch;
+  if (!hoja) {
+    hoja = document.createElement('div'); hoja.className = 'hoja';
+    hoja.innerHTML = '<div class="hfrente"></div><div class="hbajo"></div><div class="hdorso"></div>';
+    bk.appendChild(hoja);
   }
-  return hoja.querySelector('.btext');
+  const fr = hoja.querySelector('.hfrente');
+  if (hojaCap !== B.ch || !fr.querySelector('.btext')) {
+    fr.innerHTML = '';
+    const c = tx.cloneNode(true); c.removeAttribute('id'); c.style.columnWidth = pw + 'px';
+    fr.appendChild(c); hojaCap = B.ch;
+  }
+  return fr.querySelector('.btext');
+}
+// recorta el rectángulo W×H con el semiplano (X−M)·d ≥ 0 (o < 0)
+function recortar(W, H, M, d, lado) {
+  const pts = [[0, 0], [W, 0], [W, H], [0, H]], out = [];
+  const f = q => ((q[0] - M[0]) * d[0] + (q[1] - M[1]) * d[1]) * lado;
+  for (let k = 0; k < 4; k++) {
+    const a = pts[k], b = pts[(k + 1) % 4], fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a);
+    if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+  }
+  return out;
+}
+const poly = ps => ps.length ? `polygon(${ps.map(q => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})` : 'polygon(0 0)';
+function degradado(W, H, M, u, paradas) {
+  // posición (px) del doblez sobre la línea del degradado de CSS
+  const ang = Math.atan2(u[0], -u[1]), L = Math.abs(W * Math.sin(ang)) + Math.abs(H * Math.cos(ang));
+  const tf = (M[0] - W / 2) * u[0] + (M[1] - H / 2) * u[1] + L / 2;
+  return `linear-gradient(${(ang * 180 / Math.PI).toFixed(1)}deg, ${paradas.map(([c, o]) => `${c} ${(tf + o).toFixed(1)}px`).join(',')})`;
+}
+function dibujarHoja(P, C) {
+  const W = hoja.clientWidth, H = hoja.clientHeight;
+  let d = [P[0] - C[0], P[1] - C[1]];
+  const len = Math.hypot(d[0], d[1]);
+  if (len < 1) { hoja.querySelector('.hfrente').style.clipPath = 'none'; hoja.querySelector('.hdorso').style.clipPath = hoja.querySelector('.hbajo').style.clipPath = 'polygon(0 0)'; return; }
+  const u = [d[0] / len, d[1] / len], M = [(P[0] + C[0]) / 2, (P[1] + C[1]) / 2];
+  const frente = recortar(W, H, M, d, 1), esquina = recortar(W, H, M, d, -1);
+  const refl = esquina.map(q => { const t = 2 * ((q[0] - M[0]) * u[0] + (q[1] - M[1]) * u[1]); return [q[0] - t * u[0], q[1] - t * u[1]]; });
+  const fr = hoja.querySelector('.hfrente'), ba = hoja.querySelector('.hbajo'), dor = hoja.querySelector('.hdorso');
+  fr.style.clipPath = poly(frente);
+  ba.style.clipPath = poly(esquina);
+  dor.style.clipPath = poly(refl);
+  const fuerza = Math.min(1, len / (W * 0.5));
+  // sombra que la hoja proyecta sobre la página de abajo
+  ba.style.background = degradado(W, H, M, [-u[0], -u[1]], [[`rgba(0,0,0,${0.38 * fuerza})`, 0], ['rgba(0,0,0,0)', 46]]);
+  // dorso: más oscuro en el doblez (curvatura), con brillo y luego papel
+  dor.style.backgroundImage = degradado(W, H, M, u, [['rgba(0,0,0,.30)', 0], ['rgba(255,255,255,.10)', 18], ['rgba(0,0,0,.06)', 60], ['rgba(0,0,0,.14)', Math.max(120, len * 0.5)]]);
+  // sombra suave de la hoja levantada sobre la página
+  fr.style.filter = '';
+}
+const facil = t => 1 - Math.pow(1 - t, 3), suave = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function animarHoja(desde, hasta, C, ms, fin, curva = facil) {
+  cancelAnimationFrame(anim);
+  const t0 = performance.now(), H = hoja.clientHeight;
+  const paso = now => {
+    const t = Math.min(1, (now - t0) / ms), e = curva(t);
+    // la esquina hace un arco: sube un poco a mitad de camino, como al levantar la hoja
+    const arco = Math.sin(Math.PI * e) * H * 0.06 * (C[1] > 0 ? 1 : -1);
+    dibujarHoja([desde[0] + (hasta[0] - desde[0]) * e, desde[1] + (hasta[1] - desde[1]) * e - arco], C);
+    if (t < 1) anim = requestAnimationFrame(paso); else fin();
+  };
+  anim = requestAnimationFrame(paso);
+}
+// adelante: la hoja de encima es la página actual y debajo ya está la siguiente
+// atrás: la hoja de encima es la anterior, que vuelve a caer sobre la actual
+function empezarHoja(de, a, y) {
+  const c = prepararHoja(), adelante = a > de, W = hoja.clientWidth || sc.clientWidth, H = hoja.clientHeight || sc.clientHeight;
+  c.style.transform = `translateX(${-(adelante ? de : a) * pw}px)`;
+  hoja.classList.add('on');
+  const C = [W, y > H * 0.45 ? H : 0];
+  if (adelante) irAPagina(a, false);
+  return { C, W, H, adelante, de, a };
+}
+function terminarHoja(h, completa) {
+  if (completa && !h.adelante) irAPagina(h.a, false);
+  if (!completa && h.adelante) irAPagina(h.de, false);
+  hoja.classList.remove('on'); girando = false;
 }
 function hojaVuelta(de, a) {
   if (girando) return;
   girando = true;
-  const adelante = a > de, c = prepararHoja();
-  c.style.transform = `translateX(${-(adelante ? de : a) * pw}px)`;
-  hoja.className = 'hoja ' + (adelante ? 'sale' : 'entra');
-  if (adelante) irAPagina(a, false);
-  hoja.addEventListener('animationend', () => {
-    if (!adelante) irAPagina(a, false);
-    hoja.className = 'hoja'; girando = false;
-  }, { once: true });
+  const h = empezarHoja(de, a, sc.clientHeight * 0.8);
+  const ida = [h.W, h.C[1] ? h.H - 1 : 1], vuelta = [-h.W, h.C[1]];
+  if (h.adelante) { dibujarHoja(ida, h.C); animarHoja(ida, vuelta, h.C, 720, () => terminarHoja(h, true), suave); }
+  else { dibujarHoja(vuelta, h.C); animarHoja(vuelta, ida, h.C, 720, () => terminarHoja(h, true), suave); }
 }
-let toque = null;
-sc.addEventListener('touchstart', e => { if (pag() && e.touches.length === 1) toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }; }, { passive: true });
+let toque = null, arrastre = null;
+sc.addEventListener('touchstart', e => {
+  if (!pag() || e.touches.length !== 1) return;
+  toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+}, { passive: true });
+sc.addEventListener('touchmove', e => {
+  if (!toque || aj.libro.modo !== 'hoja' || (girando && !arrastre) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t = e.touches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+  if (!arrastre) {
+    if (Math.abs(dx) < 12 || Math.abs(dy) > Math.abs(dx) || !getSelection().isCollapsed) return;
+    const cur = paginaActual(), a = cur + (dx < 0 ? 1 : -1);
+    if (a < 0 || a >= paginas()) return;
+    girando = true; arrastre = empezarHoja(cur, a, toque.y - sc.getBoundingClientRect().top); toque.swipe = true;
+  }
+  const r = sc.getBoundingClientRect(), fx = t.clientX - r.left, fy = Math.max(0, Math.min(arrastre.H, t.clientY - r.top));
+  const h = arrastre;
+  // adelante: la esquina va con el dedo; atrás: la hoja anterior entra desde la izquierda
+  const px = h.adelante ? Math.min(h.W, fx + (h.W - toque.x + r.left) * 0.15) : -h.W + 2 * fx;
+  const py = h.C[1] + (fy - h.C[1]) * 0.35 + (fy - (toque.y - r.top)) * 0.4;
+  h.P = [Math.max(-h.W, Math.min(h.W, px)), py];
+  dibujarHoja(h.P, h.C);
+}, { passive: true });
 sc.addEventListener('touchend', e => {
   if (!toque || !pag()) return;
   const t = e.changedTouches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
-  if (Math.abs(dx) > 50 && Math.abs(dy) < 70 && Date.now() - toque.t < 700 && getSelection().isCollapsed) { pasar(dx < 0 ? 1 : -1); toque.swipe = true; }
+  if (arrastre) {
+    const h = arrastre; arrastre = null;
+    const P = h.P || [h.W, h.C[1]], rapido = Date.now() - toque.t < 300;
+    const completa = h.adelante ? (P[0] < h.W * 0.6 || (rapido && dx < -30)) : (P[0] > -h.W * 0.3 || (rapido && dx > 30));
+    const destino = (h.adelante === completa) ? [-h.W, h.C[1]] : [h.W, h.C[1]];
+    animarHoja(P, destino, h.C, 380, () => terminarHoja(h, completa));
+  } else if (Math.abs(dx) > 50 && Math.abs(dy) < 70 && Date.now() - toque.t < 700 && getSelection().isCollapsed) { pasar(dx < 0 ? 1 : -1); toque.swipe = true; }
   setTimeout(() => toque = null, 50);
 }, { passive: true });
 addEventListener('resize', () => {

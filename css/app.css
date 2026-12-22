@@ -381,7 +381,7 @@ body.con-banner #view{padding-bottom:70px}
 .chend .chst b{display:block;font-size:22px;color:var(--rink)}
 .chend .ico{width:18px;height:18px}
 /* Modo pasar página */
-.breader.paginas .bscroll{overflow:hidden;padding:0}
+.breader.paginas .bscroll{overflow:hidden;padding:0;touch-action:pan-y}
 .breader.paginas .btext{height:calc(100% - 128px);margin:68px 0 0;max-width:none;column-gap:0;column-fill:auto}
 .breader.paginas .btext > *{padding-inline:max(20px,calc((var(--pw) - var(--rw)) / 2))}
 .breader.paginas .btext img{max-height:60vh}
@@ -392,17 +392,14 @@ body.con-banner #view{padding-bottom:70px}
 .elegir button small{color:var(--mute);font-weight:400}
 .elegir button.on{border-color:#7c5cff;box-shadow:0 0 0 1px #7c5cff}
 
-/* Hoja de libro: la hoja gira sobre el lomo (izquierda) */
-.hoja{display:none;position:absolute;left:0;right:0;top:0;bottom:0;z-index:2;overflow:hidden;background:var(--rbg);transform-origin:left center;pointer-events:none;will-change:transform}
-.hoja .btext{position:absolute;left:0;top:0;width:var(--pw);height:calc(100% - 128px);margin:68px 0 0}
-.hojasombra{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 55%,rgba(0,0,0,.22));opacity:0}
-.hoja.sale,.hoja.entra{display:block}
-.hoja.sale{animation:hojaSale .55s cubic-bezier(.45,.05,.4,1) forwards}
-.hoja.entra{animation:hojaSale .5s cubic-bezier(.45,.05,.4,1) reverse forwards}
-.hoja.sale .hojasombra,.hoja.entra .hojasombra{animation:hojaSombra .55s ease forwards}
-.breader{perspective:1800px}
-@keyframes hojaSale{0%{transform:rotateY(0);box-shadow:0 0 0 rgba(0,0,0,0)}40%{box-shadow:-18px 0 40px rgba(0,0,0,.35)}100%{transform:rotateY(-92deg);box-shadow:-30px 0 50px rgba(0,0,0,0)}}
-@keyframes hojaSombra{0%{opacity:0}60%{opacity:1}100%{opacity:.6}}
+/* Hoja de libro: doblez de papel (js/libro.js dibuja los recortes) */
+.hoja{display:none;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.hoja.on{display:block}
+.hoja>div{position:absolute;inset:0}
+.hfrente{background:var(--rbg);will-change:clip-path}
+.hfrente .btext{position:absolute;left:0;top:0;width:var(--pw);height:calc(100% - 128px);margin:68px 0 0}
+.hdorso{background-color:color-mix(in srgb,var(--rbg) 92%,#888);box-shadow:none}
+.breader.t-oscuro .hdorso,.breader.t-negro .hdorso{background-color:color-mix(in srgb,var(--rbg) 85%,#fff)}
 
 /* Enviar comentarios */
 button.opinar{display:flex;align-items:center;gap:14px;width:100%;text-align:left;height:auto;padding:16px 18px;margin:18px 0 4px;border-radius:16px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.45);color:inherit;white-space:normal}
