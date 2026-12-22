@@ -48,8 +48,8 @@ main{outline:none;padding-bottom:64px}
 .lupa:hover{background:#2c2c3a}
 .lupa.on{background:var(--acc);color:#fff}
 .lupa svg{width:20px;height:20px;stroke-width:2}
-@media(max-width:900px){.lupa{padding:0}.lupa span{display:none}.tabs a{white-space:nowrap}}
-@media(min-width:761px) and (max-width:900px){.top{gap:10px}.tabs a{padding:8px 10px}}
+@media(max-width:1000px){.lupa{padding:0}.lupa span{display:none}.tabs a{white-space:nowrap}}
+@media(min-width:761px) and (max-width:1000px){.top{gap:10px}.tabs a{padding:8px 10px}}
 
 /* ---------- buscar ---------- */
 .busca{position:relative;display:block;margin:24px 0 20px;max-width:720px}
