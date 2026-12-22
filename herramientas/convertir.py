@@ -1,6 +1,8 @@
 """Convierte textos de Project Gutenberg (HTML o TXT) en JSON de capítulos para Pa'leer."""
-import sys, re, json, html
+import os, sys, re, json, html
 from bs4 import BeautifulSoup, NavigableString, Tag
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tildes import aprender, modernizar, sin
 
 KEEP = {'p','em','i','b','strong','br','blockquote','h3','h4','sup','sub','small'}
 
@@ -29,7 +31,26 @@ def clean_inline(node):
 def norm(s):
     s = re.sub(r'[ \t\r\n]+', ' ', s).strip()
     s = re.sub(r'\s*<br>\s*', '<br>', s)
-    return s
+    return re.sub(r'^(<br>)+|(<br>)+$', '', s)
+
+def estrofas(t):
+    """Wikisource a veces dobla los saltos: deja un <br> por verso y un párrafo por estrofa."""
+    if '<br><br>' not in t: return [t]
+    solo_dobles = not re.search(r'(?<!<br>)<br>(?!<br>)', t)
+    partes = re.split(r'(?:<br>){3,}' if solo_dobles else r'(?:<br>){2,}', t)
+    return [x for x in (norm(re.sub(r'(<br>)+', '<br>', x)) for x in partes) if x]
+
+def dialogos(bl):
+    """Teatro con el nombre en su propio párrafo («ROMEO.»): lo une con lo que dice."""
+    es_nombre = lambda x: x[0] == 'p' and re.fullmatch(r"[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ ,y']+( \d\.ª|(\s*\(.*\))?\.)", x[1])
+    out = []
+    acto = next(i for i, x in enumerate(bl) if x[0] == 'H')   # antes está la lista de personajes
+    for i, (k, v) in enumerate(bl):
+        nombre = out and out[-1][0] == 'n'
+        if i > acto and es_nombre((k, v)) and i + 1 < len(bl) and bl[i+1][0] == 'p' and not es_nombre(bl[i+1]) and not nombre: out.append(('n', v))
+        elif nombre and k == 'p': out[-1] = ('p', f'<strong>{out[-1][1]}</strong> {v}')
+        else: out.append((k, v))
+    return [('p' if k == 'n' else k, v) for k, v in out]
 
 BLOQUES = ['p','div','h1','h2','h3','h4','h5','h6','pre','table','ul','ol','dl','li','dd','dt','blockquote','section']
 
@@ -59,8 +80,8 @@ def blocks_from_html(body, split, versos=False):
                 t = norm(clean_inline(c))
                 if t: res.append(('h', t))
             elif n == 'p' and versos and '\n' in c.get_text().strip():
-                t = '<br>'.join(v for v in (norm(l) for l in clean_inline(c).split('\n')) if v and not re.fullmatch(r'\d+', v))
-                if t: res.append(('p', t))
+                t = '<br>'.join(v for v in (norm(l) for l in clean_inline(c).split('\n')) if not re.fullmatch(r'\d+', v))
+                res.extend(('p', x) for x in estrofas(norm(t)))
             elif n == 'p':
                 t = norm(clean_inline(c))
                 if t and not re.fullmatch(r'(&nbsp;|\s)*', t): res.append(('p', t))
@@ -194,11 +215,14 @@ def main():
                 i = next(i for i, x in enumerate(bl) if i and re.search(b['hasta'], plano(x))); bl = bl[:i]
             if b.get('sin_notas'):   # notas sueltas en el texto: «[1]» y «[Footnote 1: …]»
                 bl = [(k, re.sub(r'\[\d+\]', '', v)) for k, v in bl if not re.match(r'\[Footnote', plano((k, v)))]
+            if b.get('dialogos'): bl = dialogos(bl)
             bl = [x for x in bl if not re.fullmatch(r'[—–\-_ ]+|FIN\.?|ÍNDICE', plano(x))]
             if b.get('quitar_p'): bl = [x for x in bl if x[0] == 'H' or not re.search(b['quitar_p'], plano(x))]
             if b.get('quitar_re'): bl = [(k, re.sub(b['quitar_re'], '', v)) for k, v in bl]
             # título repetido justo debajo del capítulo
             bl = [x for i, x in enumerate(bl) if not (i and x[0] == 'h' and bl[i-1][0] == 'H' and plano(x).lower().strip('. ') == plano(bl[i-1]).lower().strip('. '))]
+            igual = lambda x: re.sub(r'\W', '', sin(plano(x).lower()))
+            bl = [x for i, x in enumerate(bl) if not (i and x[0] != 'H' and bl[i-1][0] == 'H' and '<br>' not in x[1] and igual(x) == igual(bl[i-1]))]
             bl = [x for i, x in enumerate(bl) if not (i + 1 < len(bl) and bl[i+1][0] == 'H' and x[0] != 'H' and plano(x).lower() == plano(bl[i+1]).lower())]
         else:
             bl = blocks_from_txt(text, b.get('pat'))
@@ -217,6 +241,9 @@ def main():
             if len(b['titulos']) != len(chs): raise SystemExit(f"{b['id']}: {len(chs)} capítulos y {len(b['titulos'])} títulos: {[c['t'] for c in chs]}")
             for c, t in zip(chs, b['titulos']): c['t'] = t
         for i, t in b.get('renombrar', {}).items(): chs[int(i)]['t'] = t
+        if b.get('tildes'):   # «signos»: solo á, ó, fué…; «todo»: también habia, corazon…
+            saber = aprender(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/libros'), {x['id'] for x in cfg if x.get('tildes')}) if b['tildes'] == 'todo' else None
+            for c in chs: c['h'], c['t'] = modernizar(c['h'], saber)[0], modernizar(c['t'], saber)[0]
         book = {'id': b['id'], 'titulo': b['titulo'], 'autor': b['autor'], 'capitulos': chs}
         json.dump(book, open(f"{outdir}/{b['id']}.json", 'w', encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
         words = sum(len(re.sub('<[^>]+>',' ',c['h']).split()) for c in chs)

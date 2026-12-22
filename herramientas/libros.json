@@ -745,5 +745,272 @@
    "La Ronca",
    "La rosa de oro"
   ]
+ },
+ {
+  "id": "pombo-cuentos",
+  "titulo": "El renacuajo paseador y otros cuentos",
+  "autor": "Rafael Pombo",
+  "src": "ws/pombo-cuentos.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "versos": true
+ },
+ {
+  "id": "carrasquilla-cuentos",
+  "titulo": "En la diestra de Dios Padre y otros cuentos",
+  "autor": "Tomás Carrasquilla",
+  "src": "ws/carrasquilla-cuentos.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "tildes": "signos"
+ },
+ {
+  "id": "de-sobremesa",
+  "titulo": "De sobremesa",
+  "autor": "José Asunción Silva",
+  "src": "ws/de-sobremesa.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "pat": "^(\\w+, )?(\\d+(o\\.|º)? de [a-z]+( de 189\\.*)?|Junio 20)$",
+  "primero": "La sobremesa",
+  "renombrar": {
+   "0": "La sobremesa"
+  }
+ },
+ {
+  "id": "silva-poesias",
+  "titulo": "Nocturno y otros poemas",
+  "autor": "José Asunción Silva",
+  "src": "ws/silva-poesias.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "versos": true
+ },
+ {
+  "id": "anaconda",
+  "titulo": "Anaconda y otros cuentos",
+  "autor": "Horacio Quiroga",
+  "src": "ws/anaconda.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "tildes": "signos"
+ },
+ {
+  "id": "los-desterrados",
+  "titulo": "Los desterrados",
+  "autor": "Horacio Quiroga",
+  "src": "ws/los-desterrados.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "tildes": "signos"
+ },
+ {
+  "id": "cuentos-perrault",
+  "titulo": "Caperucita Roja y otros cuentos",
+  "autor": "Charles Perrault",
+  "src": "ws/cuentos-perrault.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "tildes": "todo",
+  "quitar_p": "^(i: i|o|(?!MORALEJA|OTRA)[A-ZÁÉÍÓÚÑ ]+\\.)$"
+ },
+ {
+  "id": "sangre-y-arena",
+  "titulo": "Sangre y arena",
+  "autor": "Vicente Blasco Ibáñez",
+  "src": "26983/26983.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^I$",
+  "hasta": "^OBRAS DEL AUTOR",
+  "tildes": "signos"
+ },
+ {
+  "id": "cuatro-jinetes",
+  "titulo": "Los cuatro jinetes del Apocalipsis",
+  "autor": "Vicente Blasco Ibáñez",
+  "src": "24536/24536.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^I$",
+  "tildes": "signos",
+  "titulos": [
+   "Primera parte, I. En el jardín de la Capilla Expiatoria",
+   "Primera parte, II. El centauro Madariaga",
+   "Primera parte, III. La familia Desnoyers",
+   "Primera parte, IV. El primo de Berlín",
+   "Primera parte, V. Donde aparecen los cuatro jinetes",
+   "Segunda parte, I. Las envidias de don Marcelo",
+   "Segunda parte, II. Vida nueva",
+   "Segunda parte, III. La retirada",
+   "Segunda parte, IV. Junto a la gruta sagrada",
+   "Segunda parte, V. La invasión",
+   "Tercera parte, I. Después del Marne",
+   "Tercera parte, II. En el estudio",
+   "Tercera parte, III. La guerra",
+   "Tercera parte, IV. No hay quien le mate",
+   "Tercera parte, V. Campos de muerte"
+  ],
+  "quitar_p": "^(En el jardín de la Capilla Expiatoria|El centauro Madariaga|La familia Desnoyers|El primo de Berlín|Donde aparecen los cuatro jinetes|Las envidias de don Marcelo|Vida nueva|La retirada|Junto [áa] la gruta sagrada|La invasión|Después del Marne|En el estudio|La guerra|No hay quien le mate|Campos de muerte)$"
+ },
+ {
+  "id": "la-odisea",
+  "titulo": "La Odisea",
+  "autor": "Homero",
+  "src": "58221/58221.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^CANTO PRIMERO",
+  "hasta": "^ÍNDICE DE NOMBRES",
+  "tildes": "signos",
+  "quitar_css": ".num, .captiond, .caption, .figcenter, .figleft, .figright",
+  "quitar_re": "^\\d+ (?=[\\W]*\\w)"
+ },
+ {
+  "id": "la-iliada",
+  "titulo": "La Ilíada",
+  "autor": "Homero",
+  "src": "57654/57654.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^CANTO PRIMERO",
+  "hasta": "^ÍNDICE DE NOMBRES",
+  "tildes": "signos",
+  "quitar_css": ".num, .captiond, .caption, .figcenter, .figleft, .figright",
+  "quitar_re": "^\\d+ (?=[\\W]*\\w)"
+ },
+ {
+  "id": "romeo-y-julieta",
+  "titulo": "Romeo y Julieta",
+  "autor": "William Shakespeare",
+  "src": "53207/53207.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^ROMEO Y JULIETA",
+  "hasta": "^OTELO",
+  "tildes": "todo",
+  "dialogos": true,
+  "titulo_re": [
+   "\\.$",
+   ""
+  ],
+  "primero": "Personajes",
+  "quitar_css": ".caption, .figcenter, .pagenum",
+  "quitar_p": "^(TRADUCCION|Ilustracion de|TRAGEDIA DE)"
+ },
+ {
+  "id": "macbeth",
+  "titulo": "Macbeth",
+  "autor": "William Shakespeare",
+  "src": "53207/53207.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^MACBETH",
+  "hasta": "^ROMEO Y JULIETA",
+  "tildes": "todo",
+  "dialogos": true,
+  "titulo_re": [
+   "\\.$",
+   ""
+  ],
+  "primero": "Personajes",
+  "quitar_css": ".caption, .figcenter, .pagenum",
+  "quitar_p": "^(TRADUCCION|Ilustracion de|TRAGEDIA DE)"
+ },
+ {
+  "id": "otelo",
+  "titulo": "Otelo",
+  "autor": "William Shakespeare",
+  "src": "53207/53207.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^OTELO",
+  "hasta": "^ÍNDICE",
+  "tildes": "todo",
+  "dialogos": true,
+  "titulo_re": [
+   "\\.$",
+   ""
+  ],
+  "primero": "Personajes",
+  "quitar_css": ".caption, .figcenter, .pagenum",
+  "quitar_p": "^(TRADUCCION|Ilustracion de|TRAGEDIA DE)"
+ },
+ {
+  "id": "mercader-de-venecia",
+  "titulo": "El mercader de Venecia",
+  "autor": "William Shakespeare",
+  "src": "53207/53207.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^EL MERCADER",
+  "hasta": "^MACBETH",
+  "tildes": "todo",
+  "dialogos": true,
+  "titulo_re": [
+   "\\.$",
+   ""
+  ],
+  "primero": "Personajes",
+  "quitar_css": ".caption, .figcenter, .pagenum",
+  "quitar_p": "^(TRADUCCION|Ilustracion de|TRAGEDIA DE)"
+ },
+ {
+  "id": "hamlet",
+  "titulo": "Hamlet",
+  "autor": "William Shakespeare",
+  "src": "56454/56454.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^ACTO PRIMERO",
+  "tildes": "signos"
  }
 ]
