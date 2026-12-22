@@ -4,7 +4,7 @@ import * as ocr from './ocr.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
-import { entreCapitulos } from './ads.js';
+import { entreCapitulos, pideAnuncioTraducir, primeraTraduccionUsada, verAnuncioTraducir } from './ads.js';
 import { finVenta } from './venta.js';
 import { DB } from './db.js';
 import { aj, guardar } from './ajustes.js';
@@ -199,8 +199,28 @@ $('#rTr').onclick = e => {
     <button class="pri" id="trGo">Traducir</button>`);
   const pesoTxt = async () => { const p = await tr.pesoDescarga(box.querySelector('#trOcr').value); box.querySelector('#trPeso').textContent = p ? `La primera vez se descarga el traductor (${p}, una sola vez). ` : ''; };
   box.querySelector('#trOcr').onchange = pesoTxt; pesoTxt();
-  box.querySelector('#trGo').onclick = () => { aj.comic.idioma = box.querySelector('#trOcr').value; guardar('comic'); closeSheet(); traducirPagina(aj.comic.idioma); };
+  box.querySelector('#trGo').onclick = () => { aj.comic.idioma = box.querySelector('#trOcr').value; guardar('comic'); closeSheet(); conPermiso(() => traducirPagina(aj.comic.idioma)); };
 };
+/* Oferta del anuncio opcional: pantalla aparte y opaca, sin el cómic detrás */
+function conPermiso(traducir) {
+  if (!pideAnuncioTraducir()) { traducir(); return; }
+  const m = $('#modal'); let sigue = true;
+  const b = openModal(`<div class="tIco">${icono('regalo')}</div><h2>Traduce gratis por 24 horas</h2>
+    <p class="meta">Mira un anuncio completo y traduce todas las páginas que quieras durante 24 horas. Si no quieres, puedes seguir leyendo normal.</p>
+    <div class="row" style="justify-content:center;margin-top:20px"><button data-no>Ahora no</button><button class="pri" data-ver>Ver anuncio</button></div>`,
+    { cls: 'tour', onClose: () => { sigue = false; m.classList.remove('sola'); } });
+  m.classList.add('sola');
+  b.querySelector('[data-no]').onclick = closeModal;
+  b.querySelector('[data-ver]').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Cargando el anuncio…';
+    const r = await verAnuncioTraducir(() => sigue);
+    if (!sigue) return;
+    closeModal();
+    if (r === 'cancelado') { toast('Cerraste el anuncio antes de terminar. Puedes intentarlo de nuevo cuando quieras.'); return; }
+    toast(r === 'premio' ? '¡Listo! Traduce gratis por 24 horas' : 'El anuncio no cargó. Traducimos igual.');
+    traducir();
+  };
+}
 async function traducirPagina(idioma) {
   const img = imgActual(); if (!img || !img.src) return;
   const cont = img.parentElement;
@@ -229,7 +249,7 @@ async function traducirPagina(idioma) {
       g.onclick = ev => { ev.stopPropagation(); g.classList.toggle('ver'); };
       capa.appendChild(g);
     }
-    est.remove();
+    est.remove(); primeraTraduccionUsada();
   } catch (err) {
     console.warn('traducir', err && (err.stack || err.message || err)); est.textContent = 'No se pudo traducir. Si es la primera vez, necesitas internet para descargar el idioma.';
     setTimeout(() => capa.isConnected && quitarTraduccion(), 3500);

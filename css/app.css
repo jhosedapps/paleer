@@ -173,6 +173,7 @@ main{outline:none;padding-bottom:64px}
 
 /* ---------- modal y hoja inferior ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:16px;z-index:80}
+.modal.sola{background:var(--bg)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;width:min(600px,100%);max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .box h2{font-size:28px;margin-bottom:8px}
 .box.drop{border-color:var(--acc)}
