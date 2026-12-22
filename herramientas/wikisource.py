@@ -22,7 +22,7 @@ def bajar(titulo):
 def limpiar(s):
     sopa = BeautifulSoup(s, 'lxml')
     raiz = sopa.select_one('.mw-parser-output') or sopa.body
-    for x in raiz.select('style, script, .mw-editsection, .noprint, .ws-noexport, #headertemplate, .headertemplate, .encabezado, .pagenum, .ws-pagenum, .mw-references-wrap, sup.reference, .references, .catlinks, .licenseContainer, .licensetpl'):
+    for x in raiz.select('style, script, .mw-editsection, .noprint, .ws-noexport, #headertemplate, .headertemplate, .encabezado, .pagenum, .ws-pagenum, .mw-references-wrap, sup.reference, .references, .catlinks, .licenseContainer, .licensetpl, .interwiki-extra, [style*="display:none"]'):
         x.decompose()
     for x in raiz.select('h1, h2'): x.name = 'h3'   # el <h2> queda solo para los capítulos
     return raiz.decode_contents()
@@ -34,5 +34,5 @@ if __name__ == '__main__':
         if os.path.exists(destino): continue
         with ThreadPoolExecutor(2) as ex: paginas = list(ex.map(bajar, [p for p, _ in libro['paginas']]))
         cuerpo = ''.join(f'<h2>{html.escape(t)}</h2>{limpiar(s)}' for (_, t), s in zip(libro['paginas'], paginas))
-        open(destino, 'w', encoding='utf-8').write(f'<html><body>{cuerpo}</body></html>')
+        open(destino, 'w', encoding='utf-8').write(f'<html><head><meta charset="utf-8"></head><body>{cuerpo}</body></html>')
         print(libro['id'], len(paginas), len(cuerpo), flush=True)

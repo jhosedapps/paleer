@@ -144,7 +144,8 @@ def pagina(o):
 <p class="lic">{credito}</p>
 </div></article>'''
     datos = {'@type': 'ComicSeries' if comic else 'Book', 'name': o['titulo'], 'url': f'{WEB}/{ruta}', 'image': f'{WEB}/{o["portada"]}',
-             'description': o['sinopsis'], 'inLanguage': 'es', 'genre': o['generos'], 'datePublished': str(o['anio']), 'isAccessibleForFree': True}
+             'description': o['sinopsis'], 'inLanguage': 'es', 'genre': o['generos'], 'isAccessibleForFree': True}
+    if isinstance(o['anio'], int): datos['datePublished'] = str(o['anio'])   # la Odisea dice «Siglo VIII a. C.»
     if o['autor'] != 'Anónimo': datos['author'] = {'@type': 'Person', 'name': o['autor']}
     if o.get('traduccion'): datos['translator'] = {'@type': 'Person', 'name': o['traduccion']}
     if o['licencia'] in CC: datos['license'] = CC[o['licencia']]
