@@ -37,7 +37,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook } = {}
   $('#vs').hidden = true; $('#pg').hidden = true; $('#rLoad').hidden = false;
   const blobs = await Promise.all(Array.from({ length: c.count }, (_, i) => DB.blob(c.id + ':' + i)));
   R.urlsEs = blobs.map(b => b ? URL.createObjectURL(b) : '');
-  R.urls = R.lang === 'en' && otra ? otra.slice() : R.urlsEs;
+  R.urls = R.lang === 'en' && otra ? otra.map(u => WEB + u) : R.urlsEs;
   pintarLang();
   $('#rLoad').hidden = true;
   if (R.page >= c.count) R.page = 0;
@@ -58,13 +58,15 @@ function endHTML() {
   const s = R.s, last = R.ch >= s.chapters.length - 1;
   return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
+const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
 function pintarLang() { $('#rLang').textContent = R.lang === 'en' ? 'Español' : 'English'; $('#rLang').setAttribute('aria-label', R.lang === 'en' ? 'Leer en español' : 'Leer en inglés'); }
 $('#rLang').onclick = e => {
   e.stopPropagation();
   const otra = R.s.versiones?.en?.episodios?.[R.ch]; if (!otra) return;
   R.lang = R.lang === 'en' ? 'es' : 'en';
-  R.urls = R.lang === 'en' ? otra.slice() : R.urlsEs;
+  R.urls = R.lang === 'en' ? otra.map(u => WEB + u) : R.urlsEs;
+  if (R.lang === 'en' && !navigator.onLine) toast('Necesitas internet para la versión en inglés');
   pintarLang(); render(true); showUI();
   toast(R.lang === 'en' ? 'Reading in English' : 'Leyendo en español');
 };
