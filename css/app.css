@@ -413,3 +413,9 @@ button.opinar small{color:var(--mute);font-weight:400}
 .opbox .filt{margin:4px 0 12px}
 .opbox .filt button.on{background:#7c5cff;color:#fff}
 .opbox .filt button:not(.on){background:#1b1b27;color:var(--mute)}
+
+/* Aviso de bloqueador (web; apagado hasta que haya anuncios en la web) */
+.antibloqueo{position:fixed;inset:0;z-index:200;background:rgba(10,10,15,.94);display:grid;place-items:center;padding:20px}
+.abcaja{max-width:440px;background:#15151f;border:1px solid rgba(124,92,255,.45);border-radius:20px;padding:26px 24px}
+.abcaja h2{margin:0 0 12px;font-size:22px}
+.abcaja p{color:#c9c9d6;line-height:1.5}

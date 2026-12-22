@@ -9,6 +9,7 @@ import * as stats from './stats.js';
 import { slot, enRuta, hayBonificado, verBonificado } from './ads.js';
 import * as nube from './nube.js';
 import { icono } from './iconos.js';
+import { revisar as revisarBloqueo } from './antibloqueo.js';
 
 const view = $('#view');
 let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
@@ -605,3 +606,4 @@ addEventListener('hashchange', render);
   if (!store.get('tour')) tour();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
+setTimeout(() => revisarBloqueo(), 1500);
