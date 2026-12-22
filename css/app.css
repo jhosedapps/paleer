@@ -419,3 +419,8 @@ button.opinar small{color:var(--mute);font-weight:400}
 .abcaja{max-width:440px;background:#15151f;border:1px solid rgba(124,92,255,.45);border-radius:20px;padding:26px 24px}
 .abcaja h2{margin:0 0 12px;font-size:22px}
 .abcaja p{color:#c9c9d6;line-height:1.5}
+
+.crform{display:grid;gap:10px;margin:6px 0 4px}
+.crform .filt{margin:0}
+.crok{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#c9c9d6;line-height:1.4}
+.crok input{width:18px;height:18px;margin-top:1px;accent-color:#7c5cff;flex:none}

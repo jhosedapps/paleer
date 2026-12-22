@@ -175,17 +175,36 @@ function vCreador(id) {
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ titulo: suyas[0]?.titulo || c.nombre, autor: c.nombre, apoyo: c.apoyo }));
 }
 function soyCreador() {
-  openModal(`<h2>Publica tu obra en Pa'leer</h2>
-    <p class="meta">Estamos armando el espacio para creadores latinos de cómic, manga, manhwa y novela.</p>
+  const m = openModal(`<h2>Publica tu obra en Pa'leer</h2>
+    <p class="meta">Buscamos creadores latinos de cómic, manga, manhwa y novela.</p>
     <ul class="crreq">
       <li><b>Tu obra, tus derechos.</b> Solo obras propias o con permiso de todos sus autores. Nada de fan-traducciones ni escaneos.</li>
       <li><b>Gratis para leer.</b> Nunca se cobra por capítulos.</li>
       <li><b>Apoyo directo.</b> Tus lectores te apoyan con tu llave Bre-B (Nequi, Daviplata o tu banco). El 100% es para ti.</li>
       <li><b>Sigues siendo dueño.</b> Puedes retirar tu obra cuando quieras.</li>
     </ul>
-    <p class="meta">Muy pronto podrás enviar tu obra desde aquí. Mientras tanto, búscanos en redes como Pa'leer.</p>
-    <div class="row" style="justify-content:flex-end"><button class="pri" data-cerrar>Entendido</button></div>`);
-  $('#mbox [data-cerrar]').onclick = closeModal;
+    <div class="crform">
+      <input id="crNom" maxlength="80" placeholder="Tu nombre o nombre artístico">
+      <input id="crTit" maxlength="120" placeholder="Título de la obra">
+      <div class="filt" id="crTipo">${['Cómic', 'Manga', 'Manhwa', 'Novela'].map((t, i) => `<button data-t="${t}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
+      <input id="crPais" maxlength="60" placeholder="País">
+      <input id="crLink" maxlength="300" placeholder="Enlace donde la podamos ver (redes, Drive, web)">
+      <textarea id="crDesc" rows="3" maxlength="800" placeholder="Cuéntanos de qué trata y cada cuánto publicas"></textarea>
+      <label class="crok"><input type="checkbox" id="crDer"> La obra es mía o tengo permiso de todos sus autores</label>
+    </div>
+    <p class="meta" style="font-size:12px">Se abre tu correo con todo listo para enviarlo a contacto@beltec.me. Te respondemos por ahí.</p>
+    <div class="row" style="justify-content:flex-end"><button class="ghost" data-cerrar>Cancelar</button><button class="pri" data-ok>Enviar por correo</button></div>`, { cls: 'opbox' });
+  let tipo = 'Cómic';
+  m.querySelector('#crTipo').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tipo = b.dataset.t; m.querySelectorAll('#crTipo [data-t]').forEach(x => x.classList.toggle('on', x === b)); };
+  m.querySelector('[data-cerrar]').onclick = closeModal;
+  m.querySelector('[data-ok]').onclick = () => {
+    const v = id => m.querySelector(id).value.trim();
+    if (!v('#crNom') || !v('#crTit')) { toast('Escribe tu nombre y el título de la obra'); return; }
+    if (!m.querySelector('#crDer').checked) { toast('Confirma que la obra es tuya o tienes permiso'); return; }
+    const cuerpo = [`Nombre: ${v('#crNom')}`, `Obra: ${v('#crTit')}`, `Tipo: ${tipo}`, `País: ${v('#crPais') || '-'}`, `Enlace: ${v('#crLink') || '-'}`, '', v('#crDesc') || '', '', 'Confirmo que la obra es mía o tengo permiso de todos sus autores.', `— Enviado desde Pa'leer ${VERSION_APP}`].join('\n');
+    location.href = `mailto:contacto@beltec.me?subject=${encodeURIComponent(`Pa'leer: quiero publicar «${v('#crTit')}»`)}&body=${encodeURIComponent(cuerpo)}`;
+    closeModal(); toast('Abriendo tu correo…');
+  };
 }
 
 /* ---------- Apoyar al autor ----------
@@ -510,7 +529,7 @@ function vPerfil() {
     <div class="badges">${insignias.map(([i, t, on]) => `<div class="bdg ${on ? 'on' : ''}"><i>${icono(i)}</i><span>${t}</span></div>`).join('')}</div>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="creador">¿Eres creador? Publica tu obra</button><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   conectar($('#ajL').parentElement, 'libro');
@@ -519,6 +538,7 @@ function vPerfil() {
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'opinar') { enviarOpinion(); return; }
+    if (a === 'creador') { soyCreador(); return; }
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
     if (a === 'ayuda') ayuda(); else if (a === 'guia') tour(); else if (a === 'creditos') creditos();
     else if (a === 'borrar') {
