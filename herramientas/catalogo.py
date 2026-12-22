@@ -47,7 +47,7 @@ if eps:
         versiones=dict(en=dict(nombre="English", episodios=[[f"data/comics/pepper-carrot/en/{p}" for p in e['paginas']] for e in eps],
             credito="Versión en inglés: Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Imágenes reducidas para leer en el celular.")),
         licencia="CC BY 4.0", fuente="peppercarrot.com",
-        credito="Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de la comunidad de Pepper&Carrot: R J Quiralta, Juanjo Faico y Giovanni Alfredo Garciliano Díaz (episodios 1 a 38, español de México) y Raúl García (episodio 39, español de España). Imágenes reducidas para leer en el celular.",
+        credito="Pepper&Carrot, de David Revoy (www.peppercarrot.com), licencia CC BY 4.0. Traducción al español de la comunidad de Pepper&Carrot: R J Quiralta, Juanjo Faico y Giovanni Alfredo Garciliano Díaz (episodios 1 a 38, español de México) y Raúl García (episodio 39, español de España). Imágenes reducidas para leer en el celular. El autor prohíbe crear obras derivadas con IA.",
         creador="david-revoy"))
     cat["creadores"].append(dict(id="david-revoy", nombre="David Revoy", pais="Francia",
         bio="Ilustrador francés. Publica Pepper&Carrot libre y gratis desde 2014, y vive de los aportes de sus lectores.",

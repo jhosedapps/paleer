@@ -285,7 +285,10 @@ async function asegurarComic(o) {
   // episodios que se agregaron al catálogo después de que la persona empezó a leer
   const antes = it.chapters.length;
   for (let i = antes; i < o.episodios.length; i++) it.chapters.push({ id: `${id}~${i}`, name: o.episodios[i].t, count: o.episodios[i].paginas.length, read: false, falta: true });
-  if (nuevo || it.chapters.length > antes) { await DB.put(it); persistir(); await cargarItems(); it = items.find(i => i.id === id) || it; }
+  // y los que crecieron (por ejemplo, tiras nuevas en el último grupo) se vuelven a bajar
+  let cambio = nuevo || it.chapters.length > antes;
+  for (let i = 0; i < antes; i++) { const c = it.chapters[i], e = o.episodios[i]; if (e && !c.falta && e.paginas.length > c.count) { c.falta = true; c.read = false; cambio = true; } }
+  if (cambio) { await DB.put(it); persistir(); await cargarItems(); it = items.find(i => i.id === id) || it; }
   return it;
 }
 async function asegurarObra(id) {
@@ -598,7 +601,7 @@ function vPerfil() {
 function creditos() {
   openModal(`<h2>Créditos y licencias</h2><div class="help">
     <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg (vía GITenberg), adaptados para leer en pantalla.</p>
-    <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Imágenes reducidas para el celular.</p>
+    <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Imágenes reducidas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
     <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License).</p>
