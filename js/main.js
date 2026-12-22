@@ -529,7 +529,7 @@ function creditos() {
     <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de México de la comunidad de Pepper&Carrot. Imágenes reducidas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
-    <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), fuentes Outfit y Literata (SIL Open Font License).</p>
+    <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License).</p>
     <p class="meta">Pa'leer no aloja ni enlaza contenido con derechos de autor sin permiso. Los archivos que abres en Mi biblioteca son tuyos y se quedan en tu dispositivo.</p></div>
     <div class="row" style="justify-content:flex-end"><button class="pri" data-ok>Cerrar</button></div>`).querySelector('[data-ok]').onclick = closeModal;
 }

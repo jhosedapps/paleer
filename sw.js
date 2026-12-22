@@ -1,5 +1,5 @@
 /* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
-const VERSION = 'paleer-v19';
+const VERSION = 'paleer-v20';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
@@ -7,7 +7,7 @@ const SHELL = [
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k.startsWith('paleer-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== 'paleer-traductor' && k.startsWith('paleer-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
@@ -17,6 +17,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   // el catálogo y el código: red primero (para recibir novedades), caché si no hay conexión
   if (url.pathname.endsWith('/data/catalogo.json') || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req)); return; }
+  // el traductor web se guarda aparte (js/traducir-web.js), para no perderlo al actualizar la app
+  if (url.pathname.includes('/vendor/bergamot/modelos/')) return;
   // los libros del catálogo se guardan en IndexedDB al abrirlos: no duplicarlos aquí
   if (url.pathname.includes('/data/libros/') || url.pathname.includes('/data/comics/')) return;
   // diccionario, portadas, librerías: caché primero

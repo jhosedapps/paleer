@@ -155,13 +155,17 @@ function quitarTraduccion() { document.querySelectorAll('#rd .trcapa').forEach(e
 $('#rTr').onclick = e => {
   e.stopPropagation();
   if ($('#rd .trcapa')) { quitarTraduccion(); return; }
-  if (!tr.motor() || !ocr.motor()) { openSheet(`<h3>Traducir la página</h3><p class="meta">Este navegador no puede traducir dentro del dispositivo. Funciona en la app de Android de Pa'leer y en Chrome de computador.</p>`); return; }
-  const ids = ocr.idiomas(), act = ids.includes(aj.comic.idioma) ? aj.comic.idioma : ids[0];
+  if (!tr.motor() || !ocr.motor()) { openSheet(`<h3>Traducir la página</h3><p class="meta">Este navegador no puede traducir dentro del dispositivo. Prueba con la app de Android de Pa'leer o con Chrome, Firefox o Brave actualizados.</p>`); return; }
+  const soloMotor = tr.idiomasMotor();
+  const ids = ocr.idiomas().filter(k => !soloMotor || soloMotor.includes(k)), act = ids.includes(aj.comic.idioma) ? aj.comic.idioma : ids[0];
   const box = openSheet(`<h3>Traducir esta página al español</h3>
     <label class="meta trde">Idioma del cómic <select id="trOcr">${ids.map(k => `<option value="${k}" ${k === act ? 'selected' : ''}>${NOMBRES[k] || k}</option>`).join('')}</select></label>
     ${ocr.motor() === 'web' ? '<p class="meta" style="font-size:13px">En la web por ahora solo se lee inglés. En la app de Android también japonés, coreano y chino.</p>' : ''}
     <p class="meta" style="font-size:13px">Todo pasa en tu dispositivo: la página no se sube a ningún lado. Toca un globo para ver el original.</p>
+    <p class="meta" style="font-size:13px" id="trPeso"></p>
     <button class="pri" id="trGo">Traducir</button>`);
+  const pesoTxt = async () => { const p = await tr.pesoDescarga(box.querySelector('#trOcr').value); box.querySelector('#trPeso').textContent = p ? `La primera vez se descarga el traductor (${p}, una sola vez; mejor con wifi). Después funciona sin internet.` : ''; };
+  box.querySelector('#trOcr').onchange = pesoTxt; pesoTxt();
   box.querySelector('#trGo').onclick = () => { aj.comic.idioma = box.querySelector('#trOcr').value; guardar('comic'); closeSheet(); traducirPagina(aj.comic.idioma); };
 };
 async function traducirPagina(idioma) {
@@ -177,10 +181,11 @@ async function traducirPagina(idioma) {
     const bloques = await ocr.leer(blob, idioma, (st, p) => { est.textContent = (st.startsWith('loading') ? 'Preparando el lector de texto… ' : 'Leyendo la página… ') + Math.round((p || 0) * 100) + '%'; });
     if (!capa.isConnected) return;
     if (!bloques.length) { est.textContent = 'No encontré texto en esta página'; setTimeout(() => capa.isConnected && quitarTraduccion(), 2000); return; }
+    if (await tr.detectar(bloques.map(b => b.texto).join(' ')) === 'es') { est.textContent = 'Esta página ya está en español'; setTimeout(() => capa.isConnected && quitarTraduccion(), 2500); return; }
     est.textContent = 'Traduciendo…';
     const W = img.naturalWidth, H = img.naturalHeight, k = img.offsetWidth / W;
     for (const b of bloques) {
-      const t = await tr.traducir(b.texto, idioma, p => { est.textContent = `Descargando el idioma… ${Math.round(p * 100)}%`; });
+      const t = await tr.traducir(b.texto, idioma, p => { est.textContent = `Descargando el traductor… ${Math.round(p * 100)}%`; });
       if (!capa.isConnected) return;
       const g = document.createElement('div'); g.className = 'trglobo'; g.textContent = t;
       const w = b.w * k, h = b.h * k;

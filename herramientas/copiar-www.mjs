@@ -7,6 +7,7 @@ for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'da
   cpSync(raiz + f, www + '/' + f, { recursive: true });
 // En Android el OCR lo hace ML Kit: Tesseract (15 MB) no hace falta.
 rmSync(www + '/vendor/tesseract', { recursive: true, force: true });
+rmSync(www + '/vendor/bergamot', { recursive: true, force: true });
 // Anuncios reales solo cuando se pide (build para Google Play): ADS_REALES=1
 if (process.env.ADS_REALES === '1') {
   const f = www + '/js/ads.js';

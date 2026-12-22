@@ -409,7 +409,7 @@ async function definir(palabra) {
 /* ---------- traducir (en el dispositivo) ---------- */
 async function traducirSel(texto) {
   if (!tr.motor()) {
-    openSheet(`<h3>Traducir</h3><p class="meta">Este navegador no puede traducir dentro del dispositivo. Funciona en la app de Android de Pa'leer y en Chrome de computador.</p>`);
+    openSheet(`<h3>Traducir</h3><p class="meta">Este navegador no puede traducir dentro del dispositivo. Prueba con la app de Android de Pa'leer o con Chrome, Firefox o Brave actualizados.</p>`);
     return;
   }
   const box = openSheet(`<h3>Traducir al español</h3>
@@ -420,20 +420,27 @@ async function traducirSel(texto) {
   const sel = box.querySelector('#trDe'), res = box.querySelector('#trRes');
   let de = await tr.detectar(texto) || aj.libro.idioma || 'en';
   if (de === 'es') { res.innerHTML = '<p class="meta">Este texto ya parece estar en español. Si no es así, elige el idioma original.</p>'; }
-  const ops = { ...tr.IDIOMAS }; if (!ops[de] && de !== 'es') ops[de] = de.toUpperCase();
+  let ops = { ...tr.IDIOMAS }; if (!ops[de] && de !== 'es') ops[de] = de.toUpperCase();
+  const soloMotor = tr.idiomasMotor();
+  if (soloMotor) { ops = Object.fromEntries(Object.entries(ops).filter(([k]) => soloMotor.includes(k))); if (de !== 'es' && !ops[de]) { res.innerHTML = '<p class="meta">En este navegador por ahora solo se traduce del inglés. En la app de Android y en Chrome hay más idiomas.</p>'; de = 'en'; } }
   sel.innerHTML = Object.entries(ops).map(([k, v]) => `<option value="${k}" ${k === de ? 'selected' : ''}>${esc(v)}</option>`).join('');
-  const correr = async () => {
+  const correr = async (permitir) => {
     de = sel.value; aj.libro.idioma = de; guardar('libro');
+    const peso = !permitir && await tr.pesoDescarga(de);
+    if (peso) {
+      res.innerHTML = `<p class="meta">Para traducir aquí se descarga el traductor una sola vez (${peso}; mejor con wifi). Después funciona sin internet.</p><button class="pri" id="trBaja">Descargar y traducir</button>`;
+      res.querySelector('#trBaja').onclick = () => correr(true); return;
+    }
     res.innerHTML = '<p class="meta">Traduciendo…</p>';
     try {
-      const t = await tr.traducir(texto, de, p => { res.innerHTML = `<p class="meta">Descargando el idioma… ${Math.round(p * 100)}%</p>`; });
+      const t = await tr.traducir(texto, de, p => { res.innerHTML = `<p class="meta">Descargando el traductor… ${Math.round(p * 100)}%</p>`; });
       res.innerHTML = `<p>${esc(t)}</p>`;
     } catch (e) {
       res.innerHTML = `<p class="meta">${e.message === 'idioma' ? 'Ese idioma no está disponible para traducir en este dispositivo.' : 'No se pudo traducir. Si es la primera vez con este idioma, necesitas internet para descargarlo.'}</p>`;
     }
   };
-  sel.onchange = correr;
-  if (de !== 'es') correr();
+  sel.onchange = () => correr();
+  if (de !== 'es' && !res.textContent.includes('solo se traduce')) correr();
 }
 
 /* ---------- marcadores ---------- */

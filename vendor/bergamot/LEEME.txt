@@ -1,0 +1,7 @@
+Traductor en el navegador (Firefox, Brave y otros sin traductor integrado).
+- bergamot-translator 0.4.9 (npm @browsermt/bergamot-translator), MPL-2.0: translator.js y worker/.
+  Código fuente: https://github.com/browsermt/bergamot-translator
+- Modelo inglés→español de Firefox Translations (Mozilla), MPL-2.0, tomado del paquete npm
+  @langle/mt-en-es 2026.1125.0 (partes y SHA-256 en modelos/enes/manifest.json).
+  Origen: https://github.com/mozilla/translations
+Se descarga solo cuando el lector lo pide y no va dentro del APK.
