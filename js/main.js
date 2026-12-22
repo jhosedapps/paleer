@@ -454,6 +454,30 @@ function vComunidad() {
   pintarVotos();
 }
 
+/* ---------- Enviar comentarios ---------- */
+function enviarOpinion() {
+  let estrellas = 0, tipo = 'idea';
+  const m = openModal(`<h2>Enviar comentarios</h2>
+    <p class="meta" style="margin-top:-4px">Lo lee directamente quien hace Pa'leer. Gracias por ayudar a mejorarla.</p>
+    <div class="estrellas" role="radiogroup" aria-label="¿Qué tanto te gusta Pa'leer?">${[1, 2, 3, 4, 5].map(n => `<button data-e="${n}" aria-label="${n} de 5">★</button>`).join('')}</div>
+    <div class="filt" id="opTipo"><button data-t="idea" class="on">Idea</button><button data-t="error">Algo falla</button><button data-t="otro">Otro</button></div>
+    <textarea id="opTxt" rows="5" maxlength="1500" placeholder="Escribe aquí tu comentario…" style="width:100%"></textarea>
+    <input id="opCon" maxlength="120" placeholder="Tu correo (opcional, si quieres respuesta)" style="width:100%;margin-top:10px">
+    <p class="meta" style="font-size:12px">Se envía con un identificador anónimo y la versión de la app. Nadie más puede leerlo.</p>
+    <div class="row" style="justify-content:flex-end"><button class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Enviar</button></div>`, { cls: 'opbox' });
+  const pintar = () => m.querySelectorAll('[data-e]').forEach(b => b.classList.toggle('on', +b.dataset.e <= estrellas));
+  m.querySelector('.estrellas').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { estrellas = +b.dataset.e; pintar(); } };
+  m.querySelector('#opTipo').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tipo = b.dataset.t; m.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); };
+  m.querySelector('[data-c]').onclick = closeModal;
+  m.querySelector('[data-ok]').onclick = async ev => {
+    const texto = m.querySelector('#opTxt').value.trim(), contacto = m.querySelector('#opCon').value.trim();
+    if (texto.length < 3) { toast('Escribe un poco más'); return; }
+    ev.target.disabled = true;
+    try { await nube.opinar({ tipo, estrellas, texto, contacto }); closeModal(); toast('¡Gracias! Recibimos tu comentario'); }
+    catch (err) { ev.target.disabled = false; toast(/minuto/.test(err.message) ? 'Espera un minuto antes de enviar otra' : 'No se pudo enviar. Revisa tu conexión'); }
+  };
+}
+
 /* ---------- Perfil ---------- */
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 function vPerfil() {
@@ -470,6 +494,7 @@ function vPerfil() {
       <div class="stat"><b>${r.caps}</b><span>capítulos terminados</span></div>
       <div class="stat"><b>${r.terminados}</b><span>obras terminadas</span></div>
     </div>
+    <button class="opinar" data-a="opinar">${icono('comentario')}<span><b>Enviar comentarios</b><small>Cuéntanos qué te gusta, qué falla o qué quieres que agreguemos</small></span></button>
     <section class="wrapped">
       <small style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Tu ${anio} en Pa'leer</small>
       ${r.seg >= 600 ? `<h2 style="margin:10px 0 6px">Leíste</h2><div class="big">${stats.fmtTiempo(r.seg)}</div><p>En ${plural(r.diasLeidos, 'día')} distintos${r.mejorMes >= 0 ? `, y tu mejor mes fue ${MESES[r.mejorMes]}` : ''}.</p>
@@ -485,8 +510,10 @@ function vPerfil() {
   </div>`;
   conectar($('#ajL').parentElement, 'libro');
   conectar($('#ajC').parentElement, 'comic');
+  view.querySelector('[data-a="opinar"]').onclick = enviarOpinion;
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'opinar') { enviarOpinion(); return; }
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
     if (a === 'ayuda') ayuda(); else if (a === 'guia') tour(); else if (a === 'creditos') creditos();
     else if (a === 'borrar') {

@@ -128,3 +128,32 @@ begin
 end $$;
 drop trigger if exists limitar_impresiones on public.impresiones;
 create trigger limitar_impresiones before insert on public.impresiones for each row execute function public.limitar_impresiones();
+
+-- ---------- Opiniones de los lectores (botón «Enviar comentarios») ----------
+-- Privadas: la app solo puede ENVIAR; nadie puede leerlas con la clave pública.
+-- Para leerlas: Table Editor → opiniones, o:  select creado, estrellas, tipo, texto, contacto, version from opiniones order by creado desc;
+create table if not exists public.opiniones (
+  id bigint generated always as identity primary key,
+  autor uuid not null default auth.uid() references auth.users on delete cascade,
+  tipo text not null check (tipo in ('idea', 'error', 'otro')),
+  estrellas int check (estrellas between 1 and 5),
+  texto text not null check (char_length(texto) between 3 and 1500),
+  contacto text check (contacto is null or char_length(contacto) <= 120),
+  version text check (char_length(version) <= 40),
+  plataforma text check (plataforma in ('android', 'web')),
+  creado timestamptz not null default now()
+);
+alter table public.opiniones enable row level security;
+drop policy if exists "enviar opinion" on public.opiniones;
+create policy "enviar opinion" on public.opiniones for insert to authenticated with check (autor = auth.uid());
+grant insert on public.opiniones to authenticated;
+-- Máximo una opinión por minuto por persona
+create or replace function public.limitar_opiniones() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (select 1 from opiniones where autor = new.autor and creado > now() - interval '60 seconds') then
+    raise exception 'Espera un minuto antes de enviar otra opinión';
+  end if;
+  return new;
+end $$;
+drop trigger if exists limitar_opiniones on public.opiniones;
+create trigger limitar_opiniones before insert on public.opiniones for each row execute function public.limitar_opiniones();
