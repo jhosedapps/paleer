@@ -10,6 +10,7 @@ import { slot, enRuta, hayBonificado, verBonificado } from './ads.js';
 import * as nube from './nube.js';
 import { icono } from './iconos.js';
 import { revisar as revisarBloqueo } from './antibloqueo.js';
+import { buscar } from './buscar.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -112,6 +113,38 @@ async function vExplorar() {
   view.querySelector('[data-soycreador]')?.addEventListener('click', soyCreador);
   $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
   pintarPortadas(view);
+}
+
+/* ---------- Buscar ---------- */
+function vBuscar(texto) {
+  view.innerHTML = `<div class="wrap">
+    <h1 class="sr">Buscar</h1>
+    <div class="busca" role="search">${icono('lupa')}<input type="search" id="q" value="${esc(texto)}" maxlength="80" placeholder="Título, autor o género" aria-label="Buscar por título, autor o género" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button id="qx" aria-label="Borrar búsqueda">${icono('cerrar')}</button></div>
+    <div id="res"></div></div>`;
+  const q = $('#q'), res = $('#res');
+  const pintar = () => {
+    const t = q.value.trim();
+    $('#qx').hidden = !q.value;
+    if (!t) {
+      const generos = [...new Set(catalogo.obras.flatMap(o => o.generos))];
+      const populares = (catalogo.masLeidos || []).map(obra).filter(Boolean).slice(0, 10);
+      res.innerHTML = `${generos.length ? `<div class="genres">${generos.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}${fila("Lo más leído en Pa'leer", populares.map(o => tarjetaObra(o)))}`;
+      return;
+    }
+    const obras = buscar(catalogo.obras, t, o => ({ titulo: o.titulo, autor: o.autor, extra: [...o.generos, o.pais] }));
+    const mios = buscar(propios(), t, i => ({ titulo: i.titulo, autor: i.autor }));
+    const grupo = (titulo, cards) => cards.length ? `<section class="shelf"><div class="sh"><h2>${titulo}</h2><small class="meta">${plural(cards.length, 'resultado')}</small></div><div class="grid">${cards.join('')}</div></section>` : '';
+    res.innerHTML = grupo('En el catálogo', obras.map(o => tarjetaObra(o))) + grupo('En tu biblioteca', mios.map(tarjetaItem))
+      || `<div class="nada"><h2>No encontramos «${esc(t)}»</h2><p class="meta">Prueba con otra palabra del título o con el apellido del autor.</p><a href="#/explorar"><button>Ver todo el catálogo</button></a></div>`;
+    pintarPortadas(res);
+  };
+  // la búsqueda queda en la dirección: al volver de una ficha siguen los mismos resultados
+  const cambiar = () => { const t = q.value.trim(); history.replaceState(history.state, '', '#/buscar' + (t ? '/' + encodeURIComponent(t) : '')); pintar(); };
+  q.oninput = cambiar;
+  q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
+  $('#qx').onclick = () => { q.value = ''; cambiar(); q.focus(); };
+  res.onclick = e => { const b = e.target.closest('[data-g]'); if (b) { q.value = b.dataset.g; cambiar(); scrollTo(0, 0); } };
+  pintar();
 }
 
 /* ---------- Ficha de una obra del catálogo ---------- */
@@ -628,6 +661,7 @@ function tour(k = 0) {
 function ayuda() {
   const b = openModal(`<h2>Cómo usar Pa'leer</h2><div class="help"><ol>
     <li><b>Leer un clásico</b><span>En Explorar toca una portada y luego «Leer gratis». Queda guardado para leer sin internet.</span></li>
+    <li><b>Buscar</b><span>Toca la lupa de arriba y escribe un título, un autor o un género. No importan las tildes.</span></li>
     <li><b>Abrir tus archivos</b><span>En Mi biblioteca toca «+ Abrir archivos» y elige tus PDF, EPUB, TXT, MOBI, AZW3, FB2, imágenes, carpetas o ZIP/CBZ.</span></li>
     <li><b>Manga y cómic</b><span>Toca los bordes o desliza para pasar página. Toca el centro para ver los controles. El manhwa se lee bajando.</span></li>
     <li><b>Libros</b><span>Mantén presionada una palabra para ver qué significa, subrayarla o dejar una nota. El ícono de marcador guarda dónde vas.</span></li>
@@ -655,8 +689,9 @@ async function render() {
   const [ruta, arg] = h.split('/');
   if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
-  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil' }[ruta] || 'explorar';
+  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil', buscar: '' }[ruta] ?? 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
+  $('#searchBtn').classList.toggle('on', ruta === 'buscar');
   enRuta(ruta || 'explorar');
   if (ruta === 'leer' && arg) { history.replaceState(null, '', '#/obra/' + arg); await vObra(decodeURIComponent(arg)); leerObra(decodeURIComponent(arg)); return; }
   if (ruta === 'obra') await vObra(decodeURIComponent(arg));
@@ -665,8 +700,10 @@ async function render() {
   else if (ruta === 'biblioteca') await vBiblioteca();
   else if (ruta === 'comunidad') vComunidad();
   else if (ruta === 'perfil') vPerfil();
+  else if (ruta === 'buscar') vBuscar(decodeURIComponent(arg || ''));
   else await vExplorar();
   if (!primera) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
+  if (ruta === 'buscar' && !arg) $('#q').focus({ preventScroll: true });
   primera = false;
   if (pendiente) { const x = pendiente; pendiente = null; abrirItem(x); }
 }
