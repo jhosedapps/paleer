@@ -10,6 +10,7 @@ import { slot, enRuta, hayBonificado, verBonificado } from './ads.js';
 import * as nube from './nube.js';
 import { icono } from './iconos.js';
 import { revisar as revisarBloqueo } from './antibloqueo.js';
+const VERSION_APP = '1.0.1';
 
 const view = $('#view');
 let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
@@ -457,7 +458,7 @@ function vComunidad() {
   pintarVotos();
 }
 
-/* ---------- Enviar comentarios ---------- */
+/* ---------- Enviar comentarios: abre un correo a contacto@beltec.me (no se guarda nada en servidores) ---------- */
 function enviarOpinion() {
   let estrellas = 0, tipo = 'idea';
   const m = openModal(`<h2>Enviar comentarios</h2>
@@ -465,19 +466,20 @@ function enviarOpinion() {
     <div class="estrellas" role="radiogroup" aria-label="¿Qué tanto te gusta Pa'leer?">${[1, 2, 3, 4, 5].map(n => `<button data-e="${n}" aria-label="${n} de 5">★</button>`).join('')}</div>
     <div class="filt" id="opTipo"><button data-t="idea" class="on">Idea</button><button data-t="error">Algo falla</button><button data-t="otro">Otro</button></div>
     <textarea id="opTxt" rows="5" maxlength="1500" placeholder="Escribe aquí tu comentario…" style="width:100%"></textarea>
-    <input id="opCon" maxlength="120" placeholder="Tu correo (opcional, si quieres respuesta)" style="width:100%;margin-top:10px">
-    <p class="meta" style="font-size:12px">Se envía con un identificador anónimo y la versión de la app. Nadie más puede leerlo.</p>
-    <div class="row" style="justify-content:flex-end"><button class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Enviar</button></div>`, { cls: 'opbox' });
+    <p class="meta" style="font-size:12px">Se abre tu app de correo con el mensaje listo para enviarlo a contacto@beltec.me.</p>
+    <div class="row" style="justify-content:flex-end"><button class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Abrir correo</button></div>`, { cls: 'opbox' });
   const pintar = () => m.querySelectorAll('[data-e]').forEach(b => b.classList.toggle('on', +b.dataset.e <= estrellas));
   m.querySelector('.estrellas').onclick = e => { const b = e.target.closest('[data-e]'); if (b) { estrellas = +b.dataset.e; pintar(); } };
   m.querySelector('#opTipo').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tipo = b.dataset.t; m.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); };
   m.querySelector('[data-c]').onclick = closeModal;
-  m.querySelector('[data-ok]').onclick = async ev => {
-    const texto = m.querySelector('#opTxt').value.trim(), contacto = m.querySelector('#opCon').value.trim();
+  m.querySelector('[data-ok]').onclick = () => {
+    const texto = m.querySelector('#opTxt').value.trim();
     if (texto.length < 3) { toast('Escribe un poco más'); return; }
-    ev.target.disabled = true;
-    try { await nube.opinar({ tipo, estrellas, texto, contacto }); closeModal(); toast('¡Gracias! Recibimos tu comentario'); }
-    catch (err) { ev.target.disabled = false; toast(/minuto/.test(err.message) ? 'Espera un minuto antes de enviar otra' : 'No se pudo enviar. Revisa tu conexión'); }
+    const nombre = { idea: 'Idea', error: 'Algo falla', otro: 'Comentario' }[tipo];
+    const plataforma = window.Capacitor?.isNativePlatform?.() ? 'Android' : 'web';
+    const cuerpo = `${texto}\n\n—\n${estrellas ? 'Calificación: ' + '★'.repeat(estrellas) + '☆'.repeat(5 - estrellas) + '\n' : ''}Pa'leer ${VERSION_APP} (${plataforma})`;
+    location.href = `mailto:contacto@beltec.me?subject=${encodeURIComponent(`Pa'leer: ${nombre}`)}&body=${encodeURIComponent(cuerpo)}`;
+    closeModal(); toast('Abriendo tu correo…');
   };
 }
 

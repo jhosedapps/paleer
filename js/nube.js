@@ -63,10 +63,3 @@ export const votar = (id, opcion) =>
 export const impresion = (obra, creador, tipo) =>
   conToken('/rest/v1/impresiones', { metodo: 'POST', cuerpo: { obra, creador, tipo } });
 
-/* Opiniones de los lectores: solo se envían, nadie más puede leerlas */
-export const VERSION_APP = '1.0.1';
-export const opinar = ({ tipo, estrellas, texto, contacto }) =>
-  conToken('/rest/v1/opiniones', { metodo: 'POST', cuerpo: {
-    tipo, estrellas: estrellas || null, texto, contacto: contacto || null, version: VERSION_APP,
-    plataforma: window.Capacitor?.isNativePlatform?.() ? 'android' : 'web'
-  } });
