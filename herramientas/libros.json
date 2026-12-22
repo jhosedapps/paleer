@@ -235,54 +235,6 @@
   "minlen": 1
  },
  {
-  "id": "cuentos-poe",
-  "titulo": "El gato negro y otros cuentos",
-  "autor": "Edgar Allan Poe",
-  "src": "46196/46196.html",
-  "split": [
-   "h2"
-  ],
-  "sin_notas": true,
-  "desde": "EL BARRIL DE",
-  "minlen": 1,
-  "titulos": [
-   "El barril de amontillado",
-   "El escarabajo de oro",
-   "La ruina de la Casa de Úsher",
-   "Ligeia",
-   "La máscara de la Muerte Roja",
-   "El crimen de la Rue Morgue",
-   "El gato negro",
-   "Un descenso por el Maelström"
-  ]
- },
- {
-  "id": "leyenda-valle-encantado",
-  "titulo": "La leyenda del Valle Encantado y otros cuentos",
-  "autor": "Irving, Hawthorne y Hale",
-  "src": "46496/46496.html",
-  "split": [
-   "h3"
-  ],
-  "sin_notas": true,
-  "minlen": 1,
-  "desde": "^RIP VAN WINKLE",
-  "hasta": "^La lista de los errores",
-  "quitar_css": "h2, h2 + p",
-  "titulos": [
-   "Rip Van Winkle",
-   "La leyenda del Valle Encantado",
-   "El anciano campeón",
-   "El May-Pole de Merry Mount",
-   "El experimento del doctor Héidegger",
-   "Leyendas de la Casa Provincial",
-   "Feathertop",
-   "El entierro de Róger Malvin",
-   "El hombre sin patria"
-  ],
-  "quitar_p": "^(NATHÁNIEL HÁWTHORNE|ÉDWARD ÉVERETT HALE)$"
- },
- {
   "id": "doctor-jekyll",
   "titulo": "El caso extraño del doctor Jekyll",
   "autor": "Robert Louis Stevenson",
