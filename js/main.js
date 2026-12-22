@@ -98,6 +98,7 @@ async function vExplorar() {
     ${fila('Cómics libres', obras.filter(o => o.tipo === 'comic').map(o => tarjetaObra(o, ` · ${o.capitulos} episodios`)))}
     ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
     ${fila('Clásicos de España', obras.filter(o => o.region === 'espana').map(o => tarjetaObra(o)))}
+    ${fila('Clásicos del mundo', obras.filter(o => o.region === 'mundo' && o.tipo === 'libro').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
     ${fila('Para leer en un rato', obras.filter(o => o.tipo !== 'comic' && o.palabras < 60000).sort((a, b) => a.palabras - b.palabras).map(o => tarjetaObra(o, dur(o))))}
     ${obras.some(o => o.origen === 'creador') ? fila('Creadores latinos', obras.filter(o => o.origen === 'creador').map(o => tarjetaObra(o))) : `
     <section class="shelf"><div class="promo"><div><h3>Creadores latinos, muy pronto</h3><p>Aquí vas a encontrar cómics, manga y novelas hechos en Latinoamérica, gratis para leer y con un botón para apoyar a quien los crea. Nunca se cobra por capítulos.</p><button data-soycreador style="margin-top:12px">¿Eres creador? Mira cómo publicar</button></div><span class="chip" style="background:rgba(124,92,255,.25);color:#cfc6ff;font-weight:700">Próximamente</span></div></section>`}
@@ -106,7 +107,7 @@ async function vExplorar() {
       <div class="genres" id="gen">${generos.map(g => `<button class="${g === genero ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <div class="grid" style="margin-top:18px">${lista.map(o => tarjetaObra(o)).join('')}</div>
     </section>
-    <p class="lic">Todo el catálogo es de dominio público o tiene licencia libre. Textos de Project Gutenberg, cómics de autores que permiten compartirlos y portadas con pinturas de dominio público de Wikimedia Commons.</p>
+    <p class="lic">Todo el catálogo es de dominio público o tiene licencia libre. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.</p>
   </div>`;
   view.querySelector('[data-soycreador]')?.addEventListener('click', soyCreador);
   $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
@@ -141,8 +142,8 @@ async function vObra(id) {
     <p class="syn">${esc(o.sinopsis)}</p>
     ${lista ? `<ul class="chs">${lista}</ul>` : ''}
     ${comic && faltan ? `<div class="row" style="margin-top:16px"><button data-todo>Descargar todo para leer sin conexión</button></div>` : ''}
-    <p class="lic">${comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
-    ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, Wikimedia Commons).` : ''}</p>
+    <p class="lic">${comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}${o.traduccion ? ', traducción de ' + esc(o.traduccion) : ''}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
+    ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, ${esc(cp.fuente || 'Wikimedia Commons')}).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
@@ -600,9 +601,9 @@ function vPerfil() {
 }
 function creditos() {
   openModal(`<h2>Créditos y licencias</h2><div class="help">
-    <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg (vía GITenberg), adaptados para leer en pantalla.</p>
+    <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg y Wikisource, adaptados para leer en pantalla.</p>
     <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Imágenes reducidas para el celular.</p>
-    <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons. El crédito de cada una está en la ficha de su obra.</p>
+    <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons y Project Gutenberg. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
     <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License).</p>
     <p class="meta">Pa'leer no aloja ni enlaza contenido con derechos de autor sin permiso. Los archivos que abres en Mi biblioteca son tuyos y se quedan en tu dispositivo.</p></div>

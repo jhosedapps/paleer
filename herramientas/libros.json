@@ -137,5 +137,613 @@
    "2": "II. Paralipómenos",
    "3": "III. Epílogo"
   }
+ },
+ {
+  "id": "leyendas-becquer",
+  "titulo": "Leyendas",
+  "autor": "Gustavo Adolfo Bécquer",
+  "src": "ws/leyendas-becquer.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1
+ },
+ {
+  "id": "la-voragine",
+  "titulo": "La vorágine",
+  "autor": "José Eustasio Rivera",
+  "src": "ws/la-voragine.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1
+ },
+ {
+  "id": "maria",
+  "titulo": "María",
+  "autor": "Jorge Isaacs",
+  "src": "ws/maria.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1
+ },
+ {
+  "id": "las-fuerzas-extranas",
+  "titulo": "Las fuerzas extrañas",
+  "autor": "Leopoldo Lugones",
+  "src": "65689/65689.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "LA FUERZA OMEGA",
+  "minlen": 1,
+  "titulos": [
+   "La fuerza Omega",
+   "La lluvia de fuego",
+   "Un fenómeno inexplicable",
+   "El milagro de San Wilfrido",
+   "El escuerzo",
+   "La metamúsica",
+   "El origen del diluvio",
+   "Los caballos de Abdera",
+   "Viola acherontia",
+   "Yzur",
+   "La estatua de sal",
+   "El psychon",
+   "Ensayo de una cosmogonía en diez lecciones"
+  ],
+  "quitar_p": "COSMOGONÍA EN DIEZ LECCIONES$"
+ },
+ {
+  "id": "el-clavo",
+  "titulo": "El clavo",
+  "autor": "Pedro Antonio de Alarcón",
+  "src": "67248/67248.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "^I$",
+  "hasta": "^ÍNDICE",
+  "minlen": 1
+ },
+ {
+  "id": "don-juan-tenorio",
+  "titulo": "Don Juan Tenorio",
+  "autor": "José Zorrilla",
+  "src": "ws/don-juan-tenorio.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1
+ },
+ {
+  "id": "el-matadero",
+  "titulo": "El matadero",
+  "autor": "Esteban Echeverría",
+  "src": "ws/el-matadero.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1
+ },
+ {
+  "id": "doctor-jekyll",
+  "titulo": "El caso extraño del doctor Jekyll",
+  "autor": "Robert Louis Stevenson",
+  "src": "62627/62627.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "HISTORIA DE LA PUERTA",
+  "hasta": "^SUMARIO",
+  "minlen": 1,
+  "titulos": [
+   "Historia de la puerta",
+   "En busca del Sr. Hyde",
+   "El Dr. Jekyll estaba tranquilo",
+   "El caso del asesino de Carew",
+   "Incidente de la carta",
+   "Notable incidente del Dr. Lanyón",
+   "Incidente de la ventana",
+   "La última noche",
+   "Relación del doctor Lanyón",
+   "Explicación completa del caso extraño del Dr. Enrique Jekyll"
+  ]
+ },
+ {
+  "id": "isla-del-tesoro",
+  "titulo": "La isla del tesoro",
+  "autor": "Robert Louis Stevenson",
+  "src": "45438/45438.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "desde": "^CAPÍTULO I ",
+  "minlen": 1,
+  "hasta": "^Los errores corregidos",
+  "titulos": [
+   "I. El viejo lobo marino en la posada del «Almirante Benbow»",
+   "II. «Black Dog» aparece y desaparece",
+   "III. El disco negro",
+   "IV. El cofre del muerto",
+   "V. Del fin que tuvo el mendigo ciego",
+   "VI. Los papeles del capitán",
+   "VII. Salgo para Bristol",
+   "VIII. La taberna de «El Vigía»",
+   "IX. Pólvora y armas",
+   "X. El viaje",
+   "XI. Lo que oí desde el barril",
+   "XII. Consejo de guerra",
+   "XIII. Cómo empezó la aventura",
+   "XIV. El primer golpe",
+   "XV. El hombre de la isla",
+   "XVI. El doctor prosigue la narración",
+   "XVII. El doctor, continuando la narración",
+   "XVIII. En que cuenta el doctor cómo concluyó el primer día",
+   "XIX. El narrador primero toma otra vez la palabra",
+   "XX. La embajada de Silver",
+   "XXI. El ataque",
+   "XXII. Cuál fue el principio de mi aventura",
+   "XXIII. El reflujo corre",
+   "XXIV. El viaje del «coracle»",
+   "XXV. ¡Abajo la bandera del pirata!",
+   "XXVI. Israel Hands",
+   "XXVII. «¡Piezas de a ocho!»",
+   "XXVIII. El campo enemigo",
+   "XXIX. Otra vez el disco negro",
+   "XXX. Bajo palabra",
+   "XXXI. En busca del tesoro: el directorio de Flint",
+   "XXXII. La voz del alma en pena",
+   "XXXIII. La caída de un caudillo",
+   "XXXIV. Se cuenta el fin de esta verdadera historia"
+  ],
+  "quitar_css": "h2",
+  "quitar_p": "^\\* ?\\* ?\\*$"
+ },
+ {
+  "id": "cuentos-de-la-selva",
+  "titulo": "Cuentos de la selva",
+  "autor": "Horacio Quiroga",
+  "src": "ws/cuentos-de-la-selva.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1
+ },
+ {
+  "id": "el-anacronopete",
+  "titulo": "El anacronópete",
+  "autor": "Enrique Gaspar",
+  "src": "62359/62359.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "desde": "CAPÍTULO PRIMERO",
+  "hasta": "^Viaje a China",
+  "minlen": 1,
+  "titulos": [
+   "Capítulo I",
+   "Capítulo II",
+   "Capítulo III",
+   "Capítulo IV",
+   "Capítulo V",
+   "Capítulo VI",
+   "Capítulo VII",
+   "Capítulo VIII",
+   "Capítulo IX",
+   "Capítulo X",
+   "Capítulo XI",
+   "Capítulo XII",
+   "Capítulo XIII",
+   "Capítulo XIV",
+   "Capítulo XV",
+   "Capítulo XVI",
+   "Capítulo XVII",
+   "Capítulo XVIII",
+   "Capítulo XIX",
+   "Capítulo XX"
+  ]
+ },
+ {
+  "id": "la-condenada",
+  "titulo": "La condenada y otros cuentos",
+  "autor": "Vicente Blasco Ibáñez",
+  "src": "27736/27736.html",
+  "split": [
+   "h3"
+  ],
+  "sin_notas": true,
+  "desde": "^LA CONDENADA$",
+  "hasta": "^FIN$",
+  "minlen": 1,
+  "renombrar": {
+   "0": "La condenada"
+  }
+ },
+ {
+  "id": "trafalgar",
+  "titulo": "Trafalgar",
+  "autor": "Benito Pérez Galdós",
+  "src": "16961/16961.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "^-?I-?$",
+  "hasta": "^FIN DE TRAFALGAR",
+  "minlen": 1,
+  "titulos": [
+   "I",
+   "II",
+   "III",
+   "IV",
+   "V",
+   "VI",
+   "VII",
+   "VIII",
+   "IX",
+   "X",
+   "XI",
+   "XII",
+   "XIII",
+   "XIV",
+   "XV",
+   "XVI",
+   "XVII"
+  ]
+ },
+ {
+  "id": "romancero-gitano",
+  "titulo": "Romancero gitano",
+  "autor": "Federico García Lorca",
+  "src": "72665/72665.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "ROMANCE DE LA LUNA",
+  "minlen": 1,
+  "titulo_re": [
+   "^\\d+ ",
+   ""
+  ],
+  "titulos": [
+   "Romance de la luna, luna",
+   "Preciosa y el aire",
+   "Reyerta",
+   "Romance sonámbulo",
+   "La monja gitana",
+   "La casada infiel",
+   "Romance de la pena negra",
+   "San Miguel (Granada)",
+   "San Rafael (Córdoba)",
+   "San Gabriel (Sevilla)",
+   "Prendimiento de Antoñito el Camborio en el camino de Sevilla",
+   "Muerte de Antoñito el Camborio",
+   "Muerto de amor",
+   "El emplazado",
+   "Romance de la Guardia Civil española",
+   "Martirio de Santa Olalla",
+   "Burla de don Pedro a caballo",
+   "Thamár y Amnón"
+  ],
+  "quitar_p": "^TRES ROMANCES HISTÓRICOS$"
+ },
+ {
+  "id": "navidad-en-las-montanas",
+  "titulo": "La Navidad en las montañas",
+  "autor": "Ignacio Manuel Altamirano",
+  "src": "10825/10825.html",
+  "split": [
+   "h1",
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "^I$",
+  "hasta": "^VOCABULARY",
+  "minlen": 1,
+  "quitar_p": "^\\(1\\) rhyme|^\\(2\\) assonance"
+ },
+ {
+  "id": "raton-perez",
+  "titulo": "Ratón Pérez",
+  "autor": "Luis Coloma",
+  "src": "36558/36558.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "hasta": "^Biblioteca de RAZÓN",
+  "primero": "Ratón Pérez",
+  "desde_texto": "rey que rabió"
+ },
+ {
+  "id": "novela-en-el-tranvia",
+  "titulo": "La novela en el tranvía",
+  "autor": "Benito Pérez Galdós",
+  "src": "53355/53355.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "pat": "^[IVX]+$",
+  "minlen": 1,
+  "quitar_re": "^I (?=El coche partía)",
+  "primero": "I",
+  "desde_texto": "^I El coche"
+ },
+ {
+  "id": "cuentos-populares-chile",
+  "titulo": "Cuentos populares en Chile",
+  "autor": "Ramón A. Laval",
+  "src": "63424/63424.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "EL SOLDADILLO",
+  "minlen": 1,
+  "hasta": "(?i)^ap[ée]ndice i|^notas comparativas",
+  "quitar": "Parte MITOS|^Tesoros$|Notas",
+  "titulo_re": [
+   "^.*?\\d+\\. *|\\.? *\\([^)]*\\)?\\.?$|\\{\\*\\}|\\.$",
+   ""
+  ],
+  "frase": true,
+  "titulo_sub": [
+   [
+    "Los hijos del pescador, o el castillo de la torderás, irás y no volverás",
+    "Los hijos del pescador, o el Castillo de la Torderás, Irás y no Volverás"
+   ],
+   [
+    "domingo siete",
+    "Domingo Siete"
+   ],
+   [
+    "arbol",
+    "árbol"
+   ],
+   [
+    "Chilindrin y chilindron",
+    "Chilindrín y Chilindrón"
+   ],
+   [
+    "Gallarin",
+    "Gallarín"
+   ],
+   [
+    "Juan valiente",
+    "Juan Valiente"
+   ],
+   [
+    "capon",
+    "capón"
+   ],
+   [
+    "sacristan",
+    "sacristán"
+   ],
+   [
+    "Por que",
+    "Por qué"
+   ],
+   [
+    "pequen$|pequen ",
+    "pequén "
+   ],
+   [
+    "pequenes",
+    "pequenes"
+   ],
+   [
+    "Otra version",
+    "Otra versión"
+   ],
+   [
+    "piguchen",
+    "piguchén"
+   ],
+   [
+    "rio cato",
+    "río Cato"
+   ],
+   [
+    "de aculeo",
+    "de Aculeo"
+   ],
+   [
+    "taguatagua",
+    "Taguatagua"
+   ],
+   [
+    "pudahuel",
+    "Pudahuel"
+   ],
+   [
+    "tres pascualas",
+    "Tres Pascualas"
+   ],
+   [
+    "peumo",
+    "Peumo"
+   ],
+   [
+    "aparicion",
+    "aparición"
+   ],
+   [
+    "volvia",
+    "volvía"
+   ],
+   [
+    "monjas claras",
+    "Monjas Claras"
+   ],
+   [
+    "despues",
+    "después"
+   ],
+   [
+    "calle de bueras",
+    "calle de Bueras"
+   ],
+   [
+    "clerigo",
+    "clérigo"
+   ],
+   [
+    "bailarin",
+    "bailarín"
+   ],
+   [
+    "El compadrito león, potito",
+    "El Compadrito León, Potito"
+   ]
+  ]
+ },
+ {
+  "id": "vuelta-martin-fierro",
+  "titulo": "La vuelta de Martín Fierro",
+  "autor": "José Hernández",
+  "src": "15066/15066.html",
+  "split": [
+   "h4"
+  ],
+  "sin_notas": true,
+  "desde": "^I$",
+  "minlen": 1,
+  "versos": true
+ },
+ {
+  "id": "el-buscon",
+  "titulo": "La vida del Buscón",
+  "autor": "Francisco de Quevedo",
+  "src": "32315/32315.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "pat": "^Libro \\w+: Cap",
+  "minlen": 1,
+  "titulo_re": [
+   "^Libro (\\w+): Cap[ií]tulo (\\w+): (.*?)\\.?$",
+   "Libro \\1, \\2. \\3"
+  ],
+  "desde_texto": "^Libro Primero: Cap",
+  "titulo_sub": [
+   [
+    "aAlcalá",
+    "a Alcalá"
+   ]
+  ]
+ },
+ {
+  "id": "los-pazos-de-ulloa",
+  "titulo": "Los pazos de Ulloa",
+  "autor": "Emilia Pardo Bazán",
+  "src": "18005/18005.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "^-?I-?$",
+  "minlen": 1,
+  "titulos": [
+   "I",
+   "II",
+   "III",
+   "IV",
+   "V",
+   "VI",
+   "VII",
+   "VIII",
+   "IX",
+   "X",
+   "XI",
+   "XII",
+   "XIII",
+   "XIV",
+   "XV",
+   "XVI",
+   "XVII",
+   "XVIII",
+   "XIX",
+   "XX",
+   "XXI",
+   "XXII",
+   "XXIII",
+   "XXIV",
+   "XXV",
+   "XXVI",
+   "XXVII",
+   "XXVIII",
+   "XXIX",
+   "XXX"
+  ]
+ },
+ {
+  "id": "senor-de-bembibre",
+  "titulo": "El señor de Bembibre",
+  "autor": "Enrique Gil y Carrasco",
+  "src": "49413/49413.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "hasta": "^ÍNDICE",
+  "minlen": 1,
+  "desde": "^CAPÍTULO PRIMERO$"
+ },
+ {
+  "id": "cuentos-de-amor",
+  "titulo": "Cuentos de amor",
+  "autor": "Emilia Pardo Bazán",
+  "src": "55514/55514.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "desde": "El amor asesinado",
+  "minlen": 1
+ },
+ {
+  "id": "adios-cordera",
+  "titulo": "¡Adiós, Cordera! y otros cuentos",
+  "autor": "Leopoldo Alas «Clarín»",
+  "src": "62361/62361.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^EL SEÑOR$",
+  "titulos": [
+   "El Señor",
+   "¡Adiós, Cordera!",
+   "Cambio de luz",
+   "El centauro",
+   "Rivales",
+   "Protesto",
+   "La yernocracia",
+   "Un viejo verde",
+   "Cuento futuro",
+   "Un jornalero",
+   "Benedictino",
+   "La Ronca",
+   "La rosa de oro"
+  ]
  }
 ]
