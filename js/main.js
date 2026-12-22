@@ -111,7 +111,7 @@ async function vExplorar() {
       <div class="genres" id="gen">${generos.map(g => `<button class="${g === genero ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <div class="grid" style="margin-top:18px">${lista.map(o => tarjetaObra(o)).join('')}</div>
     </section>
-    <p class="lic">Todo el catálogo es de dominio público o tiene licencia libre. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.</p>
+    <p class="lic">Todo el catálogo es de dominio público o tiene licencia libre. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
   </div>`;
   view.querySelector('[data-soycreador]')?.addEventListener('click', soyCreador);
   $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
@@ -718,8 +718,10 @@ addEventListener('hashchange', render);
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
     history.replaceState(null, '', propios().length ? '#/biblioteca' : '#/explorar');
   }
+  // quien llega directo a leer (desde Google) no ve la guía encima del lector: sale en la próxima visita
+  const directo = location.hash.startsWith('#/leer/');
   await render();
-  if (!store.get('tour')) tour();
+  if (!store.get('tour') && !directo) tour();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 setTimeout(() => revisarBloqueo(), 1500);

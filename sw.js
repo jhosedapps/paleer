@@ -1,5 +1,5 @@
 /* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
-const VERSION = 'paleer-v34';
+const VERSION = 'paleer-v35';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
@@ -36,6 +36,10 @@ async function networkFirst(req) {
     if (res.ok) { const c = await caches.open(VERSION); c.put(req, res.clone()); }
     return res;
   } catch {
-    return (await caches.match(req)) || (await caches.match('index.html')) || Response.error();
+    const hit = await caches.match(req); if (hit) return hit;
+    // páginas del catálogo (obra/<id>/) sin conexión: abrir la misma obra dentro de la app
+    const p = new URL(req.url).pathname.match(/\/(obra|catalogo)\/(?:([^/]+)\/)?$/);
+    if (p && req.mode === 'navigate') return Response.redirect(new URL(p[2] ? './#/obra/' + p[2] : './', self.registration.scope));
+    return (await caches.match('index.html')) || Response.error();
   }
 }

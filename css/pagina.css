@@ -1,0 +1,25 @@
+/* Páginas sueltas del catálogo (obra/ y catalogo/), armadas por herramientas/paginas.py. Se suma a app.css. */
+.pagina .top{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--card2);font-weight:600;text-decoration:none;transition:background .15s}
+.btn:hover{background:#2c2c3a}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.pri:hover{background:#8f74ff}
+.pagina main{padding-bottom:0}
+.pagina section{margin-top:44px}
+.pagina section h2{font-size:26px;margin-bottom:14px}
+.pagina section>p{max-width:65ch;margin:0 0 14px;font-size:17px}
+.migas{color:var(--mute);font-size:14px;margin-bottom:20px}
+.migas a{display:inline-block;padding:8px 0}
+.de{margin:0 0 16px;font-size:18px}
+.nota{color:var(--mute);margin:18px 0 0}
+.empieza{margin:0 0 20px;padding:4px 0 4px 20px;border-left:3px solid var(--acc);max-width:65ch;font:18px/1.7 'Literata',Georgia,serif}
+.empieza p{margin:0 0 .8em}
+.muestra{display:grid;gap:10px;max-width:520px;margin-bottom:20px}
+.muestra img{width:100%;height:auto;display:block;border-radius:8px}
+.indice{margin:0;padding-left:1.6em;max-width:900px;columns:2 320px;column-gap:40px;color:var(--mute)}
+.indice li{break-inside:avoid;padding:4px 0}
+.lista h1{font-size:clamp(30px,6vw,52px);margin-top:32px}
+.pie{margin-top:48px;padding-top:20px;padding-bottom:32px;color:var(--mute);font-size:14px}
+.pie a{display:inline-block;padding:8px 0}
+summary.btn{cursor:pointer;list-style:none;margin-bottom:14px}
+summary::-webkit-details-marker{display:none}

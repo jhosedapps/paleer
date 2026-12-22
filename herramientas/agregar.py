@@ -28,3 +28,4 @@ for f in fichas:
     print(k, o['capitulos'], o['palabras'])
 cat['actualizado'] = date.today().isoformat()
 json.dump(cat, open(CAT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('Falta: escribir los resúmenes en herramientas/resumenes.json y correr python3 herramientas/paginas.py')
