@@ -1,6 +1,6 @@
 import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector } from './util.js';
 import './tts-nativo.js';
-import { DB } from './db.js';
+import { DB, persistir } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar } from './ajustes.js';
 import * as imp from './importar.js';
 import { abrirComic as abrirComicBase, cerrarComic } from './manga.js';
@@ -25,7 +25,7 @@ async function cargarCatalogo() {
 const propios = () => items.filter(i => i.origen === 'propio');
 const obra = id => catalogo.obras.find(o => o.id === id);
 // las obras del catálogo pueden traer otras versiones oficiales (p. ej. Pepper&Carrot en inglés)
-const abrirComic = (it, ...a) => { if (it.obra) it.versiones = obra(it.obra)?.versiones || null; return abrirComicBase(it, ...a); };
+const abrirComic = (it, ch, page, op) => { if (it.obra) it.versiones = obra(it.obra)?.versiones || null; return abrirComicBase(it, ch, page, { ...op, bajar: it.obra ? bajarEpisodio : null, precargar: it.obra ? precargar : null }); };
 
 async function portada(it) {
   if (it.portada) return it.portada;
@@ -121,6 +121,7 @@ async function vObra(id) {
   const pr = it?.progress;
   const comic = o.tipo === 'comic';
   const horas = (o.palabras || 0) / 230 / 60;
+  const faltan = comic && (it ? o.episodios.some((e, i) => !it.chapters[i] || it.chapters[i].falta) : true);
   const cont = pr?.started ? 'Continuar · ' + esc(comic ? it.chapters[pr.ch]?.name || '' : it.caps[pr.ch]?.t || '') : 'Leer gratis';
   const lista = comic
     ? o.episodios.map((e, i) => { const c = it?.chapters[i]; return `<li><button data-ch="${i}" class="${c?.read ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(e.t)}</span><small>${e.paginas.length} págs${c?.read ? ' · leído' : ''}</small></button></li>`; }).join('')
@@ -139,11 +140,13 @@ async function vObra(id) {
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${lista ? `<ul class="chs">${lista}</ul>` : ''}
+    ${comic && faltan ? `<div class="row" style="margin-top:16px"><button data-todo>Descargar todo para leer sin conexión</button></div>` : ''}
     <p class="lic">${comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, Wikimedia Commons).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
+  view.querySelector('[data-todo]')?.addEventListener('click', () => bajarTodo(id));
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
 }
 
@@ -226,28 +229,72 @@ export function apoyar(o) {
   });
 }
 
+/* Cómics del catálogo: cada episodio se baja al abrirlo (y el siguiente mientras lees). Los marcados
+   `web` no van dentro del APK: en Android se leen de la web. */
+const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
+const bajando = new Map();
+function bajarEpisodio(it, i, prog) {
+  const c = it.chapters[i]; if (!c?.falta) return Promise.resolve(true);
+  let b = bajando.get(c.id);
+  if (!b) {
+    b = { avisos: new Set() };
+    b.fin = traerEpisodio(it, i, x => b.avisos.forEach(f => f(x))).finally(() => bajando.delete(c.id));
+    bajando.set(c.id, b);
+  }
+  if (prog) b.avisos.add(prog);
+  return b.fin;
+}
+async function traerEpisodio(it, i, prog) {
+  const c = it.chapters[i], e = obra(it.obra)?.episodios?.[i];
+  if (!e) throw new Error('No existe');
+  let n = 0;
+  const blobs = await Promise.all(e.paginas.map(async u => {
+    const r = await fetch((e.web ? WEB : '') + u); if (!r.ok) throw new Error('red');
+    const b = await r.blob(); prog(++n / e.paginas.length); return b;
+  }));
+  await DB.putBlobs(blobs.map((b, k) => [c.id + ':' + k, b]));
+  // la lista se pudo recargar mientras bajaba: guardar sobre la copia vigente para no pisar el progreso
+  const vivo = items.find(x => x.id === it.id);
+  if (!vivo) { await DB.delPrefix(c.id + ':'); return false; }
+  for (const x of new Set([it, vivo])) { const cc = x.chapters.find(y => y.id === c.id); if (cc) { delete cc.falta; cc.count = blobs.length; } }
+  await DB.put(vivo);
+  return true;
+}
+function precargar(it, i) { if (it.chapters[i]?.falta && navigator.onLine) bajarEpisodio(it, i).catch(() => {}); }
+async function bajarTodo(id) {
+  const it = await asegurarObra(id);
+  const faltan = it.chapters.map((c, i) => c.falta ? i : -1).filter(i => i >= 0);
+  let seguir = true;
+  const m = openModal(`<h2>Descargando ${esc(it.titulo)}</h2><p class="meta" data-n></p><div class="pbar"><i style="width:2%"></i></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-c>Detener</button></div>`, { onClose: () => { seguir = false; } });
+  m.querySelector('[data-c]').onclick = closeModal;
+  try {
+    for (let k = 0; k < faltan.length && seguir; k++) {
+      m.querySelector('[data-n]').textContent = `Episodio ${k + 1} de ${faltan.length}`;
+      await bajarEpisodio(it, faltan[k], x => { const b = seguir && m.querySelector('.pbar i'); if (b) b.style.width = Math.round((k + x) / faltan.length * 100) + '%'; });
+    }
+    if (seguir) { closeModal(); toast('Listo: ya puedes leerlo todo sin conexión'); }
+    else toast('Descarga detenida. Lo que ya bajó queda guardado');
+  } catch (e) { if (seguir) closeModal(); toast(e?.name === 'QuotaExceededError' ? 'No hay espacio suficiente en el dispositivo' : 'No se pudo descargar. Revisa tu conexión.'); }
+  if (location.hash === '#/obra/' + id) vObra(id);
+}
+async function asegurarComic(o) {
+  const id = 'cat-' + o.id;
+  let it = items.find(i => i.id === id) || await DB.item(id);
+  const nuevo = !it;
+  if (nuevo) it = { id, tipo: 'comic', origen: 'catalogo', titulo: o.titulo, kind: 'comic', mode: 'vertical', dir: 'ltr', chapters: [], progress: { ch: 0, page: 0, started: false }, created: Date.now(), updated: Date.now(), obra: o.id, idioma: o.idioma || 'es', creador: o.creador || null, portada: o.portada, autor: o.autor };
+  // episodios que se agregaron al catálogo después de que la persona empezó a leer
+  const antes = it.chapters.length;
+  for (let i = antes; i < o.episodios.length; i++) it.chapters.push({ id: `${id}~${i}`, name: o.episodios[i].t, count: o.episodios[i].paginas.length, read: false, falta: true });
+  if (nuevo || it.chapters.length > antes) { await DB.put(it); persistir(); await cargarItems(); it = items.find(i => i.id === id) || it; }
+  return it;
+}
 async function asegurarObra(id) {
+  const o = obra(id);
+  if (o?.tipo === 'comic') return asegurarComic(o);
   let it = items.find(i => i.id === 'cat-' + id) || await DB.item('cat-' + id);
   if (it) return it;
-  const o = obra(id); if (!o) throw new Error('No existe');
-  const m = openModal(`<h2>Preparando ${o.tipo === 'comic' ? 'el cómic' : 'el libro'}…</h2><p class="meta">${esc(o.titulo)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:${o.tipo === 'comic' ? 2 : 30}%"></i></div>`);
-  if (o.tipo === 'comic') {
-    try {
-      const total = o.episodios.reduce((a, e) => a + e.paginas.length, 0); let n = 0;
-      const chs = [];
-      for (const e of o.episodios) {
-        const pages = [];
-        for (const u of e.paginas) {
-          const r = await fetch(u); if (!r.ok) throw new Error('red');
-          pages.push({ name: u, blob: await r.blob() }); n++;
-          m.querySelector('.pbar i').style.width = Math.round(n / total * 100) + '%';
-        }
-        chs.push({ name: e.t, pages });
-      }
-      it = await imp.guardarComic(chs, { titulo: o.titulo, origen: 'catalogo', extra: { id: 'cat-' + id, obra: id, idioma: o.idioma || 'es', creador: o.creador || null, portada: o.portada, autor: o.autor, kind: 'comic', dir: 'ltr', mode: 'vertical' } });
-      closeModal(); await cargarItems(); return it;
-    } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
-  }
+  if (!o) throw new Error('No existe');
+  const m = openModal(`<h2>Preparando el libro…</h2><p class="meta">${esc(o.titulo)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:30%"></i></div>`);
   try {
     const r = await fetch(o.archivo); if (!r.ok) throw new Error('red');
     const d = await r.json();
@@ -551,7 +598,7 @@ function vPerfil() {
 function creditos() {
   openModal(`<h2>Créditos y licencias</h2><div class="help">
     <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg (vía GITenberg), adaptados para leer en pantalla.</p>
-    <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de México de la comunidad de Pepper&Carrot. Imágenes reducidas para el celular.</p>
+    <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Imágenes reducidas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
     <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License).</p>
