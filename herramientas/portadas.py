@@ -64,7 +64,7 @@ def main():
     for o in cat['obras']:
         k = o['id']
         src = os.path.join(imgdir, k + '.jpg')
-        if not os.path.exists(src) or (k not in meta and k != 'pepper-carrot'): continue
+        if not os.path.exists(src) or (k not in meta and o['tipo'] != 'comic'): continue
         im = componer(Image.open(src), o, foco.get(k, [0.5, 0.35]))
         im.save(os.path.join(out, k + '.jpg'), quality=84, progressive=True)
         o['portada'] = f"data/portadas/{k}.jpg"

@@ -10,6 +10,9 @@ rmSync(www + '/vendor/tesseract', { recursive: true, force: true });
 rmSync(www + '/vendor/bergamot', { recursive: true, force: true });
 // versiones en otros idiomas: la app las lee de la web (no engordan el APK)
 rmSync(www + '/data/comics/pepper-carrot/en', { recursive: true, force: true });
+// episodios marcados `web` en el catálogo: igual, se bajan de la web al abrirlos
+for (const o of JSON.parse(readFileSync(www + '/data/catalogo.json', 'utf8')).obras)
+  for (const e of o.episodios || []) if (e.web) for (const p of e.paginas) rmSync(www + '/' + p, { force: true });
 // Anuncios reales solo cuando se pide (build para Google Play): ADS_REALES=1
 if (process.env.ADS_REALES === '1') {
   const f = www + '/js/ads.js';
