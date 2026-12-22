@@ -36,9 +36,21 @@ Una obra del catálogo puede llevar `apoyo` en `data/catalogo.json`. Si lo tiene
 
 Todos los campos son opcionales. `llave` es una llave Bre-B, que se paga desde Nequi, Daviplata o cualquier banco. El aporte va directo al creador: Pa'leer no cobra comisión, no procesa pagos y no guarda saldos.
 
+## Comprar los cómics
+
+Si un autor vende sus cómics por su cuenta, su ficha en `catalogo.creadores` puede llevar `venta`. El botón sale en su página y al terminar cada capítulo de sus cómics:
+
+```json
+"venta": { "enlace": "https://wa.me/57...", "tipo": "fisico", "nota": "Texto opcional" }
+```
+
+- `enlace` (obligatorio, con `https://`): Instagram, WhatsApp o la tienda del autor. Se abre fuera de la app: Pa'leer no cobra, no procesa el pago ni recibe comisión.
+- `tipo`: `"fisico"` si lo que vende ahí son cómics impresos, `"digital"` si vende PDF u otros archivos. **En Android solo sale con `"fisico"`**: la [política de pagos de Google Play](https://support.google.com/googleplay/android-developer/answer/9858738) no deja enlazar a compras digitales por fuera. Si el enlace vende las dos cosas, usa `"digital"`. En la web salen ambos.
+- Una obra puede tener su propio `venta`, que en el fin de capítulo reemplaza al del autor.
+
 ## Creadores
 
-Los creadores van en `catalogo.creadores` (`id`, `nombre`, `pais`, `bio`, `foto`, `redes`, `apoyo`). Una obra se enlaza con `"creador": "<id>"` y `"origen": "creador"` para salir en la fila «Creadores latinos». Si la obra no tiene `apoyo`, usa el del creador. Página: `#/creador/<id>`.
+Los creadores van en `catalogo.creadores` (`id`, `nombre`, `pais`, `bio`, `foto`, `redes`, `apoyo`, `venta`). Una obra se enlaza con `"creador": "<id>"` y `"origen": "creador"` para salir en la fila «Creadores latinos». Si la obra no tiene `apoyo`, usa el del creador. Página: `#/creador/<id>`.
 
 ## App de Android
 

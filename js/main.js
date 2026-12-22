@@ -11,6 +11,7 @@ import * as nube from './nube.js';
 import { icono } from './iconos.js';
 import { revisar as revisarBloqueo } from './antibloqueo.js';
 import { buscar } from './buscar.js';
+import { botonVenta, avisoVenta } from './venta.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -26,7 +27,9 @@ async function cargarCatalogo() {
 const propios = () => items.filter(i => i.origen === 'propio');
 const obra = id => catalogo.obras.find(o => o.id === id);
 // las obras del catálogo pueden traer otras versiones oficiales (p. ej. Pepper&Carrot en inglés)
-const abrirComic = (it, ch, page, op) => { if (it.obra) it.versiones = obra(it.obra)?.versiones || null; return abrirComicBase(it, ch, page, { ...op, bajar: it.obra ? bajarEpisodio : null, precargar: it.obra ? precargar : null }); };
+const abrirComic = (it, ch, page, op) => { if (it.obra) it.versiones = obra(it.obra)?.versiones || null; return abrirComicBase(it, ch, page, { ...op, bajar: it.obra ? bajarEpisodio : null, precargar: it.obra ? precargar : null, ...ventaDe(it) }); };
+// dónde vende sus cómics el autor de una obra del catálogo (la obra puede tener su propio enlace)
+const ventaDe = it => { const o = it.obra && obra(it.obra), c = creador(o?.creador); return { venta: o?.venta || c?.venta || null, autor: c?.nombre || o?.autor }; };
 
 async function portada(it) {
   if (it.portada) return it.portada;
@@ -202,8 +205,9 @@ function vCreador(id) {
     <div class="crh"><div class="av">${c.foto ? `<img src="${esc(c.foto)}" alt="">` : esc((c.nombre || '?')[0])}</div><div>
       <span class="kind">Creador · ${esc(c.pais || '')}</span><h1>${esc(c.nombre)}</h1>
       ${c.bio ? `<p class="syn" style="margin:6px 0 12px">${esc(c.bio)}</p>` : ''}
-      <div class="row">${c.apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar a ${esc(c.nombre)}</button>` : ''}
+      <div class="row">${botonVenta(c.venta)}${c.apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar a ${esc(c.nombre)}</button>` : ''}
       ${redes.map(([r, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><button class="ghost">${esc(r[0].toUpperCase() + r.slice(1))}</button></a>`).join('')}</div>
+      ${avisoVenta(c.venta, c.nombre)}
     </div></div>
     <section class="shelf"><div class="sh"><h2>Sus obras en Pa'leer</h2><small class="meta">${plural(suyas.length, 'obra')}</small></div>
     <div class="grid">${suyas.map(o => tarjetaObra(o)).join('')}</div></section>
