@@ -22,7 +22,7 @@ def lineas(d, txt, f, maxw):
 for o in cat['obras']:
     k = o['id']
     src = os.path.join(imgdir, k + '.jpg')
-    if not os.path.exists(src) or (k not in meta and k != 'pepper-carrot'): continue
+    if not os.path.exists(src) or (k not in meta and o['tipo'] != 'comic'): continue
     im = Image.open(src).convert('RGB')
     fx, fy = foco.get(k, [0.5, 0.35])
     s = max(W / im.width, H / im.height)

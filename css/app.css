@@ -104,7 +104,7 @@ main{outline:none;padding-bottom:64px}
 .chs{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:8px;max-width:900px}
 .chs button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border-radius:12px;min-height:58px;padding:0 18px;text-align:start;font-weight:500}
 .chs button:hover{background:var(--card2)}
-.chs small{color:var(--mute);font-size:13px;white-space:nowrap}
+.chs small{flex:none;color:var(--mute);font-size:13px;white-space:nowrap}
 .chs .rd span{color:var(--mute)}
 .chs .now span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-inline-end:10px}
 .lic{margin-top:28px;font-size:14px;color:var(--mute);max-width:70ch}
