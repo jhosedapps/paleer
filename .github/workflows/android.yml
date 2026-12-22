@@ -7,6 +7,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,3 +22,11 @@ jobs:
         with:
           name: paleer-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      # Descarga directa para el celular (sin ZIP ni cuenta). Solo al lanzarlo a mano.
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk paleer-prueba.apk
+          gh release create "prueba-${{ github.run_number }}" paleer-prueba.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Pa'leer, versión de prueba ${{ github.run_number }}" --notes "Solo para pruebas. Anuncios en modo de prueba."
