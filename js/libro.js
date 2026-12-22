@@ -62,10 +62,10 @@ async function cargarCap(ch, p = 0) {
   const c = it.caps[ch];
   const ult = ch >= it.caps.length - 1;
   const num = /^cap[ií]tulo/i.test(c.t) ? `${ch + 1} de ${it.caps.length}` : `Capítulo ${ch + 1} de ${it.caps.length}`;
-  const rs = stats.resumen();
+  const dr = stats.rachas().conHoy;
   tx.innerHTML = `<h2 class="cht" data-num="${esc(num)}">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
     <div class="chend" data-fin><h3>${ult ? '¡Terminaste el libro!' : 'Capítulo terminado'}</h3>
-    <div class="chst"><span><b>${rs.racha || 1}</b>${(rs.racha || 1) === 1 ? 'día de racha' : 'días de racha'}</span><span><b>${Math.round((ch + 1) / it.caps.length * 100)}%</b>del libro</span></div>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+    <div class="chst"><span><b>${dr}</b>${dr === 1 ? 'día de racha' : 'días de racha'}</span><span><b>${Math.round((ch + 1) / it.caps.length * 100)}%</b>del libro</span></div>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
   idiomaLibro(it);
   const prim = tx.children[1];
   const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');

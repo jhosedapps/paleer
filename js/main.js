@@ -23,6 +23,7 @@ async function cargarItems() { items = await DB.items(); items.sort((a, b) => (b
 async function cargarCatalogo() {
   try { const r = await fetch('data/catalogo.json', { cache: 'no-cache' }); catalogo = await r.json(); }
   catch { try { const r = await fetch('data/catalogo.json'); catalogo = await r.json(); } catch {} }
+  stats.usarCatalogo(catalogo.obras); avisarInsignias();
 }
 const propios = () => items.filter(i => i.origen === 'propio');
 const obra = id => catalogo.obras.find(o => o.id === id);
@@ -592,17 +593,29 @@ function enviarOpinion() {
 
 /* ---------- Perfil ---------- */
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+/* Al salir del lector se avisa si se ganó una insignia */
+function avisarInsignias() {
+  const n = stats.insigniasNuevas(); if (!n.length) return;
+  toast(n.length === 1 ? `¡Nueva insignia: ${n[0].t}!` : `¡Ganaste ${n.length} insignias! Míralas en tu Perfil`);
+}
+addEventListener('paleer:lector', e => { if (!e.detail) setTimeout(avisarInsignias, 500); });
 function vPerfil() {
   const r = stats.resumen(), anio = new Date().getFullYear();
   const top = r.obras.slice(0, 3);
-  const insignias = [
-    ['libro', 'Primer capítulo', r.caps >= 1], ['llama', 'Racha de 3 días', r.racha >= 3], ['reloj', '1 hora leyendo', r.total >= 3600],
-    ['bandera', 'Primer libro terminado', r.terminados >= 1], ['mundo', 'Explorador latino', Object.values(r.obras).some(o => ['cuentos-quiroga', 'martin-fierro', 'tradiciones-peruanas', 'azul', 'edad-de-oro', 'facundo', 'sab'].includes((o.id || '').replace('cat-', '')))], ['biblioteca', '5 obras', r.obras.length >= 5]];
+  const ra = stats.rachas();
+  const ins = stats.insignias(), ganadas = ins.filter(b => b.hecho).length;
+  const avisoRacha = !ra.racha ? 'Lee algo hoy y empieza tu racha.' : ra.leyoHoy ? 'Ya leíste hoy. Vuelve mañana para seguirla.' : 'Lee algo hoy para no perderla.';
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Perfil</h1></div>
+    <section class="racha ${ra.leyoHoy ? 'on' : ''}">
+      <div class="rtop"><span class="rfuego">${icono('llama')}</span><div><b>${plural(ra.racha, 'día')} de racha</b><span>${avisoRacha}</span></div></div>
+      <div class="rsem">${ra.semana.map((d, i) => `<div class="${d.leido ? 'ok' : ''} ${d.hoy ? 'hoy' : ''}" role="img" aria-label="${DIAS[i]}${d.hoy ? ' (hoy)' : ''}: ${d.leido ? 'leíste' : d.futuro || d.hoy ? 'pendiente' : 'sin leer'}"><small>${d.l}</small><i>${d.leido ? icono('check') : ''}</i></div>`).join('')}</div>
+      ${ra.mejor ? `<small class="rmejor">Tu mejor racha: ${plural(ra.mejor, 'día')}</small>` : ''}
+    </section>
     <div class="stats">
       <div class="stat"><b>${stats.fmtTiempo(r.total)}</b><span>leyendo en total</span></div>
-      <div class="stat"><b>${r.racha}</b><span>${r.racha === 1 ? 'día seguido' : 'días seguidos'}</span></div>
+      <div class="stat"><b>${ra.dias}</b><span>${ra.dias === 1 ? 'día de lectura' : 'días de lectura'}</span></div>
       <div class="stat"><b>${r.caps}</b><span>capítulos terminados</span></div>
       <div class="stat"><b>${r.terminados}</b><span>obras terminadas</span></div>
     </div>
@@ -613,8 +626,8 @@ function vPerfil() {
         <div class="wgrid">${top.map((o, k) => `<div><small style="opacity:.75">#${k + 1} de tu año</small><b style="display:block;font-size:18px;margin-top:4px">${esc(o.titulo)}</b><small style="opacity:.75">${stats.fmtTiempo(o.seg)}</small></div>`).join('')}</div>`
       : `<h2 style="margin:10px 0 10px">Tu resumen del año se arma solo</h2><p>Mientras más leas, más completo queda: tus horas de lectura, tus obras favoritas y tu mejor mes. Se queda en tu dispositivo.</p><a href="#/explorar"><button class="pri" style="background:#fff;color:#2a1d63">Empezar a leer</button></a>`}
     </section>
-    <h2 style="font-size:22px;margin-top:30px">Insignias</h2>
-    <div class="badges">${insignias.map(([i, t, on]) => `<div class="bdg ${on ? 'on' : ''}"><i>${icono(i)}</i><span>${t}</span></div>`).join('')}</div>
+    <div class="insh"><h2>Insignias</h2><small class="meta">${ganadas} de ${ins.length}</small></div>
+    <div class="badges">${ins.map(b => `<div class="bdg ${b.hecho ? 'on' : ''}"><i>${icono(b.ico)}</i><b>${b.t}</b><small>${b.d}</small>${b.hecho ? '<em>Lograda</em>' : `<div class="pbar"><span style="width:${Math.round(b.v / b.meta * 100)}%"></span></div>${b.meta > 1 ? `<em>${b.fmt ? b.fmt(b.v) + ' de ' + b.fmt(b.meta) : b.v + ' de ' + b.meta}</em>` : ''}`}</div>`).join('')}</div>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
     <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="creador">¿Eres creador? Publica tu obra</button><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
