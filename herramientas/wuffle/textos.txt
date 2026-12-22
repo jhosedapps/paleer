@@ -1,0 +1,154 @@
+# pagina+viñeta | un texto por globo, en el orden que da leer.py ("-" = no tocar)
+007a|¡No olvides cortar el pasto!|Ya… voy… zzz
+007d|¡Guau! ¡Qué rápido!
+009b|Listo, señora.|Gracias, cielo.
+009c|Ay, no hace falta, señora. Guarde su dinero.
+009d|Bueno, más para mí.
+012a|Gracias por el trabajo, Wuffle y Puipui. Tengan galletas.|¡Uy, gracias, Foxxo!
+012b|Ejem… Ya que se las comieron, les tengo otro trabajo.
+012c|Panadería de jengibre Foxxo. Especial de San Valentín: ¡¡5% de descuento para todos!!
+013d|Me cansé. Vámonos a casa.
+015a|¡Mi carro quedó destruido! ¡Tienen que arreglarlo, por favor!
+015b|¡Rápido! ¡Corran! ¡Más rápido!
+015c|*jijiji* ¡Ahí está!|¡¿Qué?!
+015d|Jejeje, ¡inocentes los dos!|¡Eso no da risa!
+016a|Oye, Foxxo, ya te arreglé el carro.
+016b|¡Inocentes!
+018a|¡Guau! ¡Gracias por ayudar! Wuffle y Puipui, ¡gran trabajo!|¡Cuando quieras, Foxxo!
+018b|Ah, nada mejor que un trabajador gratis. ¡Se va a vender todo!
+018c|Al otro día|¡Aaaaah! ¡Los estantes están vacíos! ¡¿Dónde están los huevos?!
+018d|Tranquilo, Foxxo. Puipui me contó que es Pascua. ¡Solo escondimos los huevos para que los clientes los busquen!
+019b|¡Hola, niños!
+019c|¡¡Huevos!!|¡Feliz Pas-
+019d|…cua.|¡Bájenme!
+021a|Hola, tía Pinky. ¿En qué le ayudo?|Hola, cielo. Qué rápido, como siempre.
+021b|Quiero que me arregles este ventilador.|¿Este? Si quedó bueno cuando lo arreglé.
+021c|Quedó demasiado bueno…
+022a|Muy bien, Puipui. Para arreglar algo, primero hay que saber dónde está roto.
+022b|Sigue con eso, que yo voy a hacer unos waffles.
+022d|¡Ahora sí sé dónde está roto!
+023a|Ya casi es el Día de la Madre. ¿No vas a llamar a tu mamá?|Este año no. Me dijo que tranquilo, que va a estar muy ocupada para contestar.
+023b|¿Y por qué no le escribes una carta?
+023c|¡Tienes razón! ¡Gracias, Puipui!
+023d|Al otro día|En serio, ya para…
+024a|¿Entonces todas estas cartas son para la señora Welwulf, señor Wuffle?|Sí, Chuck. Espero que no sea mucha molestia.
+024b|¡Para nada, señor Wuffle! Deje que me estire un poco y le entrego sus cartas en un segundo.
+024d|¡Y listo!|G-gracias…
+025c|¡Por favor! ¡¿Crees que va a leer todas esas cartas en UN día?!|Jeje, perdón, amigo. Es que estoy muy emocionado…
+025d|¡Saludos, caballeros! Carta de la señora Welwulf para el señor Wuffle.|¡Sí!
+026a|No lo puedo creer. ¡Le escribiste una enciclopedia entera y ella te manda una sola tarjeta!
+026b|Bueno, no importa. Es una mujer muy ocupada.
+026d|Esto ya significa mucho para mí.
+027a|¡Bueno, a trabajar otra vez!|-|-|¿Puedo dormir una siesta antes?|No.
+028a|*bostezo* Gracias por acostarme, Joe.
+028b|Oye, Joe, ¿me lees un cuento para dormir?
+028c|«Los tres cerditos». Sí, joven amo.
+028d|…¡y el lobo sopló y voló la casa de palos en pedazos!
+029a|Ah, ¿están pescando? Se ve divertido. ¿Puedo?|Claro, yo te enseño a pescar.
+029b|Primero necesitas un palo largo.|…Ok.|Luego le amarras este hilo al palo. ¡Y listo, a pescar!
+029c|¿De verdad crees que puede?|Seguro que sí. Dale una oportunidad, Puipui.
+029d|Mmm… ¿Cómo era que se hacía?
+030d|¡Buaaa! ¡Esto no es divertido!
+031a|¡Ey, ey! ¡Agarré uno! ¡Un pez!
+031b|¡Pues jala más fuerte, zorro consentido!|¡Tú puedes, Foxxo!
+031c|¡Aaah!
+031d|¡Es muy fuerte! ¡Debe ser un pez gigante!
+032a|No estés triste, Foxxo. Toma, usa la mía.
+032b|¡Epa, epa! ¡Creo que agarré uno grande!
+032d|¡Guau! ¡Lo logré! ¡Lo logré! ¡Soy el mejor pescador del mundo!
+033b|Lo siento mucho, señora. Se nos acabaron las bolsas.
+033c|Tranquila, querida. Yo me las arreglo.
+034a|Gracias por ver GGB Noticias. Buenas noches.
+034b|A continuación: «Pesadilla en la calle Jengibre».
+034c|¡Aaaaaah!
+034d|Esperamos que les haya gustado la película de hoy. ¡Dulces sueños!
+035a|Ya no tengas miedo, Wuffle. Es solo una película tonta. No es real. *bostezo*|Tienes razón, Puipui. *suspiro* Buenas noches.
+036a|A la mañana siguiente|Aaah…|¡Qué mañana tan hermosa!
+036d|Gracias por hacer guardia anoche, Puipui.|Uuugh…
+037a|…Ay, cómo quisiera que estuvieras aquí, mi querido Brócoli…
+037b|¿Es su esposo, tía Pinky?|Sí, querido. No lo conociste, ¿verdad?
+037c|No lo conocí, pero seguro que era un gran hombre.
+037d|Lo ES, querido. Estamos chateando ahora mismo.|¡Vivito y coleando, hijo! ¡Je, je, je!
+038a|A Brócoli, mi esposo, a veces le toca ir a trabajar a la ciudad.|¿Así que ese es Wuffle? ¡Gracias por ayudar a mi esposa, hijo!
+038b|Con el PiñaPad podemos hablar cuando él no está en casa.|Guau…
+038c|Es muy delgado, ¿no? No me extrañaría que un grandote como tú lo rompiera. ¡Jojojo!
+039a|¡Lo siento mucho, tía Pinky! ¡Y-ya se lo arreglo!
+039b|No pasa nada, querido. Voy a ver si me lo cambian por uno nuevo.
+039c|Ay, Wuffle… No tiene arreglo, pero lo sigues intentando para alegrarme.|Ay, no…
+039d|No quedó exactamente igual, pero espero que no le moleste…|¿Problemas de conexión, amor?
+040a|¿Así que Wuffle convierte un PiñaPad en un monitor holográfico?|Sí, joven amo.
+040b|¡Brillante! ¡Joe, rompe algo y haré que él lo mejore!
+040c|¡Empecemos con ese televisor!
+040d|Hay que dejarle ALGO para arreglar, ¿sabes?
+041a|¡Hola, Wuffle! Soy Foxxo. Ven a arreglar mi televisor. ¡Gracias!
+041b|¡Aaah! ¿Qué pas-|¡No hay tiempo de explicar! ¡Déjalo como el viejo!
+041c|Aah, ¿será un televisor 3D? ¿O un holograma como el PiñaPad de la tía Pinky?
+041d|¡Aquí tienes, Foxxo! ¡Funciona igualito que los viejos!
+043a|¡Hola, Wuffle! ¡Hola, Puipui!|¡Hola, Debbita! ¡Cuánto tiempo!
+043b|Acabo de volver de un viaje de zanahorias, ¡y les traje recuerdos!|¡Sí! ¡Recuerdos!
+043c|Una zanahoria fuerte, hermosa y de primera para ti, Wuffle.|Eh… gracias.
+043d|Y una zanahoria gordita, puntiaguda y rara para Puipui.
+044a|¡Viva! ¡Por fin en casa!|¡Qué bueno tenerte de vuelta!
+044b|Oye, Wuffle, ¿me pones esas zanahorias en la bodega, por favor?|¡Claro, Debbita!|Yo me quedo aquí.
+044c|Eh… ¿Deb?
+044d|Creo que ya no caben más zanahorias…|¡Uy, uy, uy!
+045a|¡Espera, Wuffle! Déjame a mí.|Yo te arreglo la bode-
+045b|Dame una zanahoria. ¡El maestro Puipui les va a enseñar cómo se hace!
+045c|Mira y aprende…
+046d|¡Buaaaaa! ¡Zanahorias otra vez, no!
+047a|¡Gracias por dejarme quedar en su casa, chicos!|Tranquila, Deb.|Perdón por volar tu casa…
+047b|B-bueno, te preparé una cama…|¡Ay, no hacía falta! Ya me hice una cama de paja.
+047c|No te preocupes. Ya me hice una pijama de paja.|Bueno, te puedo prestar mi pijama…
+047d|Mañana es un gran día, así que mejor a dormir. ¡Buenas noches!
+048a|-
+048b|-
+048c|¡Nooooo! ¡Mi colección de zanahorias!
+048d|Perdón, Deb. Creo que tiene una pesadilla…|¡P-perdón! ¡Fue sin querer! ¡P-perdóname!|¡Jeje, ustedes sí que son interesantes!
+049a|¿Estás bien, Puipui? No te ves muy bien…|¡Listo! ¡Vamos a construir esta casa juntos!
+049b|Jeje, no me sorprende. Descansa un rato, amigo.|La verdad, no… Creo que no dormí bien.|Sí, nosotros nos encargamos.|¿En serio? Gracias…
+049d|Esa noche|Genial. Ahora no puedo dormir.
+050a|¡Wuffle, despierta! ¡Puipui no está!|¡¿Qué?!
+050b|¡Puipui!
+050c|¡Puipui!
+050d|¡Puipui!|Eh… ¿Deb?
+051a|¡¡¡Puipui!!!
+051b|Así que aquí estuvo anoche…|Seguro quiso ayudarnos mientras dormíamos.
+051c|Lástima que leyó los planos al revés…|¡Yo creo que quedó increíble! ¡Gracias, Puipui!|-
+052a|Qué casa tan original te quedó, Debbita.|¡Gracias a todos por venir a estrenar mi casa!|¡Yo quiero una casa al revés como esa!
+052b|*uf, uf* ¡Perdón por llegar tarde, Debbita! Aquí están tus zanahorias.|¡Señora Hazel! ¡Gracias por venir!|Y los pasteles de zanahoria los tienen los niños.
+052c|Deben estar deliciosos, señora Hazel. ¡Mire a los niños!
+054a|Nate, ¿puedes llevarle esto a la tía Pinky?
+054b|Parece que lo espera con ansias. Ten mucho cuidado, ¿sí?|O-ok.
+054c|Eh, ¿Matti? ¿M-me ayudas un poquito?
+054d|Creo que lo empaqué demasiado…|¡Nathaniel!
+055a|¡Su paquete, señora!|¡Uy! Ya voy, querido.
+055b|¡Por fin llegó! ¡Llevo meses esperando y por fin está aquí!
+055d|¡¿Qué es esto?!|Su paquete, señora. Lo siento mucho…
+056a|¡Por fin llegó, amor!|¡Genial! ¡Quiero ver!
+056b|¡Contempla la edición limitada de «Guerra de Hombres Lobo»! ¡Firmada por el creador del juego y con figura!
+056c|Con esto, mi escritorio está completo. ¡Jojojo!|-|¡Qué chévere, querida!
+057a|Bienvenido a Guerra de Hombres Lobo Online. Diviértete.
+057b|30 minutos después|Perdiste.
+057c|5 horas después|Perdiste.|¡¿Qué?! ¡¿Otra vez?! ¡¿Quién es ese PNKY31415?!
+057d|Jujuju… Novato.
+059a|-|¡Estoy cansado!|¡Ya casi llegamos!|¡Yupi!|Falta poquito, señora Hazel.
+059b|¡Miren! ¡Llegamos justo a tiempo!
+060a|¡Feliz Año Nuevo a todos!
+061a|Aah… ¡Brisa de invierno!
+061b|¡Ya empieza a hacer frío!
+061c|¡Vamos, Puipui!|¡Hora del calentamiento matutino!
+061d|No.
+062a|¡Nieve!
+062b|¡Nieve!|-
+062c|¡Nieve!|¡Nieve!
+063c|¡La comida está lista!
+064a|¡Perdón, tía Pinky!
+064b|¡Lo siento mucho, señora Hazel!
+064c|¡Lo siento muchísimo, a todos!
+064d|Muy bien, Joe. ¡Asegúrate de grabar mi tiro perfecto!
+065a|En sus marcas… listos…
+065c|¡¡¡Va!!!
+065d|¡Qué tiro tan increíble! Joe, ¡¿lo viste?!
+066c|¡Muy bien! ¡Ahora llévame hasta allá!
+067a|Y el pobre erizo, a cocinar solo… ¡¿Dónde se metió Wuffle?! *refunfuña*
+067c|¡¡Wuffle!!|Por fin paró…|¿Guerra de nieve? ¡Me apunto!
