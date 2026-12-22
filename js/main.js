@@ -12,6 +12,7 @@ import { icono } from './iconos.js';
 import { revisar as revisarBloqueo } from './antibloqueo.js';
 import { buscar } from './buscar.js';
 import { botonVenta, avisoVenta } from './venta.js';
+import * as copia from './copia.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -334,14 +335,15 @@ async function asegurarObra(id) {
   const o = obra(id);
   if (o?.tipo === 'comic') return asegurarComic(o);
   let it = items.find(i => i.id === 'cat-' + id) || await DB.item('cat-' + id);
-  if (it) return it;
+  if (it && !it.falta) return it;
   if (!o) throw new Error('No existe');
+  const previo = it; // vino de una copia de seguridad: ya tiene avance, falta el texto
   const m = openModal(`<h2>Preparando el libro…</h2><p class="meta">${esc(o.titulo)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:30%"></i></div>`);
   try {
     const r = await fetch(o.archivo); if (!r.ok) throw new Error('red');
     const d = await r.json();
     m.querySelector('.pbar i').style.width = '80%';
-    it = await imp.guardarLibro({ id: 'cat-' + id, titulo: o.titulo, autor: o.autor, caps: d.capitulos.map(c => ({ t: c.t, h: c.h })) }, null, 'Clásico', { origen: 'catalogo', item: { obra: id, creador: o.creador || null, portada: o.portada } });
+    it = await imp.guardarLibro({ id: 'cat-' + id, titulo: o.titulo, autor: o.autor, caps: d.capitulos.map((c, i) => ({ t: c.t, h: c.h, leido: previo?.caps[i]?.leido })) }, null, 'Clásico', { origen: 'catalogo', item: { obra: id, creador: o.creador || null, portada: o.portada, ...(previo && { progress: previo.progress.ch < d.capitulos.length ? previo.progress : { ch: 0, p: 0, started: false }, marks: previo.marks, pct: previo.pct, terminado: previo.terminado, created: previo.created }) } });
     closeModal(); await cargarItems(); return it;
   } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
 }
@@ -363,8 +365,10 @@ async function vBiblioteca() {
       <p class="meta">Abre tus archivos: PDF, EPUB, TXT, MOBI, AZW3, FB2, imágenes, carpetas o ZIP/CBZ. Pa'leer detecta si es manga (por páginas, de derecha a izquierda), manhwa (scroll vertical) o libro, y recuerda dónde ibas.</p>
       <div class="row" style="margin-top:22px"><button class="pri" data-add>Abrir mis archivos</button><a href="#/explorar"><button>Ver clásicos gratis</button></a></div>
       <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos son privados: se quedan en este dispositivo, nunca se suben a internet y no cuentan para ningún ranking.</span></div>
+      ${botonPorAbrir()}
     </div>${ilustracion()}</div></div>`;
     view.querySelector('[data-add]').onclick = () => abrirImportar();
+    view.querySelector('[data-falta]')?.addEventListener('click', verPorAbrir);
     return;
   }
   const lista = todos.filter(i => filtro === 'todo' || (filtro === 'comic' ? i.tipo === 'comic' : i.tipo === 'libro'));
@@ -376,10 +380,12 @@ async function vBiblioteca() {
       <div><small>Seguir leyendo</small><h1 style="font-size:clamp(26px,4vw,42px);margin:6px 0 8px">${esc(r.titulo)}</h1><p style="margin:0 0 14px">${esc(progreso(r).txt)}</p><button class="pri" data-cont>Continuar</button></div></div></section>` : ''}
     <div class="filt" id="filt"><button data-f="todo" class="${filtro === 'todo' ? 'on' : ''}">Todo · ${todos.length}</button><button data-f="comic" class="${filtro === 'comic' ? 'on' : ''}">Manga y cómic</button><button data-f="libro" class="${filtro === 'libro' ? 'on' : ''}">Libros</button></div>
     ${lista.length ? `<div class="grid">${lista.map(tarjetaItem).join('')}</div>` : '<p class="meta">Nada por aquí todavía.</p>'}
+    ${botonPorAbrir()}
     ${slot('biblioteca')}
-    <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos se quedan en este dispositivo. Si borras los datos del navegador o cambias de celular, tendrás que abrirlos otra vez.</span></div>
+    <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos se quedan en este dispositivo. Si borras los datos del navegador o cambias de celular, tendrás que abrirlos otra vez. Para no perder por dónde ibas, guarda una copia desde tu <a href="#/perfil">Perfil</a>.</span></div>
   </div>`;
   view.querySelector('[data-add]').onclick = () => abrirImportar();
+  view.querySelector('[data-falta]')?.addEventListener('click', verPorAbrir);
   $('#filt').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; store.set('filtro', filtro); vBiblioteca(); } };
   if (r) {
     view.querySelector('[data-cont]').onclick = () => abrirItem(r);
@@ -447,6 +453,7 @@ async function vItem(id) {
 }
 
 function abrirItem(it) {
+  if (it.obra) { leerObra(it.obra); return; }
   if (it.tipo === 'comic') { const p = it.progress || {}; abrirComic(it, p.started ? p.ch : 0, p.started ? p.page : 0, { onClose: alCerrar, onAsBook: x => convertir(x, 'libro') }); }
   else abrirLibro(it, { onClose: alCerrar, onAsComic: x => convertir(x, 'comic') });
 }
@@ -454,8 +461,8 @@ async function convertir(it, a) {
   const m = openModal(`<h2>${a === 'libro' ? 'Abriendo como libro…' : 'Abriendo como páginas…'}</h2><p class="meta" id="cvTxt">Un momento.</p><div class="pbar"><i id="cvBar"></i></div>`);
   try {
     const nuevo = await imp.convertirPDF(it, a, (f, t) => { m.querySelector('#cvBar').style.width = Math.round(f * 100) + '%'; if (t) m.querySelector('#cvTxt').textContent = t; });
-    closeModal(); olvidarPortada(it.id); await cargarItems();
-    pendiente = nuevo; location.hash = '#/item/' + nuevo.id;
+    await revisarCopia(); closeModal(); olvidarPortada(it.id); await cargarItems();
+    pendiente = items.find(i => i.id === nuevo.id) || nuevo; location.hash = '#/item/' + nuevo.id;
   } catch (e) { closeModal(); toast(e.message || 'No se pudo convertir'); }
 }
 async function alCerrar() { await cargarItems(); render(); }
@@ -514,7 +521,7 @@ async function guardarPend() {
       catch (e) { console.error(e); errores.push(f.name); }
     }
   } catch (e) { console.error(e); errores.push(e?.name === 'QuotaExceededError' ? 'No hay espacio suficiente en el dispositivo' : 'los archivos'); }
-  closeModal(); await cargarItems();
+  await revisarCopia(); closeModal(); await cargarItems();
   if (errores.length) toast(`No pude abrir: ${errores.join(', ')}`); else toast(destino ? 'Capítulos agregados' : 'Listo, ya está en tu biblioteca');
   const cuantos = (pend.caps.length ? 1 : 0) + pend.libros.length;
   if (destino) vItem(destino.id);
@@ -591,6 +598,60 @@ function enviarOpinion() {
   };
 }
 
+/* ---------- Copia de seguridad (js/copia.js) ---------- */
+/* Obra del catálogo que llega en una copia: aparece con su avance y se descarga al abrirla */
+async function obraDeCopia(o, c) {
+  if (o.tipo === 'comic') return asegurarComic(o);
+  return { id: 'cat-' + o.id, tipo: 'libro', origen: 'catalogo', titulo: o.titulo, autor: o.autor, formato: 'Clásico', caps: c.caps.map(({ t, n }) => ({ t, n })), progress: { ch: 0, p: 0, started: false }, marks: [], cover: false, src: false, created: Date.now(), updated: c.updated, obra: o.id, creador: o.creador || null, portada: o.portada, falta: true };
+}
+async function revisarCopia() {
+  try { if (await copia.revisarPendientes(catalogo, obraDeCopia)) await cargarItems(); } catch (e) { console.error(e); }
+}
+async function guardarCopia() {
+  try {
+    const r = await copia.guardarCopia(VERSION_APP);
+    if (r === 'descarga') toast('Copia guardada. Búscala en tus descargas');
+    else if (r) toast('Listo. Guarda bien ese archivo');
+  } catch (e) { console.error(e); toast('No se pudo guardar la copia'); }
+}
+async function recuperarCopia(file) {
+  let d; try { d = await copia.leerCopia(file); } catch (e) { toast(e.message); return; }
+  if (!catalogo.obras.length) { toast('Conéctate a internet para recuperar tu copia'); return; }
+  const f = d.creado ? new Date(d.creado) : null;
+  const partes = [plural(Object.keys(d.stats.dias).length, 'día') + ' de lectura', plural(Object.keys(d.stats.insignias).length, 'insignia'), plural(d.items.length, 'obra'), plural(d.notas.length, 'nota o subrayado', 'notas y subrayados')];
+  const m = openModal(`<h2>¿Recuperar esta copia?</h2>
+    <p class="meta">${f ? `Es del ${f.getDate()} de ${MESES[f.getMonth()]} de ${f.getFullYear()}. ` : ''}Trae ${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}.</p>
+    <p class="meta">No se borra nada de lo que ya tienes aquí: las dos cosas se juntan.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Recuperar</button></div>`);
+  m.querySelector('[data-c]').onclick = closeModal;
+  m.querySelector('[data-ok]').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Recuperando…';
+    try { await copia.recuperar(d, catalogo, obraDeCopia); }
+    catch (err) { console.error(err); closeModal(); toast('No se pudo recuperar todo. Intenta otra vez'); return; }
+    finally { await cargarItems(); }
+    closeModal(); if (location.hash === '#/perfil') vPerfil();
+    toast('Listo, recuperaste tu progreso');
+    if (copia.porAbrir().length) verPorAbrir();
+  };
+}
+function botonPorAbrir() {
+  const n = copia.porAbrir().length;
+  return n ? `<button class="falta" data-falta>${n === 1 ? 'Falta abrir 1 archivo de tu copia' : `Faltan por abrir ${n} archivos de tu copia`}. Ver ${n === 1 ? 'cuál' : 'cuáles'}</button>` : '';
+}
+function verPorAbrir() {
+  const l = copia.porAbrir();
+  const m = openModal(`<h2>${l.length === 1 ? 'Falta abrir un archivo' : 'Faltan por abrir estos archivos'}</h2>
+    <p class="meta">Tu avance está guardado. Abre el mismo archivo en Mi biblioteca y sigue donde ibas.</p>
+    <ul class="meta">${l.slice(0, 30).map(p => `<li>${esc(p.titulo)}</li>`).join('')}${l.length > 30 ? `<li>y ${l.length - 30} más</li>` : ''}</ul>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost" data-no>Ya no los necesito</button><button class="pri" data-ok>Entendido</button></div>`);
+  m.querySelector('[data-ok]').onclick = closeModal;
+  const no = m.querySelector('[data-no]');
+  no.onclick = async () => {
+    if (!no.dataset.seguro) { no.dataset.seguro = 1; no.textContent = '¿Seguro? Se borra su avance'; return; }
+    await copia.olvidarPorAbrir(); closeModal(); if (location.hash === '#/biblioteca') vBiblioteca();
+  };
+}
+
 /* ---------- Perfil ---------- */
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -628,6 +689,11 @@ function vPerfil() {
     </section>
     <div class="insh"><h2>Insignias</h2><small class="meta">${ganadas} de ${ins.length}</small></div>
     <div class="badges">${ins.map(b => `<div class="bdg ${b.hecho ? 'on' : ''}"><i>${icono(b.ico)}</i><b>${b.t}</b><small>${b.d}</small>${b.hecho ? '<em>Lograda</em>' : `<div class="pbar"><span style="width:${Math.round(b.v / b.meta * 100)}%"></span></div>${b.meta > 1 ? `<em>${b.fmt ? b.fmt(b.v) + ' de ' + b.fmt(b.meta) : b.v + ' de ' + b.meta}</em>` : ''}`}</div>`).join('')}</div>
+    <section class="setsec copia"><h3>Copia de seguridad</h3>
+      <p>Guarda en un archivo tu racha, insignias, notas, marcadores y por dónde ibas. Te sirve para cambiar de celular o pasar de la web a la app.</p>
+      <p>Tus propios libros y cómics no van en la copia porque pesan mucho. Guárdalos aparte: cuando los abras en el otro celular, siguen donde ibas.</p>
+      <div class="row"><button class="pri" data-copia="guardar">${icono('descargar')} Guardar copia</button><button data-copia="recuperar">${icono('subir')} Recuperar copia</button></div>
+      <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia"></section>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
     <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="creador">¿Eres creador? Publica tu obra</button><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
@@ -635,6 +701,9 @@ function vPerfil() {
   </div>`;
   conectar($('#ajL').parentElement, 'libro');
   conectar($('#ajC').parentElement, 'comic');
+  view.querySelector('[data-copia="guardar"]').onclick = guardarCopia;
+  view.querySelector('[data-copia="recuperar"]').onclick = () => $('#copiaF').click();
+  $('#copiaF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) recuperarCopia(f); };
   view.querySelector('[data-a="opinar"]').onclick = enviarOpinion;
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
@@ -643,7 +712,7 @@ function vPerfil() {
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
     if (a === 'ayuda') ayuda(); else if (a === 'guia') tour(); else if (a === 'creditos') creditos();
     else if (a === 'borrar') {
-      const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
+      const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer. Si quieres conservar tu progreso, guarda antes una copia de seguridad.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
       b.querySelector('[data-c]').onclick = closeModal;
       b.querySelector('[data-ok]').onclick = async () => { await DB.borrarTodo(); try { Object.keys(localStorage).filter(k => k.startsWith('paleer-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
     }
@@ -682,6 +751,7 @@ function ayuda() {
     <li><b>Abrir tus archivos</b><span>En Mi biblioteca toca «+ Abrir archivos» y elige tus PDF, EPUB, TXT, MOBI, AZW3, FB2, imágenes, carpetas o ZIP/CBZ.</span></li>
     <li><b>Manga y cómic</b><span>Toca los bordes o desliza para pasar página. Toca el centro para ver los controles. El manhwa se lee bajando.</span></li>
     <li><b>Libros</b><span>Mantén presionada una palabra para ver qué significa, subrayarla o dejar una nota. El ícono de marcador guarda dónde vas.</span></li>
+    <li><b>Cambiar de celular</b><span>En Perfil toca «Guardar copia» y pasa ese archivo al otro celular. Allá toca «Recuperar copia».</span></li>
     <li><b>PDF</b><span>Si el PDF es de dibujos se abre como manga. Si quieres leerlo como texto, toca «Abrir como libro».</span></li>
   </ol>
   <p style="margin:0"><b>Así conviene organizar una carpeta de manga:</b></p>
@@ -728,6 +798,7 @@ addEventListener('hashchange', render);
 
 (async () => {
   await Promise.all([cargarItems(), cargarCatalogo()]);
+  await revisarCopia();
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
     history.replaceState(null, '', propios().length ? '#/biblioteca' : '#/explorar');
   }

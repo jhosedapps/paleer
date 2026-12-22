@@ -56,6 +56,10 @@ Si un autor vende sus cómics por su cuenta, su ficha en `catalogo.creadores` pu
 
 Los creadores van en `catalogo.creadores` (`id`, `nombre`, `pais`, `bio`, `foto`, `redes`, `apoyo`, `venta`). Una obra se enlaza con `"creador": "<id>"` y `"origen": "creador"` para salir en la fila «Creadores latinos». Si la obra no tiene `apoyo`, usa el del creador. Página: `#/creador/<id>`.
 
+## Copia de seguridad
+
+`js/copia.js` guarda el progreso en un archivo JSON y lo recupera (botones en Perfil). Recuperar junta, nunca borra. Los archivos propios no van: se guarda su avance y se aplica cuando la persona los vuelve a abrir (se reconocen por título y capítulos). **Si guardas un dato nuevo en una obra, nota o estadística, agrégalo también en `resumir` o `limpiarNota` (`js/copia.js`) o en `limpiar` y `unir` (`js/stats.js`)**: lo que no está ahí no entra en la copia. Un cambio que las versiones viejas no puedan leer sube `FORMATO`.
+
 ## App de Android
 
 La app de Android es la misma web empaquetada con Capacitor (`appId` me.beltec.paleer). `npm run android` copia la web a `www/` y sincroniza; `npm run apk` arma un APK de prueba (necesita Android SDK y JDK 21). En GitHub, la acción «APK de prueba (Android)» lo arma sola y deja el APK para descargar. La voz alta usa la voz nativa de Android vía `js/tts-nativo.js`. Todavía sin anuncios ni firma para Google Play.

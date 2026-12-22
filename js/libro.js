@@ -386,7 +386,7 @@ function editarNota(n) {
     <textarea id="nTxt" rows="5" placeholder="Escribe lo que pensaste…" autofocus>${esc(n.nota)}</textarea>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-c>Cancelar</button><button class="pri" data-ok>Guardar</button></div>`);
   b.querySelector('[data-c]').onclick = closeModal;
-  b.querySelector('[data-ok]').onclick = async () => { n.nota = b.querySelector('#nTxt').value.trim(); await DB.putNota(n); recargarNotas(); closeModal(); toast('Nota guardada'); };
+  b.querySelector('[data-ok]').onclick = async () => { n.nota = b.querySelector('#nTxt').value.trim(); n.editada = Date.now(); await DB.putNota(n); recargarNotas(); closeModal(); toast('Nota guardada'); };
 }
 tx.addEventListener('click', e => {
   const nav = e.target.closest('[data-nav]');
