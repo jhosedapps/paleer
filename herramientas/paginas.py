@@ -99,7 +99,8 @@ def lista_capitulos(titulos):
 def parecidas(o):
     def puntos(x):
         return (3 * (x['autor'] == o['autor']) + 2 * (x['tipo'] == o['tipo']) + len(set(x['generos']) & set(o['generos'])) + (x['region'] == o['region']))
-    return sorted((x for x in cat['obras'] if x['id'] != o['id']), key=lambda x: -puntos(x))[:6]
+    propias = o.get('similares', [])  # primero las elegidas a mano en fichas.json
+    return sorted((x for x in cat['obras'] if x['id'] != o['id']), key=lambda x: (propias.index(x['id']) if x['id'] in propias else 9, -puntos(x)))[:6]
 
 
 def pagina(o):

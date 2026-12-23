@@ -1,6 +1,7 @@
-/* Comentarios por capítulo (solo obras del catálogo). */
+/* Comentarios por capítulo y en la ficha de la obra (solo obras del catálogo). */
 import { $, esc, toast, store, openSheet } from './util.js';
 import * as nube from './nube.js';
+import { dibujo } from './pandilla.js';
 
 const hace = f => {
   const s = (Date.now() - new Date(f)) / 1000;
@@ -8,6 +9,48 @@ const hace = f => {
   if (s < 86400) return `hace ${Math.floor(s / 3600)} h`; if (s < 2592000) return `hace ${Math.floor(s / 86400)} d`;
   return new Date(f).toLocaleDateString('es');
 };
+
+/* `donde`: capítulo, para la ficha · `tapa`: por qué va tapado, si no debe verse de entrada */
+const tarjeta = (c, yo, { donde = '', tapa = c.spoiler ? 'Spoiler: toca para ver' : '' } = {}) => `<div class="cm" data-id="${c.id}"><div class="cmh"><b>${esc(c.apodo)}</b><small>${donde ? esc(donde) + ' · ' : ''}${hace(c.creado)}</small>
+  ${c.autor === yo ? '<button class="ghost" data-c="borrar">Borrar</button>' : '<button class="ghost" data-c="reportar">Reportar</button>'}</div>
+  ${tapa ? `<button class="spo" data-c="ver">${tapa}</button><p hidden>${esc(c.texto)}</p>` : `<p>${esc(c.texto)}</p>`}</div>`;
+
+const alTocar = pintar => async e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const id = b.closest('[data-id]').dataset.id;
+  if (b.dataset.c === 'ver') { b.nextElementSibling.hidden = false; b.remove(); return; }
+  try {
+    if (b.dataset.c === 'borrar') { await nube.borrar(id); toast('Comentario borrado'); }
+    else { await nube.reportar(id); toast('Gracias, lo revisaremos'); b.remove(); return; }
+    pintar();
+  } catch (err) { toast(err.status === 409 ? 'Ya lo reportaste' : 'No se pudo. Intenta de nuevo'); }
+};
+
+/* En la ficha: los últimos de toda la obra. Solo se leen; se escriben al terminar cada capítulo.
+   `leido(cap)` dice si la persona ya pasó por ahí: lo de más adelante va tapado, porque puede contar la historia.
+   Se piden cuando la sección está por verse, para no gastar datos de quien no baja hasta ahí. */
+export function comentariosFicha(caja, { obra, quien, leido, nombreCap }) {
+  const aviso = t => `<div class="cmvacio">${dibujo(quien)}<p>${t}</p></div>`;
+  let todos = false;
+  const pintar = async () => {
+    let cs;
+    try { cs = await nube.comentariosDeObra(obra); }
+    catch { caja.innerHTML = aviso('Los comentarios necesitan internet. Cuando vuelva la conexión, aparecen aquí.'); return; }
+    if (!cs.length) { caja.innerHTML = aviso('Nadie ha comentado todavía. Al terminar un capítulo puedes dejar el primero.'); return; }
+    const yo = nube.miId(), tapado = c => c.autor !== yo && (c.spoiler || !leido(c.cap));
+    cs = [...cs.filter(c => !tapado(c)), ...cs.filter(tapado)]; // primero lo que se puede leer sin arruinar nada
+    const ver = () => {
+      caja.innerHTML = `<div class="cml">${(todos ? cs : cs.slice(0, 3)).map(c => tarjeta(c, yo, { donde: nombreCap(c.cap), tapa: !tapado(c) ? '' : c.spoiler ? 'Spoiler: toca para ver' : 'Habla de un capítulo que no has leído: toca para ver' })).join('')}</div>
+        ${!todos && cs.length > 3 ? `<button data-mas>Ver más comentarios (${cs.length - 3})</button>` : ''}`;
+      caja.querySelector('[data-mas]')?.addEventListener('click', () => { todos = true; ver(); });
+    };
+    ver();
+  };
+  caja.addEventListener('click', alTocar(pintar));
+  if (!('IntersectionObserver' in window)) { pintar(); return; }
+  const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); pintar(); } }, { rootMargin: '300px' });
+  o.observe(caja);
+}
 
 export function abrirComentarios(obra, cap, titulo) {
   const apodo = store.get('apodo', '');
@@ -23,22 +66,11 @@ export function abrirComentarios(obra, cap, titulo) {
   const pintar = async () => {
     try {
       const cs = await nube.comentarios(obra, cap), yo = nube.miId();
-      lista.innerHTML = cs.length ? cs.map(c => `<div class="cm" data-id="${c.id}"><div class="cmh"><b>${esc(c.apodo)}</b><small>${hace(c.creado)}</small>
-        ${c.autor === yo ? '<button class="ghost" data-c="borrar">Borrar</button>' : '<button class="ghost" data-c="reportar">Reportar</button>'}</div>
-        ${c.spoiler ? `<p class="spo" data-c="ver">Spoiler: toca para ver</p><p hidden>${esc(c.texto)}</p>` : `<p>${esc(c.texto)}</p>`}</div>`).join('')
+      lista.innerHTML = cs.length ? cs.map(c => tarjeta(c, yo)).join('')
         : '<p class="meta">Aún no hay comentarios. ¡Sé el primero!</p>';
     } catch { lista.innerHTML = '<p class="meta">No se pudieron cargar los comentarios. Revisa tu conexión.</p>'; }
   };
-  lista.addEventListener('click', async e => {
-    const b = e.target.closest('[data-c]'); if (!b) return;
-    const id = b.closest('[data-id]').dataset.id;
-    if (b.dataset.c === 'ver') { b.nextElementSibling.hidden = false; b.remove(); return; }
-    try {
-      if (b.dataset.c === 'borrar') { await nube.borrar(id); toast('Comentario borrado'); }
-      else { await nube.reportar(id); toast('Gracias, lo revisaremos'); b.remove(); return; }
-      pintar();
-    } catch (err) { toast(err.status === 409 ? 'Ya lo reportaste' : 'No se pudo. Intenta de nuevo'); }
-  });
+  lista.addEventListener('click', alTocar(pintar));
   box.querySelector('#cmF').onsubmit = async e => {
     e.preventDefault();
     const a = box.querySelector('#cmA'), nom = (a ? a.value : store.get('apodo', '')).trim(), txt = box.querySelector('#cmT').value.trim();

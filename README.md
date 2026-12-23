@@ -18,6 +18,14 @@ Se sirve tal cual desde GitHub Pages.
 - `vendor/` librerías fijadas: foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT)
 - `herramientas/` scripts para regenerar los clásicos desde Project Gutenberg y Wikisource (`convertir.py`, `wikisource.py`) y sumarlos al catálogo con su portada (`agregar.py`, con las fichas en `clasicos.json`)
 
+## La ficha de cada obra
+
+Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y los últimos comentarios.
+
+- La frase y las parecidas se escriben en `herramientas/fichas.json` y pasan al catálogo con `python3 herramientas/fichas.py`. **Cada obra nueva lleva las suyas.** El script no guarda nada si la frase no está tal cual en el libro.
+- Si el comienzo no se entiende solo (un diálogo suelto, por ejemplo) o es un cómic, la obra va sin `frase`.
+- Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
+
 ## Páginas para Google
 
 Cada obra tiene su página fija en `obra/<id>/`, con resumen, comienzo del texto y botón para leer, y todas salen en `catalogo/` y `sitemap.xml`. **Cada vez que cambie `data/catalogo.json`**, escribe el resumen de la obra nueva en `herramientas/resumenes.json` y corre `python3 herramientas/paginas.py`. No edites esos HTML a mano. Van solo en la web, no en la app de Android.
