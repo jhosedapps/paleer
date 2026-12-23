@@ -71,5 +71,6 @@
  "frankenstein": {"frase": {"t": "Te alegrará saber que ningún desastre ha acompañado el comienzo de una empresa que mirabas con tan malos presentimientos.", "cap": 0}, "similares": ["doctor-jekyll", "dracula", "la-metamorfosis"]},
  "alicia": {"frase": {"t": "Alicia empezaba a cansarse mucho de estar sentada junto a su hermana en la orilla, sin tener nada que hacer…", "cap": 1}, "similares": ["pepper-carrot", "cuentos-perrault", "little-nemo"]},
  "manual-de-vida": {"frase": {"t": "Hay cosas que dependen de nosotros y cosas que no.", "cap": 0}, "similares": ["niebla", "hamlet", "la-odisea"]},
- "carmilla": {"frase": {"t": "En Estiria, aunque de ningún modo somos gente importante, vivimos en un castillo, o schloss.", "cap": 1}, "similares": ["dracula", "casa-usher", "cuentos-poe-terror"]}
+ "carmilla": {"frase": {"t": "En Estiria, aunque de ningún modo somos gente importante, vivimos en un castillo, o schloss.", "cap": 1}, "similares": ["dracula", "casa-usher", "cuentos-poe-terror"]},
+ "imre": {"frase": {"t": "Volvimos a vernos unos días después en el mismo lugar y a la misma hora; esta vez, claro, por una cita que los dos cumplimos con cuidado y con gusto.", "cap": 2}, "similares": ["carmilla", "maria", "de-sobremesa"]}
 }
