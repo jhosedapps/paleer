@@ -102,7 +102,8 @@ Cualquier otro uso, como venderla o publicarla traducida, necesita otro permiso 
 Que tienes 18 años o más.
 Que la obra es tuya, o que tienes permiso de todas las personas que la hicieron, incluidos los dibujos y la portada.
 Que no copia otra obra. Si alguien reclama con razón porque no era así, respondes tú por ese reclamo.
-Que no tiene sexo explícito, ni a menores en situaciones románticas o sexuales con adultos, ni promueve el odio o hacerse daño.
+Que no tiene nada que sexualice a menores de edad, sin ninguna excepción, ni romances entre menores y adultos.
+Que no tiene sexo explícito ni promueve el odio o hacerse daño.
 
 5. Revisar, quitar y retirar
 Leemos cada obra antes de publicarla. Podemos pedir cambios, no publicarla o quitarla después, por ejemplo si alguien la reclama, y te decimos por qué.
