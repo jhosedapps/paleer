@@ -25,7 +25,7 @@ export async function detectarKind(blobs) {
   return r.reduce((a, b) => a + b, 0) / r.length > 1.9 ? 'manhwa' : 'manga';
 }
 const limpiaTitulo = n => n.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
-const palabras = html => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+export const palabras = html => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 
 /* ---------- clasificar lo que eligió la persona ---------- */
 export function separar(files) {
