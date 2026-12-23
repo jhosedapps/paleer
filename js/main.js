@@ -20,6 +20,7 @@ import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPar
 import { saludar, tarjetaCompanero, precargar as precargarGestos } from './companero.js';
 import { seccionQueLeer, conectarQueLeer } from './queleer.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
+import { mandar as mandarLecturas } from './lecturas.js';
 import { enKids, entrarKids, guardia, vKids } from './kids.js';
 import * as sen from './sencillo.js';
 import * as historias from './historias.js';
@@ -231,7 +232,7 @@ async function vObra(id) {
     ${lista && (corta || comic && faltan) ? `<div class="row chsb">${corta ? `<button data-lista>Ver los ${total} ${comic ? 'episodios' : 'capítulos'}</button>` : ''}${comic && faltan ? '<button data-todo>Descargar todo para leer sin conexión</button>' : ''}</div>` : ''}
     ${similares.length ? `<section class="fsec"><h2>Si te gustó esta, lee también</h2><div class="simil">${similares.map(x => tarjetaObra(x)).join('')}</div></section>` : ''}
     <section class="fsec"><h2>Lo que dice la gente</h2><div id="fCom"><p class="meta">Cargando…</p></div></section>
-    <p class="lic">${o.nube ? `© ${o.anio} ${esc(o.autor)}, que la publica gratis en Pa'leer. No se puede copiar ni volver a subir sin su permiso. <button class="ghost enl" data-reportar>Reportar</button>` : comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}${o.traduccion ? ', traducción de ' + esc(o.traduccion) : ''}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
+    <p class="lic">${o.nube ? `© ${o.anio} ${esc(o.autor)}, que la publica gratis en Pa'leer. No se puede copiar ni volver a subir sin su permiso. <button class="ghost enl" data-reportar>Reportar esta obra</button>` : comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}${o.traduccion ? ', traducción de ' + esc(o.traduccion) : ''}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, ${esc(cp.fuente || 'Wikimedia Commons')}).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
@@ -959,7 +960,7 @@ async function render() {
   primera = false;
   if (pendiente) { const x = pendiente; pendiente = null; abrirItem(x); }
 }
-addEventListener('hashchange', render); addEventListener('hashchange', pedirCreadas);
+addEventListener('hashchange', render); addEventListener('hashchange', pedirCreadas); if (!enKids()) mandarLecturas(); // lo que se leyó sin conexión
 [escribir, revisar].forEach(m => m.usarLectores({ abrirLibro, abrirComic: abrirComicBase }));
 /* El saludo del día (js/companero.js). Quien llega por primera vez ya tiene la bienvenida. */
 let porSaludar = false;

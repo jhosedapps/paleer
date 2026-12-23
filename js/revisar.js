@@ -6,22 +6,24 @@ import { icono } from './iconos.js';
 import { dibujo } from './pandilla.js';
 import * as nube from './nube.js';
 import { previa } from './historias.js';
+import { mesDe, mil, pintarNumeros } from './lecturas.js';
 
-let view, lectores, datos = null, filtro = 'pendiente', urls = [], vez = 0;
+let view, lectores, mes = null, datos = null, filtro = 'pendiente', urls = [], vez = 0;
 export const usarLectores = l => { lectores = l; };
 export const revisa = () => store.get('revisor', false);
 const ESPACIO = 1e9;
 const fecha = f => f ? new Date(f).toLocaleDateString('es', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
 const fallo = e => toast(e?.status ? e.message : 'No se pudo. Revisa tu conexión');
 const foto = async (h, n) => { const u = URL.createObjectURL(await nube.bajarImagen(h, n)); urls.push(u); return u; };
-const MOTIVO = { copia: 'Dice que es una copia', indebido: 'Contenido indebido', otro: 'Otro motivo' };
+const MOTIVO = { copia: 'Derechos de autor', indebido: 'Contenido indebido', otro: 'Otro motivo' };
 
 export async function vRevisar(v, [id] = []) {
   view = v; const yo = ++vez; urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   if (!revisa()) return vEntrar();
   view.innerHTML = `<div class="wrap esc"><p class="meta" style="padding:40px 0">Cargando…</p></div>`;
   try {
-    if (id) { const h = await nube.rpc('rev_historia', { p_id: id }); if (yo === vez) h ? await vFicha(h, yo) : location.replace('#/revisar'); }
+    if (id === 'lectores') { const n = await nube.rpc('rev_numeros', { p_mes: mes }); if (yo === vez) vNumeros(n); }
+    else if (id) { const h = await nube.rpc('rev_historia', { p_id: id }); if (yo === vez) h ? await vFicha(h, yo) : location.replace('#/revisar'); }
     else { datos = await nube.rpc('rev_lista'); if (yo === vez) { vLista(); limpiar(); } }
   } catch (e) {
     if (yo !== vez) return; console.error(e);
@@ -52,6 +54,7 @@ function vLista() {
   if (filtro !== 'pendiente') l.reverse();
   view.innerHTML = `<div class="wrap esc"><button class="back" data-volver>← Perfil</button><h1>Panel de administrador</h1>
     ${datos.reportes.length ? `<section class="escav cambios"><b>${plural(datos.reportes.length, 'reporte')} de lectores</b>${datos.reportes.map(r => `<div class="revr" data-r="${r.id}"><p><a href="#/obra/${esc(r.obra)}">${esc(r.titulo)}</a>: ${MOTIVO[r.motivo]}${r.texto ? `. «${esc(r.texto)}»` : ''}</p><div class="row"><button data-ver="${esc(r.historia)}">Abrir</button><button class="ghost" data-listo>Ya lo revisé</button></div></div>`).join('')}</section>` : ''}
+    <a class="escf revn" href="#/revisar/lectores">${icono('ojo')}<span><b>Lectores por obra</b><small>Personas, capítulos leídos y anuncios</small></span>${icono('siguiente')}</a>
     <div class="filt" id="rf">${FILTROS.map(([k, t]) => `<button data-f="${k}" class="${k === filtro ? 'on' : ''}">${t} · ${de(k).length}</button>`).join('')}</div>
     ${l.length ? `<div class="escl">${l.map(h => { const d = h.datos; return `<a class="escf" href="#/revisar/${h.id}"><i class="cover" data-cov="${h.id}"><span class="ph">${esc((d.titulo || '?')[0])}</span></i><span><b>${esc(d.titulo)}</b><small>${esc(d.nombre || '')}${d.clase ? ' · ' + esc(d.clase) : ''}${h.caps ? ' · ' + plural(h.caps, 'capítulo') : ''}</small><small>${h.estado === 'pendiente' ? `Llegó el ${fecha(h.enviada)}${h.publicada ? ' · <em>actualización</em>' : ''}` : ESTADO[h.estado]}</small></span>${icono('siguiente')}</a>`; }).join('')}</div>`
       : `<div class="nada">${dibujo('leechuza', { pose: filtro === 'pendiente' ? 'dormida' : '', cls: 'pjg' })}<p class="meta">${filtro === 'pendiente' ? 'No hay nada por revisar.' : 'Nada por aquí todavía.'}</p></div>`}
@@ -85,10 +88,11 @@ async function vFicha(h, yo) {
       <span class="est ${pend ? 'ojo' : h.estado === 'aprobada' ? 'ok' : ''}">${ESTADO[h.estado]}</span><h1>${esc(d.titulo)}</h1>
       <p class="meta" style="margin:0">${[d.clase, d.publico === '13' ? 'Mayores de 13' : d.publico && 'Todo público', ...(d.generos || [])].filter(Boolean).map(esc).join(' · ')}</p>
       ${d.sinopsis ? `<p style="margin:0">${esc(d.sinopsis)}</p>` : ''}
-      <dl class="revd"><dt>Firma</dt><dd>${esc(d.nombre)}${d.pais ? ', ' + esc(d.pais) : ''}</dd>${d.contacto ? `<dt>Correo</dt><dd><a href="mailto:${esc(d.contacto)}">${esc(d.contacto)}</a></dd>` : ''}${d.bio ? `<dt>Sobre su autor</dt><dd>${esc(d.bio)}</dd>` : ''}${d.enlace ? `<dt>Redes</dt><dd><a href="${esc(d.enlace)}" target="_blank" rel="noopener noreferrer">${esc(d.enlace)}</a></dd>` : ''}${d.llave ? `<dt>Llave Bre-B</dt><dd>${esc(d.llave)}</dd>` : ''}<dt>Llegó</dt><dd>${fecha(h.enviada)}</dd></dl></div></div>
+      <dl class="revd"><dt>Firma</dt><dd>${esc(d.nombre)}${d.pais ? ', ' + esc(d.pais) : ''}</dd>${d.contacto ? `<dt>Correo</dt><dd><a href="mailto:${esc(d.contacto)}">${esc(d.contacto)}</a></dd>` : ''}${d.bio ? `<dt>Sobre su autor</dt><dd>${esc(d.bio)}</dd>` : ''}${d.enlace ? `<dt>Redes</dt><dd><a href="${esc(d.enlace)}" target="_blank" rel="noopener noreferrer">${esc(d.enlace)}</a></dd>` : ''}${d.llave ? `<dt>Llave Bre-B</dt><dd>${esc(d.llave)}</dd>` : ''}<dt>Llegó</dt><dd>${fecha(h.enviada)}</dd>${h.acuerdo ? `<dt>Acuerdo</dt><dd>${h.acuerdo.terminado ? 'Terminado. Lo había aceptado' : 'Aceptado por'} <b>${esc(h.acuerdo.nombre)}</b> (${esc(h.acuerdo.correo)}) el ${fecha(h.acuerdo.aceptado)}, versión ${h.acuerdo.version}</dd>` : ''}</dl></div></div>
+    ${h.obra ? '<section class="setsec numeros" id="rNu" hidden></section>' : ''}
     ${h.nota ? `<section class="escav"><b>Lo último que le dijiste</b><blockquote>${esc(h.nota)}</blockquote></section>` : ''}
     ${h.capitulos.length ? `<div class="sh"><h2>Léela</h2><small class="meta" id="rLe"></small></div><ul class="esccaps" id="rc">${h.capitulos.map((c, i) => `<li><button data-i="${i}" class="revc"><b>${esc(c.t)}</b><small>${dur(c)}</small></button></li>`).join('')}</ul>` : ''}
-    ${pend ? `<details class="setsec"><summary><b>Antes de aprobar, mira que…</b></summary><ul class="crreq"><li>Busca el título o una frase en Google: no debe ser copia de otra obra.</li><li>Si es cómic, que los dibujos sean suyos y no un escaneo ni un manga conocido.</li><li>Sin sexo explícito, y nada romántico entre adultos y menores.</li><li>Que la edad que eligió tenga sentido.</li></ul></details>
+    ${pend ? `<details class="setsec"><summary><b>Antes de aprobar, mira que…</b></summary><ul class="crreq"><li>Busca el título o una frase en Google: no debe ser copia de otra obra.</li><li>Si es cómic, que los dibujos sean suyos y no un escaneo ni un manga conocido.</li><li>Nada que sexualice a menores, sin excepción, ni romances entre menores y adultos. Sin sexo explícito.</li><li>Que la edad que eligió tenga sentido.</li></ul></details>
       <div class="escfin rev3"><button data-d="cambios">${icono('lapiz')} Pedir cambios</button><button data-d="rechazada">${icono('cerrar')} Rechazar</button><button class="pri" data-d="aprobada">${icono('check')} Aprobar y publicar</button></div>` : ''}
     ${publica ? `<div class="row escz"><a href="#/obra/${esc(h.obra)}"><button>Verla publicada</button></a><button class="del" data-d="retirada">Quitar de Pa'leer</button></div>` : ''}</div>`;
   const marcar = () => { if ($('#rLe')) $('#rLe').textContent = `Abriste ${leidos.size} de ${h.capitulos.length}`; $$('.revc', view).forEach((b, i) => b.classList.toggle('rd', leidos.has(i))); };
@@ -100,6 +104,20 @@ async function vFicha(h, yo) {
   });
   $$('[data-d]', view).forEach(b => b.onclick = () => decidir(h, b.dataset.d, leidos));
   if (d.portada) { const c = view.querySelector('[data-cov]'); poner(c, h); }
+  if (h.obra) nube.rpc('rev_obra', { p_obra: h.obra }).then(n => { if (yo === vez) pintarNumeros($('#rNu'), n); }).catch(e => console.warn('lectores', e));
+}
+
+/* ---------- lectores (js/lecturas.js avisa y la base cuenta) ---------- */
+const COMO = `<details class="setsec"><summary><b>Qué se cuenta</b></summary><ul class="crreq"><li><b>Lectores:</b> celulares o navegadores distintos que pasaron 10 segundos o más en un capítulo.</li><li><b>Capítulos leídos:</b> los que alguien leyó hasta el final. Cada persona cuenta una vez por capítulo al mes.</li><li><b>Anuncios:</b> los que salieron al pasar de un capítulo a otro. Solo salen en la app de Android.</li><li>No cuentan las lecturas del autor desde el celular con que la envió, ni las tuyas. Si alguien lee en dos celulares, cuenta como dos.</li></ul></details>`;
+function vNumeros(n) {
+  const l = n.obras;
+  view.innerHTML = `<div class="wrap esc"><button class="back" data-volver>← Panel</button><h1>Lectores por obra</h1>
+    <label class="revm">Mes <select>${n.meses.map(m => `<option value="${m}" ${m === n.mes ? 'selected' : ''}>${mesDe(m)}</option>`).join('')}</select></label>
+    ${l.length ? `<div class="escl">${l.map(o => `<a class="escf revo" href="#/revisar/${o.historia}"><span><b>${esc(o.titulo)}</b><small>${esc(o.autor)}${o.publicada ? '' : ' · retirada'}</small></span>${icono('siguiente')}
+        <dl>${[['Lectores', o.lectores, o.lectoresTotal], ['Capítulos leídos', o.leidos, o.leidosTotal], ['Anuncios', o.anuncios, o.anunciosTotal]].map(([t, a, b]) => `<div><dt>${t}</dt><dd>${mil(a)}</dd><small>${mil(b)} en total</small></div>`).join('')}</dl></a>`).join('')}</div>`
+      : `<div class="nada">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<p class="meta">Aquí salen las obras de creadores cuando publiques la primera.</p></div>`}${COMO}</div>`;
+  view.querySelector('[data-volver]').onclick = () => { location.hash = '#/revisar'; };
+  view.querySelector('select').onchange = e => { mes = e.target.value; vRevisar(view, ['lectores']); };
 }
 const TEXTO = {
   aprobada: ['¿Publicar esta historia?', 'Sale en Explorar de una vez, para todos.', 'Un mensaje para su autor (opcional)', 'Publicar'],
@@ -133,8 +151,8 @@ export async function porRevisar() { try { const d = await nube.rpc('rev_lista')
 /* ---------- «Reportar» en la ficha de una obra de creador (lo toca cualquier lector) ---------- */
 export function reportar(o) {
   const m = openModal(`<h2>Reportar «${esc(o.titulo)}»</h2><p class="meta">Lo revisamos nosotros. Su autor no sabrá quién lo reportó.</p>
-    <form class="crform"><div class="filt" id="rMo">${[['copia', 'Es una copia'], ['indebido', 'Contenido indebido'], ['otro', 'Otra cosa']].map(([k, t], i) => `<button type="button" data-k="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
-    <textarea id="rTx" rows="3" maxlength="1000" placeholder="Cuéntanos qué pasa. Si es una copia, dinos de qué obra." aria-label="Qué pasa"></textarea>
+    <form class="crform"><div class="filt" id="rMo">${[['copia', 'Derechos de autor'], ['indebido', 'Contenido indebido'], ['otro', 'Otra cosa']].map(([k, t], i) => `<button type="button" data-k="${k}" class="${i ? '' : 'on'}">${t}</button>`).join('')}</div>
+    <textarea id="rTx" rows="3" maxlength="1000" placeholder="Cuéntanos qué pasa. Si es una copia, dinos de qué obra y déjanos un correo para responderte." aria-label="Qué pasa"></textarea>
     <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Enviar</button></div></form>`, { cls: 'opbox' });
   let k = 'copia'; m.querySelector('[data-c]').onclick = closeModal;
   m.querySelector('#rMo').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; k = b.dataset.k; $$('[data-k]', m).forEach(x => x.classList.toggle('on', x === b)); };

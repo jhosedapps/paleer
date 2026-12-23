@@ -6,6 +6,8 @@ import { icono } from './iconos.js';
 import { dibujo } from './pandilla.js';
 import * as H from './historias.js';
 import { palabras, deArchivo, ACEPTA_TEXTO } from './escrito.js';
+import { pintarNumeros } from './lecturas.js';
+import { guardarArchivo } from './copia.js';
 import { separar, aCapitulos, paginasPDF } from './importar.js';
 
 const { esComic } = H;
@@ -52,12 +54,13 @@ async function vMias(yo) {
       <button data-nueva="comic">${icono('imagen')}<span><b>Cómic, manga o manhwa</b><small>Sube las páginas en imágenes, PDF o CBZ</small></span></button></div>
     ${l.length ? `<h2>Mis historias</h2><div class="escl">${l.map(h => `<a class="escf" href="#/escribir/${h.id}"><i class="cover" data-cov="${h.id}"><span class="ph">${esc((h.titulo || '?')[0])}</span></i><span><b>${esc(h.titulo || 'Sin título')}</b><small>${esc(h.clase)} · ${cuantos(h)}</small>${chip(h)}</span>${icono('siguiente')}</a>`).join('')}</div>` : ''}
     <section class="setsec"><h3>Cómo funciona</h3><ul class="crreq">
-      <li><b>Es tuya.</b> Solo historias propias o con permiso de todos sus autores. Puedes retirarla cuando quieras.</li>
+      <li><b>Es tuya.</b> Solo historias propias o con permiso de todos sus autores. Puedes retirarla cuando quieras. <button class="enl" data-acuerdo>Leer el acuerdo</button></li>
       <li><b>Se revisa antes de salir.</b> Leemos cada envío. Si falta algo, te decimos qué cambiar.</li>
       <li><b>Siempre gratis para leer.</b> Tus lectores te pueden apoyar con tu llave Bre-B, y el 100% es para ti.</li>
       <li><b>Tus borradores son privados.</b> Están solo en este celular. Guarda una copia desde tu <a href="#/perfil">Perfil</a> para no perderlos.</li></ul>
       <p class="meta" style="margin:0">¿Dudas? Escríbenos a <a href="mailto:contacto@beltec.me">contacto@beltec.me</a>.</p></section></div>`;
   view.querySelector('[data-volver]').onclick = () => ir('#/explorar');
+  view.querySelector('[data-acuerdo]').onclick = async () => { try { const a = await H.acuerdo(); openModal(`<div class="acu solo">${acuerdoHtml(a.texto)}</div><div class="row" style="justify-content:flex-end"><button class="pri" data-c>Cerrar</button></div>`, { cls: 'opbox' }).querySelector('[data-c]').onclick = closeModal; } catch (e) { fallo(e); } };
   $$('[data-nueva]', view).forEach(b => b.onclick = async () => { b.disabled = true; try { ir('#/escribir/' + (await H.crear(b.dataset.nueva)).id); } catch (e) { b.disabled = false; fallo(e); } });
   for (const h of l) if (h.portada) { const b = await H.imagen(h, h.portada).catch(() => null), c = view.querySelector(`[data-cov="${h.id}"]`); if (b && c) c.innerHTML = `<img src="${url(b)}" alt="">`; }
   if (await H.actualizar(l).catch(() => false) && yo === vez && location.hash === '#/escribir') vMias(yo);
@@ -82,6 +85,7 @@ async function vHistoria(h) {
   const comic = esComic(h);
   view.innerHTML = `<div class="wrap esc"><div class="escb"><button class="back" data-volver>← Mis historias</button><small id="guardado" role="status"></small></div>
     <div id="av">${aviso(h)}</div>
+    <section class="setsec numeros" id="hNu" hidden></section>
     <div class="escd"><div><label class="cover escp" tabindex="0">${`<span class="ph">${icono('imagen')}<em>Poner portada</em></span>`}<input type="file" accept="image/*" id="fPort" class="sr"></label></div>
     <div class="escc">
       <label>Título<input id="hTit" maxlength="120" value="${esc(h.titulo)}" placeholder="Cómo se llama tu historia"></label>
@@ -95,7 +99,7 @@ async function vHistoria(h) {
     <ul class="esccaps" id="caps"></ul>
     <div class="row"><button data-mas>${icono('mas')} Agregar capítulo</button><label class="bot">${icono('archivo')} ${comic ? 'Subir CBZ, PDF o carpeta en ZIP' : 'Subir Word, PDF o EPUB'}<input type="file" id="fArch" class="sr" ${comic ? 'multiple accept=".zip,.cbz,.pdf,image/*,application/pdf"' : `accept="${ACEPTA_TEXTO}"`}></label></div>
     <div class="escfin"><button data-previa>${icono('ojo')} Ver cómo queda</button><button class="pri" data-enviar>${icono('enviar')} Enviar a revisión</button></div>
-    <div class="row escz">${enviada(h) ? '<button class="ghost" data-retirar>Retirar de Pa\'leer</button>' : ''}<button class="del" data-borrar>Borrar este borrador</button></div></div>`;
+    <div class="row escz">${enviada(h) ? '<button class="ghost" data-retirar>Retirar de Pa\'leer</button>' : ''}${h.envio?.acuerdo ? '<button class="ghost" data-copia>Mi copia del acuerdo</button>' : ''}<button class="del" data-borrar>Borrar este borrador</button></div></div>`;
   const port = view.querySelector('.escp'), pintarPort = async () => { const b = h.portada && !h.portadaAuto && await H.imagen(h, h.portada); if (b) { port.querySelector('img,.ph').outerHTML = `<img src="${url(b)}" alt="Portada. Toca para cambiarla">`; } };
   const pintarCaps = () => {
     $('#hCu').textContent = cuantos(h);
@@ -146,11 +150,15 @@ async function vHistoria(h) {
     if (!await seguro("¿Retirar de Pa'leer?", 'Deja de aparecer en la app y borramos lo que nos enviaste. Tu borrador se queda en este celular.', 'Sí, retirar')) return;
     try { await H.retirar(h); toast('Listo, ya no está publicada'); dispatchEvent(new Event('paleer:publicadas')); vHistoria(h); } catch (e) { fallo(e); }
   });
+  view.querySelector('[data-copia]')?.addEventListener('click', async () => {
+    try { const a = await H.miAcuerdo(h); await guardarArchivo('acuerdo-paleer.txt', copiaAcuerdo(h, a), 'text/plain;charset=utf-8', '¿Dónde guardas tu acuerdo?'); } catch (e) { fallo(e); }
+  });
   view.querySelector('[data-borrar]').onclick = async () => {
     if (enviada(h)) { toast("Primero retírala de Pa'leer"); return; }
     if (!await seguro('¿Borrar este borrador?', 'Se borra de este celular con todos sus capítulos. No se puede recuperar.', 'Sí, borrar')) return;
     pendiente = null; clearTimeout(reloj); try { await H.borrar(h); ir('#/escribir'); } catch (e) { fallo(e); }
   };
+  if (h.envio?.obra) H.misNumeros(h).then(n => pintarNumeros($('#hNu'), n)).catch(() => {}); // sin conexión no sale
   if (await H.actualizar([h]).catch(() => false) && location.hash === '#/escribir/' + h.id) { const a = $('#av'); if (a) a.innerHTML = aviso(h); }
 }
 const quitarVacio = h => { if (h.caps.length === 1 && !(esComic(h) ? h.caps[0].paginas.length : h.caps[0].texto.trim())) h.caps = []; };
@@ -242,12 +250,9 @@ function mandar(h) {
         <label>Sobre ti<textarea id="aBio" rows="2" maxlength="400">${esc(a.bio)}</textarea></label>
         <label>Tus redes<input id="aEnl" type="url" inputmode="url" maxlength="255" value="${esc(a.enlace)}" placeholder="https://instagram.com/…"></label>
         <label>Llave Bre-B, para que te apoyen<input id="aLla" maxlength="80" value="${esc(a.llave)}" placeholder="@tullave" autocapitalize="off"><small class="meta">Esto sí se publica. Mejor una llave que empiece con @ que tu cédula o celular.</small></label></details>
-      <label class="crok"><input type="checkbox" id="k1"><span>La historia es mía o tengo permiso de todos sus autores, y dejo que Pa'leer la muestre gratis. Puedo retirarla cuando quiera.</span></label>
-      <label class="crok"><input type="checkbox" id="k2"><span>No tiene sexo explícito, ni a menores en situaciones románticas o sexuales con adultos, ni promueve el odio o hacerse daño.</span></label>
-      <label class="crok"><input type="checkbox" id="k3"><span>Tengo 18 años o más, o permiso de mi mamá, papá o acudiente. Acepto que guarden mi correo para responderme.</span></label>
       <p class="ferr" role="alert"></p><div class="pbar" hidden><i></i></div>
-      <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Enviar</button></div></form>`, { cls: 'opbox' });
-  const err = m.querySelector('.ferr'), ok = m.querySelector('[data-ok]'), barra = m.querySelector('.pbar');
+      <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Seguir</button></div></form>`, { cls: 'opbox' });
+  const err = m.querySelector('.ferr'), ok = m.querySelector('[data-ok]');
   m.querySelector('form').oninput = () => { err.textContent = ''; };
   m.querySelector('[data-c]').onclick = closeModal;
   m.querySelector('form').onsubmit = async e => {
@@ -256,16 +261,45 @@ function mandar(h) {
     const d = { nombre: v('#aNom'), pais: v('#aPais'), contacto: v('#aCor'), bio: v('#aBio'), enlace: enl && !/^https?:\/\//i.test(enl) ? 'https://' + enl.replace(/^\/+/, '') : enl.replace(/^http:/i, 'https:'), llave: v('#aLla') };
     H.ponerAutor(d);
     err.textContent = !d.nombre ? 'Escribe tu nombre o seudónimo' : !d.pais ? 'Elige tu país' : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contacto) ? 'Revisa tu correo' : d.llave && !/^[@A-Za-z0-9._+-]{3,80}$/.test(d.llave) ? 'Revisa tu llave Bre-B: va sin espacios'
-      : ['#k1', '#k2', '#k3'].some(k => !m.querySelector(k).checked) ? 'Marca las tres casillas para enviar' : '';
+      : '';
     if (err.textContent) return;
-    ok.disabled = true; ok.textContent = 'Enviando…'; barra.hidden = false;
-    try {
-      await ya(); await H.enviar(h, x => { barra.firstElementChild.style.width = Math.round(x * 100) + '%'; });
-      if (!m.contains(ok)) { toast('¡Enviada! Te avisamos aquí'); return; }
-      const g = openModal(`<div class="bv">${dibujo('tucuento', { vivo: true })}<h2>¡La recibimos!</h2><p>La leemos y te respondemos aquí mismo, en «Mis historias». Mientras tanto puedes seguir escribiendo.</p><div class="row bvpie"><button class="pri" data-c>Listo</button></div></div>`, { cls: 'bvbox' });
-      g.querySelector('[data-c]').onclick = closeModal; if (location.hash === '#/escribir/' + h.id) { vHistoria(h); scrollTo(0, 0); }
-    } catch (x) { if (!m.contains(ok)) { fallo(x); return; } err.textContent = x.status || !/fetch|network|load failed|abort/i.test(x.message) ? x.message : 'Se cortó la conexión. Toca «Enviar» y sigue donde iba.'; ok.disabled = false; ok.textContent = 'Enviar'; }
+    ok.disabled = true; ok.textContent = 'Un momento…';
+    let ac; try { ac = await H.acuerdo(); } catch { err.textContent = 'No se pudo. Revisa tu conexión e intenta otra vez.'; ok.disabled = false; ok.textContent = 'Seguir'; return; }
+    if (!m.contains(ok)) return;
+    if (H.faltaAcuerdo(h, ac.version)) firmar(h, ac); else subir(h, m, null);
   };
+}
+const RESUMEN = ['<b>Tu obra sigue siendo tuya.</b> Nos das permiso de publicarla, sin exclusividad.', '<b>Es tuya o tienes permiso</b> de todos sus autores, y cumple las reglas de contenido.', '<b>La retiras cuando quieras.</b> Nosotros también podemos rechazarla o quitarla.',
+  '<b>Siempre es gratis de leer.</b> Los apoyos y ventas son 100% tuyos.', '<b>Anuncios: mitad para ti, mitad para nosotros,</b> de los que salgan entre tus capítulos. Hoy todavía no hay anuncios que paguen.'];
+/* El texto guardado: el primer bloque es el título; los demás empiezan con su número y su nombre */
+const acuerdoHtml = t => t.split(/\n\n+/).map((b, i) => { const [a, ...r] = b.split('\n'); return i && r.length ? `<h3>${esc(a)}</h3>${r.map(x => `<p>${esc(x)}</p>`).join('')}` : i ? `<p>${esc(b)}</p>` : `<h2>${esc(a)}</h2>${r.map(x => `<p class="meta">${esc(x)}</p>`).join('')}`; }).join('');
+const copiaAcuerdo = (h, a) => `${a.texto}\n\n${'-'.repeat(40)}\nObra: ${a.titulo}\nAceptado por: ${a.nombre} (firma como ${a.firma})\nCorreo: ${a.correo}\nFecha: ${new Date(a.aceptado).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' })}, hora de Colombia\nVersión del acuerdo: ${a.version}\nReferencia: ${h.id}\n${a.terminado ? 'Este acuerdo ya terminó.\n' : ''}`;
+function firmar(h, ac) {
+  const m = openModal(`<h2>El acuerdo</h2><ul class="crreq acur">${RESUMEN.map(x => `<li>${x}</li>`).join('')}</ul>
+    <form class="crform" novalidate><details><summary autofocus>Leer el acuerdo completo</summary><div class="acu">${acuerdoHtml(ac.texto)}</div></details>
+      <label>Tu nombre y apellido reales<input id="aRea" maxlength="120" value="${esc(H.autor().real)}" autocomplete="name"><small class="meta">Es tu firma. Solo lo vemos nosotros: los lectores ven «${esc(H.autor().nombre)}».</small></label>
+      <label class="crok"><input type="checkbox" id="k1"><span>Tengo 18 años o más, leí el acuerdo y lo acepto. Pueden guardar mi nombre y mi correo como constancia.</span></label>
+      <p class="ferr" role="alert"></p><div class="pbar" hidden><i></i></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Acepto y envío</button></div></form>`, { cls: 'opbox' });
+  const err = m.querySelector('.ferr'), ok = m.querySelector('[data-ok]');
+  m.querySelector('form').oninput = () => { err.textContent = ''; };
+  m.querySelector('[data-c]').onclick = closeModal;
+  m.querySelector('form').onsubmit = e => {
+    e.preventDefault(); if (ok.disabled) return; const real = m.querySelector('#aRea').value.trim();
+    err.textContent = !/^\S{2,}(\s+\S+)+$/.test(real) ? 'Escribe tu nombre y tu apellido' : !m.querySelector('#k1').checked ? 'Marca la casilla para aceptar' : '';
+    if (err.textContent) return;
+    H.ponerAutor({ real }); subir(h, m, { version: ac.version, nombre: real });
+  };
+}
+async function subir(h, m, firma) {
+  const err = m.querySelector('.ferr'), ok = m.querySelector('[data-ok]'), barra = m.querySelector('.pbar'), antes = firma ? 'Acepto y envío' : 'Seguir';
+  ok.disabled = true; ok.textContent = 'Enviando…'; barra.hidden = false;
+  try {
+    await ya(); await H.enviar(h, x => { barra.firstElementChild.style.width = Math.round(x * 100) + '%'; }, firma);
+    if (!m.contains(ok)) { toast('¡Enviada! Te avisamos aquí'); return; }
+    const g = openModal(`<div class="bv">${dibujo('tucuento', { vivo: true })}<h2>¡La recibimos!</h2><p>La leemos y te respondemos aquí mismo, en «Mis historias». Mientras tanto puedes seguir escribiendo.</p><div class="row bvpie"><button class="pri" data-c>Listo</button></div></div>`, { cls: 'bvbox' });
+    g.querySelector('[data-c]').onclick = closeModal; if (location.hash === '#/escribir/' + h.id) { vHistoria(h); scrollTo(0, 0); }
+  } catch (x) { if (!m.contains(ok)) { fallo(x); return; } err.textContent = x.status || !/fetch|network|load failed|abort/i.test(x.message) ? x.message : 'Se cortó la conexión. Toca otra vez y sigue donde iba.'; ok.disabled = false; ok.textContent = antes; }
 }
 
 /* ---------- piezas ---------- */

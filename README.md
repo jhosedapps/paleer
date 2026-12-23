@@ -82,6 +82,8 @@ Cualquiera puede escribir una novela o subir un cómic en `#/escribir`. Nada sal
 - **Aprobar** publica solo la versión que se revisó. Si el autor cambia algo después, lo publicado sigue igual hasta la próxima aprobación.
 - **El texto de un creador nunca se inserta como HTML:** pasa siempre por `aHtml()`.
 - Las obras aprobadas se leen directo de Supabase y se suman al catálogo al abrir la app (`origen: 'creador'`, `nube`). No llevan ánimos, constelación, resúmenes ni página para Google. En Kids no se piden.
+- **Acuerdo:** antes de enviar, el creador lee y firma el acuerdo con su nombre real. El texto está en `herramientas/creadores.sql` (`acuerdos_textos`). **Para cambiarlo agrega una versión nueva y no edites una vieja:** es lo que cada quien aceptó. La base no deja enviar sin la versión vigente.
+- **Lectores por obra:** `js/lecturas.js` avisa cuando alguien lleva 10 segundos en un capítulo y cuando lo termina, solo en obras de creadores. La base guarda una huella distinta por obra, no la cuenta. El panel (`#/revisar/lectores`) y el autor ven los mismos números. Los anuncios de prueba no cuentan.
 - **Límites del plan gratis:** 1 GB guardado y 5 GB de descargas al mes. El panel muestra el espacio y borra solo las imágenes que ya nadie usa. Si se queda corto, toca mover los cómics a otro lugar.
 - `prueba: true` marca la obra de una vista previa: los lectores la abren, pero no se guarda ni cuenta para estadísticas.
 

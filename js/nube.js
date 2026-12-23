@@ -73,6 +73,7 @@ export const rpc = (f, cuerpo = {}) => conToken('/rest/v1/rpc/' + f, { metodo: '
 /* Lo publicado se lee sin cuenta: no crea una sesión a quien solo mira Explorar */
 export const publicadas = señal => pedir('/rest/v1/publicadas?select=obra,historia,autor_pub,edicion,datos,creada&order=creada.desc', { señal });
 export const textosDe = obra => pedir(`/rest/v1/publicadas_textos?select=n,t,texto&obra=eq.${encodeURIComponent(obra)}&order=n`);
+export const acuerdo = async () => { const [a] = await pedir('/rest/v1/acuerdos_textos?select=version,texto&order=version.desc&limit=1'); if (!a) throw new Error('red'); return a; };
 export const urlPortada = n => `${URL_NUBE}/storage/v1/object/public/portadas/${encodeURIComponent(n)}`;
 export const urlPagina = (historia, n) => `${URL_NUBE}/storage/v1/object/authenticated/historias/${historia}/${encodeURIComponent(n)}`;
 export const cabeceras = async () => ({ apikey: KEY, Authorization: 'Bearer ' + (await sesion()).access_token });

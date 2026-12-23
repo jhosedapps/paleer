@@ -53,16 +53,18 @@ async function crear(version) {
 }
 /* Devuelve 'descarga' (web), 'compartir' (Android) o null si la persona cerró el menú de compartir */
 export async function guardarCopia(version) {
-  const nombre = `paleer-copia-${hoy()}.json`, data = JSON.stringify(await crear(version));
+  return guardarArchivo(`paleer-copia-${hoy()}.json`, JSON.stringify(await crear(version)), 'application/json', '¿Dónde guardas tu copia?');
+}
+export async function guardarArchivo(nombre, data, type, dialogTitle) {
   const C = window.Capacitor;
   if (C?.isNativePlatform?.()) { // el WebView de Android no descarga archivos: se usa el menú de compartir
     const { Filesystem, Share } = C.Plugins;
     const { uri } = await Filesystem.writeFile({ path: nombre, data, directory: 'CACHE', encoding: 'utf8' });
-    try { await Share.share({ title: nombre, files: [uri], dialogTitle: '¿Dónde guardas tu copia?' }); }
+    try { await Share.share({ title: nombre, files: [uri], dialogTitle }); }
     catch (e) { if (/cancel/i.test(e?.message || '')) return null; throw e; }
     return 'compartir';
   }
-  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([data], { type }));
   a.href = u; a.download = nombre; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 60000);
   return 'descarga';
