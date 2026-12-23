@@ -137,14 +137,14 @@ async function vCuento(view, o, mio) {
       if (oir) voz.empezar(kd);
     }
   };
-  // tocar las gafas las hace saltar: quien ya las vio puede señalarlas
+  // cada cuento tiene algo escondido que salta al tocarlo (las gafas, la cáscara, las letras): quien ya lo vio puede señalarlo
   const saltar = g => {
     g.classList.remove('salta'); void g.getBoundingClientRect(); g.classList.add('salta');
-    if (oir && !voz.on) voz.suelta('¡Sí! ¡Ahí están!');
+    if (oir && !voz.on) voz.suelta(g.dataset.di || '¡Sí! ¡Ahí están!');
   };
   dib.onpointerdown = e => { x0 = e.clientX; };
   dib.onclick = e => {
-    const dx = x0 === null ? 0 : e.clientX - x0, g = e.target.closest('.gafas'); x0 = null;
+    const dx = x0 === null ? 0 : e.clientX - x0, g = e.target.closest('.gafas,.toca'); x0 = null;
     if (Math.abs(dx) > 40) ir(i + (dx < 0 ? 1 : -1));
     else if (g) saltar(g);
     else if (i) ir(Math.min(i + 1, n + 1));
