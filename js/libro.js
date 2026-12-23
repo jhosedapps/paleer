@@ -31,7 +31,7 @@ export async function abrirLibro(it, { ch, p, ultima, onClose, onAsComic } = {})
   $('#bTitle').textContent = it.titulo;
   $('#bAsComic').hidden = !(it.formato === 'PDF' && it.src && B.onAsComic);
   B.notas = await DB.notas(it.id);
-  stats.empezar(it);
+  if (!it.prueba) stats.empezar(it);
   dicc.precargar();
   await cargarCap(B.ch, pos);
   mostrarBarras();
@@ -280,7 +280,7 @@ function guardarPos(ya) {
 function capLeido() {
   celebrar();
   const c = B.it.caps[B.ch];
-  if (!c.leido) { c.leido = true; stats.capituloLeido(); if (B.ch === B.it.caps.length - 1) { B.it.terminado = true; stats.terminado(B.it.id); } DB.put(B.it); }
+  if (!c.leido) { c.leido = true; if (B.it.prueba) return; stats.capituloLeido(); if (B.ch === B.it.caps.length - 1) { B.it.terminado = true; stats.terminado(B.it.id); } DB.put(B.it); }
 }
 sc.addEventListener('scroll', () => {
   if (raf) return;
