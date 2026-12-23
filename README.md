@@ -26,6 +26,14 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 - Si el comienzo no se entiende solo (un diálogo suelto, por ejemplo) o es un cómic, la obra va sin `frase`.
 - Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
 
+## ¿Qué leemos hoy?
+
+En Explorar (`js/queleer.js`), la persona elige cuánto tiempo tiene y qué quiere sentir. Con «10 minutos» salen cuentos y episodios sueltos, que abren directo en el lector (`#/leer/<obra>/<capítulo>`).
+
+- Los ánimos y los cuentos sueltos se escriben en `herramientas/animos.json` y pasan al catálogo con `python3 herramientas/animos.py`, que calcula los minutos. **Cada obra nueva lleva los suyos**; sin ellos no sale aquí.
+- Un cuento suelto debe entenderse solo y leerse en 12 minutos o menos. Lee el texto antes de sumarlo: sale recomendado sin pasar por la ficha, así que nada de contenido sexual, suicidio ni burlas a personas con discapacidad.
+- «Una tarde» llega hasta 3 horas. Si cambias los límites, cámbialos en los dos archivos.
+
 ## Páginas para Google
 
 Cada obra tiene su página fija en `obra/<id>/`, con resumen, comienzo del texto y botón para leer, y todas salen en `catalogo/` y `sitemap.xml`. **Cada vez que cambie `data/catalogo.json`**, escribe el resumen de la obra nueva en `herramientas/resumenes.json` y corre `python3 herramientas/paginas.py`. No edites esos HTML a mano. Van solo en la web, no en la app de Android.
@@ -104,7 +112,6 @@ Quien vuelve a un libro después de 3 días o más ve primero un recordatorio (`
 - Las novelas y obras de teatro del catálogo traen además un resumen por capítulo en `data/recuerdos/<id>.json`: una entrada por capítulo, vacía en prólogos y en el último. **Cada obra nueva con historia lleva los suyos**; las colecciones de cuentos y la poesía no.
 - Nunca adelanta: solo salen capítulos anteriores al actual y ya leídos. Cada resumen cuenta solo lo que pasó en su capítulo, sin insinuar lo que viene.
 - `python3 herramientas/recuerdos.py` revisa que los capítulos cuadren y que ningún resumen nombre a alguien que todavía no ha salido, y los anota en el catálogo. Lo que marca con «?» hay que compararlo con el libro.
-- Faltan: Niebla, Los pazos de Ulloa, La Regenta, El Buscón, Pepita Jiménez, El anacronópete, Sab, El señor de Bembibre, De sobremesa, Sangre y arena y Los cuatro jinetes del Apocalipsis.
 
 ## Pa'leer Kids
 

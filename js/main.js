@@ -17,6 +17,7 @@ import { comentariosFicha } from './comentarios.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder } from './pandilla.js';
+import { seccionQueLeer, conectarQueLeer } from './queleer.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { enKids, entrarKids, guardia, vKids } from './kids.js';
 import * as sen from './sencillo.js';
@@ -91,6 +92,12 @@ const paraSencillo = () => ({ catalogo, items, propios: propios(), progreso, dur
 /* ---------- Explorar ---------- */
 const dur = o => { if (o.tipo === 'comic') return ` · ${plural(o.capitulos, 'episodio')}`; const m = Math.round(o.palabras / 230); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
 let genero = 'Todo';
+// 0 sin abrir, 1 empezada, 2 leída; con capítulo, solo si ya leyó ese
+function leidoDe(o, c) {
+  const it = items.find(i => i.id === 'cat-' + o.id); if (!it) return 0;
+  if (c !== undefined) return (it.tipo === 'comic' ? it.chapters[c]?.read : it.caps[c]?.leido) ? 2 : 0;
+  const p = progreso(it); return p.pct === 100 ? 2 : p.leyendo ? 1 : 0;
+}
 async function vExplorar() {
   const obras = catalogo.obras;
   if (!obras.length) { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<h1>Sin conexión</h1><p>Conéctate a internet una vez para cargar el catálogo. Mientras tanto puedes leer lo que tienes en Mi biblioteca.</p><a href="#/biblioteca"><button class="pri">Ir a Mi biblioteca</button></a></div>`; return; }
@@ -112,6 +119,7 @@ async function vExplorar() {
   <div class="wrap">
     <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics de 3 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
+    ${seccionQueLeer(obras)}
     ${fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
     ${fila('Manga y cómics libres', obras.filter(o => o.tipo === 'comic').map(o => tarjetaObra(o, ` · ${plural(o.capitulos, 'episodio')}`)))}
@@ -130,6 +138,7 @@ async function vExplorar() {
   </div>`;
   view.querySelector('[data-soycreador]')?.addEventListener('click', soyCreador);
   view.querySelector('[data-kids]').onclick = entrarKids;
+  conectarQueLeer(obras, leidoDe);
   $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
   pintarPortadas(view);
 }
@@ -926,7 +935,10 @@ async function render() {
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
   document.body.classList.toggle('encielo', ruta === 'cielo');
   enRuta(ruta || 'explorar');
-  if (ruta === 'leer' && arg) { history.replaceState(null, '', '#/obra/' + arg); await vObra(decodeURIComponent(arg)); leerObra(decodeURIComponent(arg)); return; }
+  if (ruta === 'leer' && arg) { // #/leer/<obra> sigue donde iba; #/leer/<obra>/<n> abre ese capítulo
+    const id = decodeURIComponent(arg), o = obra(id), ch = /^\d+$/.test(mas[0]) && +mas[0] < (o?.episodios?.length ?? o?.capitulos) ? +mas[0] : undefined;
+    history.replaceState(null, '', '#/obra/' + arg); await vObra(id); leerObra(id, ch); return;
+  }
   if (ruta === 'obra') await vObra(decodeURIComponent(arg));
   else if (ruta === 'creador') vCreador(decodeURIComponent(arg));
   else if (ruta === 'item') await vItem(decodeURIComponent(arg));
