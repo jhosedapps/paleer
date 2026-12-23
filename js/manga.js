@@ -9,6 +9,7 @@ import { finVenta } from './venta.js';
 import { DB } from './db.js';
 import { aj, guardar } from './ajustes.js';
 import * as stats from './stats.js';
+import { finCapitulo } from './pandilla.js';
 
 const R = { s: null, ch: 0, urls: [], page: 0, mode: 'paged', dir: 'rtl', end: false, onClose: null };
 const FIL = ['normal', 'noche', 'sepia'];
@@ -71,7 +72,7 @@ export function cerrarComic() {
 }
 function endHTML() {
   const s = R.s, last = R.ch >= s.chapters.length - 1;
-  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p><p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p>${finCapitulo(s, R.ch, last, s.chapters.every((c, i) => c.read || i === R.ch))}<p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);

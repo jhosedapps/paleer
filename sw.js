@@ -1,9 +1,9 @@
 /* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
-const VERSION = 'paleer-v53';
+const VERSION = 'paleer-v54';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
-  'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'js/tts-nativo.js', 'js/traducir.js', 'js/ocr.js', 'js/nube.js', 'js/comentarios.js', 'js/iconos.js', 'js/traducir-web.js', 'js/antibloqueo.js', 'js/buscar.js', 'js/venta.js', 'js/copia.js', 'js/fundadores.js', 'js/cielo.js', 'js/figuras.js', 'data/mundo.json', 'data/fundadores.json', 'data/catalogo.json', 'fonts/outfit-latin-wght-normal.woff2', 'fonts/literata-latin-opsz-normal.woff2'
+  'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'js/tts-nativo.js', 'js/traducir.js', 'js/ocr.js', 'js/nube.js', 'js/comentarios.js', 'js/iconos.js', 'js/traducir-web.js', 'js/antibloqueo.js', 'js/buscar.js', 'js/venta.js', 'js/copia.js', 'js/fundadores.js', 'js/cielo.js', 'js/figuras.js', 'js/pandilla.js', 'data/pandilla/leechuza.svg', 'data/pandilla/leechuza-dormida.svg', 'data/pandilla/leechuza-parpado.svg', 'data/pandilla/anteojo.svg', 'data/pandilla/tucuento.svg', 'data/pandilla/topoema.svg', 'data/pandilla/anonimono.svg', 'data/mundo.json', 'data/fundadores.json', 'data/catalogo.json', 'fonts/outfit-latin-wght-normal.woff2', 'fonts/literata-latin-opsz-normal.woff2'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

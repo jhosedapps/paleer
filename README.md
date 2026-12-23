@@ -75,6 +75,15 @@ En Perfil (`#/cielo`, `js/cielo.js`). Cada capítulo leído del catálogo prende
 - Lo leído se guarda aparte de la biblioteca (`stats.js`, `S.cielo`): eliminar una obra no apaga sus estrellas. Va en la copia de seguridad.
 - `SECRETAS` (en `js/figuras.js`) aparecen al terminar 5 obras de su género, sin anunciarse en la app.
 
+## La pandilla
+
+Leechuza, Anteojo, Tucuento, Topoema y Anónimono (`js/pandilla.js`, dibujos en `data/pandilla/`). Salen en la bienvenida, en Explorar, al terminar un capítulo, en la racha y en las pantallas vacías.
+
+- `dueno(obra)` decide de quién es cada obra según sus géneros: ese personaje la recomienda y habla al terminar sus capítulos.
+- Para sumar frases, agrégalas en `cap`, `fin`, `reco` o `asoma`. Español neutro, cortas, sin regañar ni presionar, sin contar la trama ni opinar de ella: tienen que servir también si el capítulo fue triste.
+- Nunca van encima del texto mientras se lee.
+- Los dibujos se ponen con `dibujo()` y no con `<img>`. Los gestos de Leechuza (dormida, parpadeo) los arma `herramientas/pandilla.mjs` desde `leechuza.svg`.
+
 ## Copia de seguridad
 
 `js/copia.js` guarda el progreso en un archivo JSON y lo recupera (botones en Perfil). Recuperar junta, nunca borra. Los archivos propios no van: se guarda su avance y se aplica cuando la persona los vuelve a abrir (se reconocen por título y capítulos). **Si guardas un dato nuevo en una obra, nota o estadística, agrégalo también en `resumir` o `limpiarNota` (`js/copia.js`) o en `limpiar` y `unir` (`js/stats.js`)**: lo que no está ahí no entra en la copia. Un cambio que las versiones viejas no puedan leer sube `FORMATO`.
