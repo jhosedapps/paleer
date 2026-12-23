@@ -56,7 +56,8 @@ function progreso(it) {
   const txt = it.terminado ? 'Terminado' : p.started ? `${pct}% · ${it.caps[p.ch]?.t || ''}` : plural(it.caps.length, 'capítulo');
   return { pct, txt, leyendo: !!p.started && !it.terminado };
 }
-const etiqueta = it => it.tipo === 'comic' ? (it.origen === 'catalogo' ? 'Cómic' : it.kind === 'manhwa' ? 'Manhwa' : it.formato === 'PDF' ? 'PDF' : 'Manga') : it.origen === 'catalogo' ? 'Clásico' : it.formato || 'Libro';
+const claseComic = o => o?.clase || 'Cómic'; // el catálogo marca con `clase` los que son manga
+const etiqueta = it => it.tipo === 'comic' ? (it.origen === 'catalogo' ? claseComic(obra(it.obra)) : it.kind === 'manhwa' ? 'Manhwa' : it.formato === 'PDF' ? 'PDF' : 'Manga') : it.origen === 'catalogo' ? 'Clásico' : it.formato || 'Libro';
 
 /* ---------- tarjetas ---------- */
 function tarjetaObra(o, extra = '') {
@@ -88,11 +89,11 @@ async function vExplorar() {
   const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
   const lista = genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
   const minutos = o => Math.round(o.palabras / 230);
-  const dur = o => { if (o.tipo === 'comic') return ` · ${o.capitulos} episodios`; const m = minutos(o); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
+  const dur = o => { if (o.tipo === 'comic') return ` · ${plural(o.capitulos, 'episodio')}`; const m = minutos(o); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
   view.innerHTML = `
   <section class="hero"><div class="hbg" style="background-image:url('${esc(dest.portada)}')"></div>
     <div class="wrap"><div>
-      <small>${dest.tipo === 'comic' ? 'Cómic libre' : 'Clásico gratis'} · ${esc(dest.pais)}</small>
+      <small>${dest.tipo === 'comic' ? claseComic(dest) + ' libre' : 'Clásico gratis'} · ${esc(dest.pais)}</small>
       <h1>${esc(dest.titulo)}</h1>
       <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)}${dest.tipo === 'comic' ? '' : ' de lectura'}</span></div>
       <p>${esc(dest.sinopsis)}</p>
@@ -101,7 +102,7 @@ async function vExplorar() {
   <div class="wrap">
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
-    ${fila('Cómics libres', obras.filter(o => o.tipo === 'comic').map(o => tarjetaObra(o, ` · ${o.capitulos} episodios`)))}
+    ${fila('Manga y cómics libres', obras.filter(o => o.tipo === 'comic').map(o => tarjetaObra(o, ` · ${plural(o.capitulos, 'episodio')}`)))}
     ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
     ${fila('Clásicos de España', obras.filter(o => o.region === 'espana').map(o => tarjetaObra(o)))}
     ${fila('Clásicos del mundo', obras.filter(o => o.region === 'mundo' && o.tipo === 'libro').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
@@ -171,7 +172,7 @@ async function vObra(id) {
   view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(o.portada)}')"></div><div class="wrap">
     <button class="back" data-back>← Volver</button>
     <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
-      <span class="kind">${comic ? 'Cómic libre' : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
+      <span class="kind">${comic ? claseComic(o) + ' libre' : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${cr ? `<a class="autor" href="#/creador/${esc(cr.id)}">${esc(o.autor)} ›</a>` : esc(o.autor)}</p>
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.round(horas * 60) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
@@ -748,7 +749,7 @@ function vPerfil() {
 function creditos() {
   openModal(`<h2>Créditos y licencias</h2><div class="help">
     <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg, Wikisource, Internet Archive y Aozora Bunko, adaptados para leer en pantalla. Los libros cuya ficha dice «traducción de Pa'leer» los tradujimos nosotros, con ayuda de IA, a partir del original de dominio público en inglés, alemán o japonés.</p>
-    <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Little Nemo, de Winsor McCay (1905), y Krazy Kat, de George Herriman (1922), dominio público, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Wuffle, de Piti Yindee, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" target="_blank" rel="noopener">CC0 1.0</a>, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Imágenes adaptadas para el celular.</p>
+    <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Little Nemo, de Winsor McCay (1905), y Krazy Kat, de George Herriman (1922), dominio público, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Korosuke, de Sanpei Yoshimoto, dominio público, digitalizado por la Biblioteca Nacional de la Dieta de Japón, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Wuffle, de Piti Yindee, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" target="_blank" rel="noopener">CC0 1.0</a>, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Imágenes adaptadas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons y Project Gutenberg. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
     <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License).</p>
