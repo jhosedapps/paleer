@@ -1,9 +1,9 @@
 /* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
-const VERSION = 'paleer-v60';
+const VERSION = 'paleer-v61';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
-  'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'js/tts-nativo.js', 'js/traducir.js', 'js/ocr.js', 'js/nube.js', 'js/comentarios.js', 'js/iconos.js', 'js/traducir-web.js', 'js/antibloqueo.js', 'js/buscar.js', 'js/venta.js', 'js/copia.js', 'js/fundadores.js', 'js/cielo.js', 'js/figuras.js', 'js/pandilla.js', 'js/kids.js', 'js/sencillo.js', 'data/kids.json', 'data/cuentos/gafas.json', 'data/cuentos/gafas.svg', 'data/cuentos/estrella.json', 'data/cuentos/estrella.svg', 'data/cuentos/letras.json', 'data/cuentos/letras.svg', 'data/cuentos/miedo.json', 'data/cuentos/miedo.svg', 'data/cuentos/banano.json', 'data/cuentos/banano.svg', 'data/pandilla/leechuza.svg', 'data/pandilla/leechuza-dormida.svg', 'data/pandilla/leechuza-parpado.svg', 'data/pandilla/anteojo.svg', 'data/pandilla/tucuento.svg', 'data/pandilla/topoema.svg', 'data/pandilla/anonimono.svg', 'data/mundo.json', 'data/fundadores.json', 'data/catalogo.json', 'fonts/outfit-latin-wght-normal.woff2', 'fonts/literata-latin-opsz-normal.woff2'
+  'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'js/tts-nativo.js', 'js/traducir.js', 'js/ocr.js', 'js/nube.js', 'js/comentarios.js', 'js/iconos.js', 'js/traducir-web.js', 'js/antibloqueo.js', 'js/buscar.js', 'js/venta.js', 'js/copia.js', 'js/fundadores.js', 'js/cielo.js', 'js/figuras.js', 'js/pandilla.js', 'js/kids.js', 'js/sencillo.js', 'js/recuerdo.js', 'data/kids.json', 'data/cuentos/gafas.json', 'data/cuentos/gafas.svg', 'data/cuentos/estrella.json', 'data/cuentos/estrella.svg', 'data/cuentos/letras.json', 'data/cuentos/letras.svg', 'data/cuentos/miedo.json', 'data/cuentos/miedo.svg', 'data/cuentos/banano.json', 'data/cuentos/banano.svg', 'data/pandilla/leechuza.svg', 'data/pandilla/leechuza-dormida.svg', 'data/pandilla/leechuza-parpado.svg', 'data/pandilla/anteojo.svg', 'data/pandilla/tucuento.svg', 'data/pandilla/topoema.svg', 'data/pandilla/anonimono.svg', 'data/mundo.json', 'data/fundadores.json', 'data/catalogo.json', 'fonts/outfit-latin-wght-normal.woff2', 'fonts/literata-latin-opsz-normal.woff2'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -19,8 +19,8 @@ self.addEventListener('fetch', e => {
   if (/\/data\/(catalogo|fundadores|kids|cuentos\/\w+)\.json$/.test(url.pathname) || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req)); return; }
   // el traductor web se guarda aparte (js/traducir-web.js), para no perderlo al actualizar la app
   if (url.pathname.includes('/vendor/bergamot/modelos/')) return;
-  // los libros del catálogo se guardan en IndexedDB al abrirlos: no duplicarlos aquí
-  if (url.pathname.includes('/data/libros/') || url.pathname.includes('/data/comics/')) return;
+  // los libros del catálogo y sus resúmenes se guardan en IndexedDB al abrirlos: no duplicarlos aquí
+  if (url.pathname.includes('/data/libros/') || url.pathname.includes('/data/recuerdos/') || url.pathname.includes('/data/comics/')) return;
   // diccionario, portadas, librerías: caché primero
   e.respondWith(cacheFirst(req, VERSION));
 });

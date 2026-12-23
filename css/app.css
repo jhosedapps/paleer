@@ -589,6 +589,17 @@ button.opinar small{color:var(--mute);font-weight:400}
 .pjg{width:132px;margin:0 auto 16px}.nada{text-align:center}
 .pjxl{width:min(320px,70%);margin:0 auto}
 
+/* ¿En qué iba? */
+.rec .pjfin{clear:both;max-width:none}.rec .pjfin p{background:#2b2448}
+.rec ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px}
+.rec li,.rec blockquote{font-size:17px;line-height:1.5;text-wrap:pretty}
+.rec li b{display:block;color:var(--acc2);font-size:14px;font-weight:600}
+.rec h4{margin:22px 0 0;color:var(--acc2);font-size:14px;font-weight:600}
+.rec blockquote{margin:6px 0 0;padding-inline-start:14px;border-inline-start:3px solid var(--acc);font-family:'Literata',Georgia,serif;white-space:pre-line}
+.rec [data-todo]{padding:0;margin-top:12px;color:var(--acc2)}
+.recok{position:sticky;bottom:calc(-20px - var(--safe-b));margin:18px -20px calc(-20px - var(--safe-b));padding:12px 20px calc(16px + var(--safe-b));background:var(--card)}
+.recok button{width:100%}
+
 /* fin de capítulo */
 .pjfin{display:flex;align-items:center;gap:12px;width:100%;max-width:380px;margin:0 auto;text-align:start;font-family:'Outfit',system-ui,sans-serif}
 .pjfin .pj{width:88px}
@@ -774,7 +785,7 @@ body.kids{color-scheme:light;background:#f1ecff}
 /* ficha: portada, de qué trata y leer; los capítulos, con un toque */
 .sencillo .det .frase,.sencillo .det .fsec,.sencillo .det .opts,.sencillo .det [data-todo],.sencillo .det [data-conv],.sencillo .det .chip:not(:last-child),.sencillo #res>.genres{display:none}
 .sencillo .dh{grid-template-columns:minmax(0,1fr);gap:18px}.sencillo .dh>.cover{width:150px}
-.sencillo .dh .row .pri,.sencillo .dh .row a{width:100%}.sencillo .dh .row .pri{height:auto;min-height:58px;padding:10px 18px;font-size:19px;line-height:1.25}
+.sencillo .dh .row .pri,.sencillo .dh .row a,.sencillo .dh .row [data-iba]{width:100%}.sencillo .dh .row [data-iba]{min-height:54px}.sencillo .dh .row .pri{height:auto;min-height:58px;padding:10px 18px;font-size:19px;line-height:1.25}
 .sencillo .chs.corta{display:none}.sencillo .chsb button{width:100%;min-height:54px}
 /* lector de libros */
 .sencillo .breader .bbar.t,.sencillo .reader .ui.t{transform:none;opacity:1;pointer-events:auto}

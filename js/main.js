@@ -17,6 +17,7 @@ import { comentariosFicha } from './comentarios.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder } from './pandilla.js';
+import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { enKids, entrarKids, guardia, vKids } from './kids.js';
 import * as sen from './sencillo.js';
 const VERSION_APP = '1.0.1';
@@ -175,6 +176,7 @@ async function vObra(id) {
   const horas = (o.palabras || 0) / 230 / 60;
   const faltan = comic && (it ? o.episodios.some((e, i) => !it.chapters[i] || it.chapters[i].falta) : true);
   const cont = pr?.started ? 'Continuar · ' + esc(comic ? it.chapters[pr.ch]?.name || '' : it.caps[pr.ch]?.t || '') : 'Leer gratis';
+  const iba = hayRecuerdo(it);
   const lista = comic
     ? o.episodios.map((e, i) => { const c = it?.chapters[i]; return `<li><button data-ch="${i}" class="${c?.read ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(e.t)}</span><small>${e.paginas.length} págs${c?.read ? ' · leído' : ''}</small></button></li>`; }).join('')
     : it ? it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round(c.n / 230)) + ' min'}</small></button></li>`).join('') : '';
@@ -192,7 +194,7 @@ async function vObra(id) {
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${cr ? `<a class="autor" href="#/creador/${esc(cr.id)}">${esc(o.autor)} ›</a>` : esc(o.autor)}</p>
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.round(horas * 60) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
-      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
+      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${iba ? botonRecuerdo() : ''}${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${f ? `<figure class="frase"><figcaption>Así empieza${f.de ? ` «${esc(f.de)}»` : ''}</figcaption><blockquote>${esc(f.t).replace(/\n/g, '<br>')}</blockquote>${pr?.started ? '' : '<button class="ghost" data-frase>Seguir leyendo desde aquí</button>'}</figure>` : ''}
@@ -205,6 +207,7 @@ async function vObra(id) {
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
+  view.querySelector('[data-iba]')?.addEventListener('click', () => { it.dueno = dueno(o); it.recuerdos = o.recuerdos; recordar(it, () => leerObra(id)); });
   view.querySelector('[data-frase]')?.addEventListener('click', () => leerObra(id, f.cap));
   if (corta) $$('.chs li', view).forEach((li, i) => li.classList.toggle('mas', i < desde || i >= desde + 5));
   view.querySelector('[data-lista]')?.addEventListener('click', e => { view.querySelector('.chs').classList.remove('corta'); e.target.remove(); });
@@ -400,12 +403,16 @@ async function pasarEdicion(it, nuevos) {
   for (const x of await DB.notas(it.id)) await DB.putNota(donde[x.cap] >= 0 ? moverNota(x) : { ...x, cap: 0, p: 0, s: 0, e: 0 });
   it.caps = caps;
 }
+const botonRecuerdo = () => `<button data-iba>${icono('recordar')} ¿En qué iba?</button>`;
+const recordar = (it, seguir) => abrirRecuerdo(it, { seguir }).then(ok => ok || toast('Todavía no hay nada que recordar.'));
 async function leerObra(id, ch) {
   try {
+    const ultima = items.find(i => i.id === 'cat-' + id)?.updated; // antes de que una edición nueva la cambie
     const it = await asegurarObra(id), o = obra(id);
-    if (o) it.dueno = dueno(o); // quién habla al terminar un capítulo
+    if (o) { it.dueno = dueno(o); it.recuerdos = o.recuerdos; } // quién habla al terminar un capítulo, y qué resúmenes trae
+    if (it.tipo === 'libro') traerResumenes(it); // quedan guardados para leer sin conexión
     if (it.tipo === 'comic') { const p = it.progress || {}; const c = ch ?? (p.started ? p.ch : 0); abrirComic(it, c, p.started && p.ch === c ? p.page : 0, { onClose: alCerrar, onAsBook: null }); }
-    else abrirLibro(it, { ch, p: ch !== undefined && ch !== it.progress?.ch ? 0 : undefined, onClose: alCerrar, onAsComic: null });
+    else abrirLibro(it, { ch, p: ch !== undefined && ch !== it.progress?.ch ? 0 : undefined, ultima, onClose: alCerrar, onAsComic: null });
   } catch {}
 }
 
@@ -463,7 +470,7 @@ async function vItem(id) {
       <span class="kind">${esComic ? (it.kind === 'manhwa' ? 'Manhwa · scroll vertical' : 'Manga · por páginas') : 'Libro · ' + esc(it.formato || '')}${esComic && it.formato === 'PDF' ? ' · desde PDF' : ''}</span>
       <h1>${esc(it.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px">${it.autor ? esc(it.autor) + ' · ' : ''}${esc(p.txt)}</p>
-      <div class="row"><button class="pri" data-go>${esc(contTxt)}</button>${esComic && it.formato !== 'PDF' ? '<button data-addch>+ Agregar capítulos</button>' : ''}${it.formato === 'PDF' && it.src ? `<button data-conv>${esComic ? 'Abrir como libro' : 'Ver como páginas'}</button>` : ''}</div>
+      <div class="row"><button class="pri" data-go>${esc(contTxt)}</button>${hayRecuerdo(it) ? botonRecuerdo() : ''}${esComic && it.formato !== 'PDF' ? '<button data-addch>+ Agregar capítulos</button>' : ''}${it.formato === 'PDF' && it.src ? `<button data-conv>${esComic ? 'Abrir como libro' : 'Ver como páginas'}</button>` : ''}</div>
       ${esComic ? `<div class="opts">
         <label>Forma de leer<select id="sMode"><option value="auto">Automática</option><option value="vertical">Vertical continua</option><option value="paged">Por páginas</option></select></label>
         <label>Sentido de las páginas<select id="sDir"><option value="rtl">Derecha a izquierda (manga)</option><option value="ltr">Izquierda a derecha</option></select></label></div>` : '<div style="height:18px"></div>'}
@@ -478,6 +485,7 @@ async function vItem(id) {
   if (u) { const im = $('#dCov'); im.src = u; im.hidden = false; im.nextElementSibling?.remove(); $('#dBg').style.backgroundImage = `url("${u}")`; }
   view.querySelector('[data-back]').onclick = () => location.hash = '#/biblioteca';
   view.querySelector('[data-go]').onclick = () => abrirItem(it);
+  view.querySelector('[data-iba]')?.addEventListener('click', () => recordar(it, () => abrirItem(it)));
   view.querySelector('[data-addch]')?.addEventListener('click', () => abrirImportar(it));
   view.querySelector('[data-conv]')?.addEventListener('click', () => convertir(it, esComic ? 'libro' : 'comic'));
   view.querySelector('.chs').onclick = e => {
@@ -702,7 +710,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 /* Al salir del lector se avisa si se ganó una insignia */
 function avisarInsignias() {
-  if (enKids()) return false;
+  if (enKids() || sencillo()) return false;
   const n = stats.insigniasNuevas(); if (!n.length) return false;
   toast(n.length === 1 ? `¡Nueva insignia: ${n[0].t}!` : `¡Ganaste ${n.length} insignias! Míralas en tu Perfil`);
   return true;
