@@ -282,7 +282,6 @@ begin
   if jsonb_array_length(f) = 0 and h.estado = 'subiendo' then
     if not privado.acuerdo_vigente(p_id) then raise exception 'Falta aceptar el acuerdo. Si no lo ves, cierra y abre Pa''leer para actualizarla' using errcode = 'P0003'; end if;
     update public.historias set estado = 'pendiente', enviada = now(), nota = '' where id = p_id returning * into h;
-    delete from privado.lecturas where mes < now() - interval '24 months'; delete from public.impresiones where creado < now() - interval '24 months'; -- lo que promete la política de privacidad
   end if;
   return jsonb_build_object('estado', h.estado, 'version', h.version, 'faltan', f);
 end $$;
@@ -400,10 +399,11 @@ begin
 end $$;
 create or replace function public.rev_cerrar_reporte(p_id bigint) returns void language plpgsql security definer set search_path = '' as $$
 begin perform privado.solo_revisor(); delete from public.reportes_obra where id = p_id; end $$;
--- Imágenes que ya no usa nadie: el panel las borra para no llenar el espacio gratis
-create or replace function public.rev_sobrantes() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+-- Al abrir el panel: borra los conteos de más de 24 meses y dice qué imágenes ya no usa nadie, para que el panel las borre
+create or replace function public.rev_sobrantes() returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
   perform privado.solo_revisor();
+  delete from privado.lecturas where mes < now() - interval '24 months'; delete from public.impresiones where creado < now() - interval '24 months'; -- lo que promete la política de privacidad
   return jsonb_build_object(
     'historias', (select coalesce(jsonb_agg(o.name), '[]'::jsonb) from (
       select o.name from storage.objects o left join public.historias h on h.id::text = split_part(o.name, '/', 1) left join public.publicadas p on p.historia = h.id
