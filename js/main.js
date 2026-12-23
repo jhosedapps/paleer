@@ -16,7 +16,8 @@ import * as copia from './copia.js';
 import { comentariosFicha } from './comentarios.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
-import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder } from './pandilla.js';
+import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder, conocer, callados } from './pandilla.js';
+import { saludar, tarjetaCompanero, precargar as precargarGestos } from './companero.js';
 import { seccionQueLeer, conectarQueLeer } from './queleer.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { enKids, entrarKids, guardia, vKids } from './kids.js';
@@ -32,7 +33,7 @@ async function cargarItems() { items = await DB.items(); items.sort((a, b) => (b
 async function cargarCatalogo() {
   try { const r = await fetch('data/catalogo.json', { cache: 'no-cache' }); catalogo = await r.json(); }
   catch { try { const r = await fetch('data/catalogo.json'); catalogo = await r.json(); } catch {} }
-  stats.usarCatalogo(catalogo.obras); avisarInsignias();
+  stats.usarCatalogo(catalogo.obras); conocer(catalogo.obras); avisarInsignias();
 }
 const propios = () => items.filter(i => i.origen === 'propio');
 const obra = id => catalogo.obras.find(o => o.id === id);
@@ -120,7 +121,7 @@ async function vExplorar() {
     <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics de 3 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
     ${seccionQueLeer(obras)}
-    ${fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
+    ${callados() ? '' : fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
     ${fila('Manga y cómics libres', obras.filter(o => o.tipo === 'comic').map(o => tarjetaObra(o, ` · ${plural(o.capitulos, 'episodio')}`)))}
     ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
@@ -418,7 +419,7 @@ async function leerObra(id, ch) {
   try {
     const ultima = items.find(i => i.id === 'cat-' + id)?.updated; // antes de que una edición nueva la cambie
     const it = await asegurarObra(id), o = obra(id);
-    if (o) { it.dueno = dueno(o); it.recuerdos = o.recuerdos; } // quién habla al terminar un capítulo, y qué resúmenes trae
+    if (o) { it.dueno = dueno(o); it.recuerdos = o.recuerdos; } // quién cuenta el resumen, y qué resúmenes trae
     if (it.tipo === 'libro') traerResumenes(it); // quedan guardados para leer sin conexión
     if (it.tipo === 'comic') { const p = it.progress || {}; const c = ch ?? (p.started ? p.ch : 0); abrirComic(it, c, p.started && p.ch === c ? p.page : 0, { onClose: alCerrar, onAsBook: null }); }
     else abrirLibro(it, { ch, p: ch !== undefined && ch !== it.progress?.ch ? 0 : undefined, ultima, onClose: alCerrar, onAsComic: null });
@@ -736,7 +737,7 @@ function avisarEstrellas(a) {
   if (antes || !$('#modal').hidden || location.hash.startsWith('#/cielo')) return;
   stats.sincronizarCielo(items);
   const c = cuentaCielo(catalogo), n = c.estrellas - a.estrellas;
-  if (n > 0 && c.completas === a.completas) asomar(n === 1 ? 'Se prendió una estrella' : `Se prendieron ${n} estrellas`, frase('leechuza', 'asoma'), '#/cielo'); // si terminó una obra, ya lo contó en el lector
+  if (n > 0 && c.completas === a.completas) asomar('leechuza', n === 1 ? 'Se prendió una estrella' : `Se prendieron ${n} estrellas`, frase('leechuza', 'asoma'), '#/cielo'); // si terminó una obra, ya lo contó en el lector
 }
 function vPerfil() {
   if (sencillo()) { sen.vPerfil(view, paraSencillo()); return; }
@@ -754,6 +755,7 @@ function vPerfil() {
       <div class="rsem">${ra.semana.map((d, i) => `<div class="${d.leido ? 'ok' : ''} ${d.hoy ? 'hoy' : ''}" role="img" aria-label="${DIAS[i]}${d.hoy ? ' (hoy)' : ''}: ${d.leido ? 'leíste' : d.futuro || d.hoy ? 'pendiente' : 'sin leer'}"><small>${d.l}</small><i>${d.leido ? icono('check') : ''}</i></div>`).join('')}</div>
       ${ra.mejor ? `<small class="rmejor">Tu mejor racha: ${plural(ra.mejor, 'día')}</small>` : ''}
     </section>
+    ${tarjetaCompanero()}
     ${tarjetaCielo(catalogo)}
     <div class="stats">
       <div class="stat"><b>${stats.fmtTiempo(r.total)}</b><span>leyendo en total</span></div>
@@ -956,6 +958,19 @@ async function render() {
   if (pendiente) { const x = pendiente; pendiente = null; abrirItem(x); }
 }
 addEventListener('hashchange', render);
+/* El saludo del día (js/companero.js). Quien llega por primera vez ya tiene la bienvenida. */
+let porSaludar = false;
+function saludo() {
+  if (!porSaludar) return;
+  setTimeout(() => {
+    if (!porSaludar || !/^#\/(explorar|biblioteca)$/.test(location.hash) || antes || enKids() || document.hidden || !$('#modal').hidden || !catalogo.obras.length || document.body.classList.contains('sencillo')) return;
+    if (!$('#toast').hidden) { setTimeout(saludo, 2500); return; } // primero el aviso de insignia
+    porSaludar = false; saludar(catalogo.obras, items.filter(i => progreso(i).leyendo), o => items.some(i => i.id === 'cat-' + o.id));
+  }, 900);
+}
+const yaLee = () => items.length > 0 || stats.rachas().dias > 0;
+addEventListener('hashchange', () => { esconder(); saludo(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { porSaludar ||= yaLee(); saludo(); } }); // la app pudo quedar abierta desde ayer
 
 (async () => {
   await Promise.all([cargarItems(), cargarCatalogo()]);
@@ -968,6 +983,7 @@ addEventListener('hashchange', render);
   await render();
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);
+  porSaludar = yaLee(); saludo(); setTimeout(precargarGestos, 2500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 setTimeout(() => { if (!enKids()) revisarBloqueo(); }, 1500);

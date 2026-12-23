@@ -571,7 +571,7 @@ button.opinar small{color:var(--mute);font-weight:400}
 .crok input{width:18px;height:18px;margin-top:1px;accent-color:#7c5cff;flex:none}
 
 /* ---------- La pandilla (js/pandilla.js) ---------- */
-.pj{display:block;flex:none;width:84px;background:center bottom/contain no-repeat;transform-origin:50% 100%}
+.pj{position:relative;display:block;flex:none;width:84px;background:center bottom/contain no-repeat;transform-origin:50% 100%}
 .pj-leechuza{aspect-ratio:380/420;background-image:url(../data/pandilla/leechuza.svg)}
 .pj-leechuza.dormida{background-image:url(../data/pandilla/leechuza-dormida.svg)}
 .pj-anteojo{aspect-ratio:300/400;background-image:url(../data/pandilla/anteojo.svg)}
@@ -603,12 +603,62 @@ button.opinar small{color:var(--mute);font-weight:400}
 /* fin de capítulo */
 .pjfin{display:flex;align-items:center;gap:12px;width:100%;max-width:380px;margin:0 auto;text-align:start;font-family:'Outfit',system-ui,sans-serif}
 .pjfin .pj{width:88px}
-.pjfin p{position:relative;flex:1;margin:0;padding:12px 14px;border-radius:16px;font-size:16px;line-height:1.35;text-indent:0;hyphens:none}
-.chend .pjfin p{color:var(--rink);background:color-mix(in srgb,var(--acc) 16%,var(--rbg))}.endc .pjfin p{color:#f2f2f2;background:#231f38}
-.pjfin p::before{content:'';position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:3px;background:inherit;transform:rotate(45deg)}
-.pjfin b{display:block;font-size:13px;font-weight:600;opacity:.75}
+.pjfin p,.pjfiesta p{position:relative;flex:1;margin:0;padding:12px 14px;border-radius:16px;font-size:16px;line-height:1.35;text-indent:0;hyphens:none}
+.chend .pjfin p,.chend .pjfiesta p{color:var(--rink);background:color-mix(in srgb,var(--acc) 16%,var(--rbg))}.endc .pjfin p,.endc .pjfiesta p,.pjcasa .pjfin p{color:#f2f2f2;background:#231f38}
+.pjfin p::before,.pjfiesta p::before{content:'';position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:3px;background:inherit;transform:rotate(45deg)}
+.pjfin b,.pjfiesta b{display:block;font-size:13px;font-weight:600;opacity:.75}
 .pjcielo{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border-radius:16px;font-size:15px;line-height:1.3;text-align:start;text-decoration:none;color:#fff;background:linear-gradient(120deg,#33268a,#17132e)}
-.pjcielo .pj{width:52px}.pjcielo b{display:block;color:#cfc2ff}
+.pjcielo b{display:block;color:#cfc2ff}
+
+/* al terminar la obra, los cinco */
+.pjfiesta{display:grid;gap:12px;width:100%;max-width:380px;margin:0 auto;text-align:start;font-family:'Outfit',system-ui,sans-serif}
+.pjfiesta>div{position:relative;display:flex;align-items:flex-end;justify-content:center}
+.pjfiesta .pj{flex:0 1 58px;margin:0 -2px}.pjfiesta .yo{flex-basis:88px;z-index:1}
+.pjfiesta p::before{left:50%;top:-7px;margin:0 0 0 -7px}
+.pjfiesta.ya .pj:not(.toca){animation:pjsalta .62s cubic-bezier(.3,0,.4,1) 3}
+.pjfiesta .pj:nth-child(2){animation-delay:.12s}.pjfiesta .pj:nth-child(4){animation-delay:.2s}.pjfiesta .pj:nth-child(5){animation-delay:.07s}
+@keyframes pjsalta{0%,100%{transform:none}15%{transform:scale(1.06,.92)}50%{transform:translateY(-16px) scale(.97,1.04)}85%{transform:scale(1.05,.94)}}
+.pjfiesta u{position:absolute;left:50%;top:55%;width:9px;height:9px;border-radius:2px;opacity:0;background:var(--c,#7c5cff);pointer-events:none}
+.pjfiesta.ya u{animation:pjpapel 1.7s .15s cubic-bezier(.15,.7,.4,1)}
+@keyframes pjpapel{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(520deg);opacity:0}}
+.pjfiesta u:nth-of-type(3n){--c:#ffd166;border-radius:50%}.pjfiesta u:nth-of-type(3n+1){--c:#38bfa7}.pjfiesta u:nth-of-type(4n){--c:#ff9fc0}
+.pjfiesta u:nth-of-type(1){--x:-150px;--y:-40px}.pjfiesta u:nth-of-type(2){--x:-120px;--y:-84px}.pjfiesta u:nth-of-type(3){--x:-92px;--y:-58px}.pjfiesta u:nth-of-type(4){--x:-66px;--y:-100px}.pjfiesta u:nth-of-type(5){--x:-38px;--y:-76px}.pjfiesta u:nth-of-type(6){--x:-12px;--y:-108px}
+.pjfiesta u:nth-of-type(7){--x:16px;--y:-88px}.pjfiesta u:nth-of-type(8){--x:44px;--y:-104px}.pjfiesta u:nth-of-type(9){--x:70px;--y:-66px}.pjfiesta u:nth-of-type(10){--x:98px;--y:-94px}.pjfiesta u:nth-of-type(11){--x:124px;--y:-52px}.pjfiesta u:nth-of-type(12){--x:150px;--y:-78px}
+
+/* al tocarlos (js/companero.js): cada uno a su manera, 1,9 s. Las capas las arma herramientas/pandilla.mjs */
+.pj[data-toca]{cursor:pointer;touch-action:manipulation}
+.pj.toca::after{content:'';position:absolute;inset:0;width:auto;height:auto;background:center bottom/contain no-repeat;opacity:0}
+.pj.pj-leechuza.toca{background-image:url(../data/pandilla/leechuza-cuerpo.svg)}
+.pj.pj-leechuza.toca::after{background-image:url(../data/pandilla/leechuza-cara.svg);opacity:1;transform-origin:42.1% 41%;animation:pjgira 1.7s cubic-bezier(.5,0,.2,1)}
+.pj.pj-anteojo.toca{background-image:url(../data/pandilla/anteojo-sin.svg);animation:pjbusca 1.8s ease-in-out}
+.pj.pj-anteojo.toca::after{background-image:url(../data/pandilla/anteojo-gafas.svg);opacity:1;animation:pjgafas 1.8s ease-in-out}
+.pj.pj-tucuento.toca{animation:pjsalta .6s 2}
+.pj.pj-tucuento.toca::after{background-image:url(../data/pandilla/tucuento-letras.svg);animation:pjvuela 1.8s ease-out}
+.pj.pj-topoema.toca{animation:pjsuspira 1.8s ease-in-out}
+.pj.pj-topoema.toca::after{background-image:url(../data/pandilla/topoema-corazones.svg);animation:pjvuela 1.8s ease-out}
+.pj.pj-anonimono.toca{animation:pjesconde 1.8s ease-in-out}
+@keyframes pjgira{0%{transform:none}18%{transform:rotate(-24deg)}80%{transform:rotate(368deg)}100%{transform:rotate(360deg)}}
+@keyframes pjbusca{0%,20%,100%{transform:none}35%,60%{transform:rotate(-5deg)}48%,74%{transform:rotate(5deg)}}
+@keyframes pjgafas{0%{transform:none}14%{transform:translateY(-14%) rotate(-10deg)}30%,74%{transform:translateY(43%) rotate(9deg)}88%{transform:translateY(-6%)}100%{transform:none}}
+@keyframes pjvuela{0%{transform:none;opacity:1}60%{opacity:1}100%{transform:translate(4%,-34%) scale(1.12);opacity:0}}
+@keyframes pjsuspira{0%,100%{transform:none}35%{transform:scale(1.07,1.05)}70%{transform:scale(1.02,.93)}}
+@keyframes pjesconde{0%,100%{transform:none;clip-path:inset(-10% -10% 0)}22%,42%{transform:translateY(101%);clip-path:inset(-10% -10% 101%)}54%,72%{transform:translateY(58%);clip-path:inset(-10% -10% 58%)}80%{transform:translateY(80%);clip-path:inset(-10% -10% 80%)}}
+.pjdice{position:absolute;z-index:130;width:max-content;max-width:min(270px,calc(100vw - 24px));padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.35;color:#fff;background:#33268a;box-shadow:0 8px 24px rgba(0,0,0,.45);pointer-events:none;animation:cver .18s}
+.pjdice::before{content:'';position:absolute;left:var(--px);bottom:-6px;width:13px;height:13px;margin-left:-6px;border-radius:3px;background:inherit;transform:rotate(45deg)}
+.pjdice.abajo::before{bottom:auto;top:-6px}
+
+/* Perfil: escoger compañero */
+.pjcasa{margin:20px 0;padding:20px;border-radius:20px;background:radial-gradient(circle at 12% 30%,rgba(var(--pc),.36),transparent 62%),var(--card)}
+.pjcasa h2{margin:0 0 12px;font-size:22px}
+.pjcasa .pjfin{margin:0}.pjcasa .pjfin .pj{width:112px}
+.pjsel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:480px;margin:18px -8px 12px}
+.pjsel button{display:grid;justify-items:center;align-content:end;gap:6px;height:auto;padding:10px 0;border-radius:16px;background:none;line-height:1.2}
+.pjsel button.on{background:rgba(var(--pc),.26);box-shadow:inset 0 0 0 2px var(--acc2)}
+.pjsel .pj{width:min(48px,90%)}.pjsel b{font-size:11.5px;font-weight:600;letter-spacing:-.01em}
+.pjsel em{display:flex;gap:4px}.pjsel em i{width:7px;height:7px;border-radius:50%;background:#3b3950}.pjsel em i.ok{background:#ffd166}
+.pjcasa .meta{margin:0;font-size:15px}.pjcasa .meta b{color:var(--ink)}
+.pjoff{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);cursor:pointer}
+.pjoff input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:var(--acc)}.pjoff small{display:block;color:var(--mute);font-size:14px}
 
 /* por páginas y en pantallas bajas, que el final quepa en una sola página */
 @media(max-height:720px){.breader.paginas .chend{padding-block:16px;gap:8px}.breader.paginas .pjcielo~.chst{display:none}}
@@ -667,7 +717,7 @@ button.opinar small{color:var(--mute);font-weight:400}
 .kentra:hover:not(:disabled){background:linear-gradient(120deg,#e3dbff,#d3f6ec)}
 .kentra .pj{width:78px;align-self:flex-end}.kentra span{flex:1;padding-bottom:10px}.kentra b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}.kentra small{font-size:15px;font-weight:500}.kentra .ico{width:28px;height:28px;flex:none;margin-bottom:10px}
 body.kids{color-scheme:light;background:#f1ecff}
-.kids .top,.kids .pjasoma{display:none}
+.kids .top,.kids .pjasoma,.sencillo .pjasoma{display:none}
 .kids #view{padding:0;min-height:100vh;min-height:100dvh}
 .kd{--tinta:#2a1d63;min-height:100vh;min-height:100dvh;padding:0 16px calc(28px + var(--safe-b));color:var(--tinta);background:linear-gradient(#e4daff,#f1ecff 320px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .kd .pjc-topoema{--pc:176,124,232}.kd .pjc-anonimono{--pc:236,160,72}
@@ -812,7 +862,7 @@ body.kids{color-scheme:light;background:#f1ecff}
 .sencillo .bscroll{padding-bottom:calc(120px + var(--safe-b))}
 .sencillo .chend button{width:100%;min-height:62px;border-radius:20px;font-size:21px}.sencillo .chend h3{font-size:27px}.sencillo .chend .chst{font-size:17px}
 .sencillo .chend [data-nav="coment"],.sencillo .endc [data-act="coment"],.sencillo .pjcielo{display:none}
-.sencillo .pjfin p{font-size:20px}.sencillo .pjfin b{font-size:17px}
+.sencillo .pjfin p,.sencillo .pjfiesta p,.sencillo .pjdice{font-size:20px}.sencillo .pjfin b{font-size:17px}
 .sencillo .selbar button:not([data-sel="def"],[data-hl]){display:none}.sencillo .selbar button{min-height:56px;padding:0 22px;font-size:21px}
 /* lector de cómics */
 .sencillo .ui.t>button:not(#rClose),.sencillo .ui.b,.sencillo .ui.b>:not(.senpag){display:none}
