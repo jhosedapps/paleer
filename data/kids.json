@@ -2,7 +2,11 @@
 "edad": "7 a 12",
 "revisado": "2026-12-23",
 "peques": [
-  {"id": "gafas", "t": "¿Dónde están mis gafas?"}
+  {"id": "gafas", "t": "¿Dónde están mis gafas?"},
+  {"id": "estrella", "t": "Leechuza y la estrella dormida"},
+  {"id": "letras", "t": "La mochila de Tucuento"},
+  {"id": "miedo", "t": "Topoema tiene miedo"},
+  {"id": "banano", "t": "¿Quién se comió el banano?"}
 ],
 "obras": [
   {"id": "tortuga", "quien": "tucuento", "t": "La tortuga gigante", "ico": "tortuga", "obra": "cuentos-de-la-selva", "caps": [[0, "La tortuga gigante"]]},

@@ -708,7 +708,7 @@ body.kids{color-scheme:light;background:#f1ecff}
 .kqd svg{display:block;width:100%;max-width:82cqh;height:100%;margin:auto;fill:#000;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
 .kqd.ya svg{animation:kqpasa .38s ease-out}.kqd.vuelve svg{--kx:-28px}
 @keyframes kqpasa{from{opacity:0;transform:translateX(var(--kx,28px))}}
-.kqd .gafas{transform-box:fill-box;transform-origin:50% 100%}
+.kqd .gafas,.kqd .toca{transform-box:fill-box;transform-origin:50% 100%}
 .kqd .salta{animation:kqsalta .8s ease-in-out}
 @keyframes kqsalta{20%{transform:translateY(-42px) rotate(-9deg)}40%{transform:none}60%{transform:translateY(-22px) rotate(7deg)}80%{transform:none}90%{transform:translateY(-6px)}}
 .kqt{flex:1 0 auto;display:grid;justify-items:center;align-content:space-between;gap:12px;min-height:212px;padding:18px 16px calc(16px + var(--safe-b));text-align:center}

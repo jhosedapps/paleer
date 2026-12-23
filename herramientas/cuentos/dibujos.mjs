@@ -43,6 +43,8 @@ ${ojos || ojo(-41, -180, 20, mira) + ojo(41, -180, 20, mira)}
 ${g === 'cabeza' ? `<g transform="translate(0 -250) rotate(-5)">${gafas()}</g>` : ''}${manos.map(m => m && m[1] < -200 ? palma(m) : '').join('')}`;
 }
 export const ojosEstrella = estrella(-41, -180, 25, '#ffd23f') + estrella(41, -180, 25, '#ffd23f');
+/* con las gafas puestas y sin libro */
+export const anteojoConGafas = o => anteojo({ gafas: 'no', ...o }) + `<g transform="translate(0 -182)">${gafas().replace(' class="gafas"', '').replace('fill-opacity=".62"', 'fill-opacity=".14"')}</g>`;
 export const anteojoLee = cuerpo.anteojo;
 
 export const leechuza = cuerpo.leechuza;
@@ -63,6 +65,55 @@ export const anonimonoLupa = (() => {
 <circle cx="-91" cy="-110" r="13" fill="#f6cfa8"/>`;
 })();
 
+/* ---------- más gestos ---------- */
+const quieta = (() => { // alas abajo y sin la estrella en la mano
+  const [a, , b] = parte(cuerpo.leechuza, '<path d="M88 -148C122 -176', '<path d="M0 -222');
+  return parte(`${a}<path d="M88 -148C122 -106 108 -50 72 -30C56 -62 62 -112 88 -148Z" fill="url(#lw)"/>${b}`, '<path d="M138.0 -279')[0];
+})();
+const cerrados = '<path d="M-57 -186Q-37 -164 -17 -186M17 -186Q37 -164 57 -186" fill="none" stroke="#2a2140" stroke-width="6" stroke-linecap="round"/>';
+const [q1, , q2] = parte(quieta, '<ellipse cx="-37" cy="-184"', '<path d="M-9 -160');
+export const libro = (x, y, k, c, g = 0) => en(x, y, k, `<path d="M0 8Q-30 -8 -62 2L-62 -44Q-30 -54 0 -38Q30 -54 62 -44L62 2Q30 -8 0 8Z" fill="${c}"/><path d="M0 0Q-28 -14 -56 -5L-56 -48Q-28 -56 0 -42Z" fill="#fff6e6"/><path d="M0 0Q28 -14 56 -5L56 -48Q28 -56 0 -42Z" fill="#f1e4cd"/>`, g);
+export const leechuzaQuieta = quieta;
+export const leechuzaDuerme = q1 + cerrados + q2;
+const alas = '<ellipse cx="-64" cy="-46" rx="15" ry="24" transform="rotate(-24 -64 -46)" fill="#6a4ce0"/><ellipse cx="64" cy="-46" rx="15" ry="24" transform="rotate(24 64 -46)" fill="#6a4ce0"/>';
+export const leechuzaLee = quieta + libro(0, -24, 1.08, '#38bfa7') + alas;
+
+/* ojos: 'feliz' | 'abiertos' | 'miedo' | 'fuerte' (apretados) · manos: [[x, y], [x, y]] */
+export function topoemaCon({ ojos = 'feliz', mira = [0, 0], boca = 'sonrisa', manos = [[-62, -58], [62, -58]], bufanda = true } = {}) {
+  let c = cuerpo.topoema; c = parte(c, '<g transform="translate(-6 -26)')[0];
+  if (!bufanda) c = parte(c, '<path d="M-86 -104')[0];
+  if (ojos !== 'feliz') {
+    const [a, , b] = parte(c, '<path d="M-52 -162', '<ellipse cx="0" cy="-132"');
+    const cejas = ojos === 'abiertos' ? '<path d="M-54 -198Q-40 -208 -26 -200M54 -198Q40 -208 26 -200" fill="none" stroke="#6c5d96" stroke-width="5" stroke-linecap="round"/>' : '<path d="M-58 -190Q-42 -196 -28 -206M58 -190Q42 -196 28 -206" fill="none" stroke="#6c5d96" stroke-width="5" stroke-linecap="round"/>';
+    c = a + cejas + (ojos === 'fuerte' ? '<path d="M-52 -176L-30 -168L-52 -160M52 -176L30 -168L52 -160" fill="none" stroke="#2a2140" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' : `<ellipse cx="-38" cy="-172" rx="20" ry="21" fill="#fff"/><ellipse cx="38" cy="-172" rx="20" ry="21" fill="#fff"/>${ojo(-38, -171, 15, mira)}${ojo(38, -171, 15, mira)}`) + b;
+  }
+  if (boca !== 'sonrisa') {
+    const [a, , b] = parte(c, '<path d="M-12 -122Q0', '<ellipse cx="-58" cy="-138"');
+    c = a + { nervios: '<path d="M-13 -117Q-7 -124 -1 -118T12 -119" fill="none" stroke="#3a2748" stroke-width="4" stroke-linecap="round"/>', oh: '<ellipse cx="0" cy="-117" rx="7" ry="8" fill="#3a2748"/>', risa: '<path d="M-15 -125Q0 -121 15 -125Q13 -105 0 -105Q-13 -105 -15 -125Z" fill="#3a2748"/><path d="M-8 -111Q0 -117 8 -111Q4 -106 0 -106Q-4 -106 -8 -111Z" fill="#ff9fc0"/>' }[boca] + b;
+  }
+  const mano = ([x, y], l) => `<path d="M${74 * l} -88Q${(x + 80 * l) / 2 + 10 * l} ${(y - 88) / 2 + 8} ${x} ${y}" fill="none" stroke="#8d7cba" stroke-width="24" stroke-linecap="round"/>${pata(x, y)}`;
+  return c + manos.map((m, i) => m ? mano(m, i ? 1 : -1) : '').join('');
+}
+export const pata = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="17" ry="15" fill="#f7a3bf"/><path d="M${x - 9} ${y - 10}v-9M${x} ${y - 13}v-10M${x + 9} ${y - 10}v-9" stroke="#fbd0de" stroke-width="6" stroke-linecap="round"/>`;
+export const bufanda = (x, y, k, g = 0) => en(x, y, k, '<path d="M-86 -104Q0 -66 86 -104Q92 -88 88 -78Q0 -40 -88 -78Q-92 -90 -86 -104Z" fill="#38bfa7"/><path d="M50 -82L80 -84L88 -26L60 -22Z" fill="#2da592"/><path d="M62 -22L62 -12M72 -23L73 -13M83 -25L85 -15" stroke="#38bfa7" stroke-width="5" stroke-linecap="round"/>', g);
+
+export const banano = (x, y, k, g = 0) => en(x, y, k, '<path d="M-44 -22Q-20 26 40 10Q48 6 44 -2Q4 4 -28 -32Q-40 -34 -44 -22Z" fill="#ffd84d"/><path d="M-38 -20Q-10 14 40 4" fill="none" stroke="#f0b92e" stroke-width="4" stroke-linecap="round"/><path d="M-42 -24L-46 -40L-34 -38L-28 -30Z" fill="#8a6a2f"/><circle cx="43" cy="3" r="5" fill="#8a6a2f"/>', g);
+export const cascara = (x, y, k, g = 0) => en(x, y, k, '<path d="M0 -26Q-8 0 -42 20Q-30 28 -14 14Q-14 30 -4 40Q8 28 8 12Q24 26 42 20Q14 2 8 -26Z" fill="#ffd84d"/><path d="M-2 -16Q-6 10 -4 38M4 -14Q12 8 40 19" fill="none" stroke="#fff1b0" stroke-width="5" stroke-linecap="round"/><rect x="-5" y="-38" width="13" height="16" rx="4" fill="#8a6a2f"/>', g);
+/* pose: 'normal' | 'lupa' | 'duerme' · cola: lo que lleva colgado en la cola */
+export function anonimonoCon({ pose = 'normal', cola = '', boca = '', mano = '' } = {}) {
+  let c = pose === 'lupa' ? anonimonoLupa : cuerpo.anonimono;
+  if (pose === 'duerme') { const [a, , b] = parte(c, '<ellipse cx="-38" cy="-185"', '<path d="M-6 -146'); c = `${a}<ellipse cx="-38" cy="-185" rx="25" ry="24" fill="#cbb8ff"/><ellipse cx="38" cy="-185" rx="25" ry="24" fill="#cbb8ff"/><path d="M-55 -183Q-38 -168 -21 -183M21 -183Q38 -168 55 -183" fill="none" stroke="#2a2140" stroke-width="6" stroke-linecap="round"/>${b}`; }
+  if (boca && pose !== 'lupa') { const [a, , b] = parte(c, '<path d="M-18 -134Q4', '<path d="M-40 -122Q0'); c = a + { risa: '<path d="M-18 -139Q2 -133 22 -139Q20 -117 2 -117Q-16 -117 -18 -139Z" fill="#3a2748"/><path d="M-8 -123Q2 -130 12 -123Q8 -118 2 -118Q-4 -118 -8 -123Z" fill="#ff9fc0"/>', oh: '<ellipse cx="0" cy="-131" rx="8" ry="9" fill="#3a2748"/>' }[boca] + b; }
+  if (cola) { const i = c.indexOf('/>') + 2; c = c.slice(0, i) + cola + c.slice(i); }
+  return c + mano;
+}
+
+/* lo que el niño puede tocar: salta y Tucuento dice la frase */
+export const toca = (di, s) => `<g class="toca" data-di="${di}">${s}</g>`;
+export const letra = (t, x, y, z, g, c) => `<text transform="translate(${x} ${y}) rotate(${g})" font-family="Outfit,system-ui,sans-serif" font-size="${z}" font-weight="800" fill="${c}" stroke="#fff" stroke-width="${z * .16}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${t}</text>`;
+export const lombriz = (x, y, k = 1) => en(x, y, k, '<path d="M70 -4Q46 12 24 -6T-14 -8Q-26 -6 -26 -34" fill="none" stroke="#d9779b" stroke-width="25" stroke-linecap="round"/><path d="M70 -4Q46 12 24 -6T-14 -8Q-26 -6 -26 -34" fill="none" stroke="#ffa9c4" stroke-width="20" stroke-linecap="round"/><circle cx="-26" cy="-44" r="20" fill="#ffa9c4"/><circle cx="-33" cy="-47" r="4.6" fill="#17112b"/><circle cx="-18" cy="-47" r="4.6" fill="#17112b"/><path d="M-31 -37q5 5 10 0" fill="none" stroke="#7d2f50" stroke-width="2.6" stroke-linecap="round"/><path d="M-42 -29Q-26 -18 -9 -29L-8 -20Q-26 -10 -43 -20Z" fill="#8f6dff"/>');
+export const corazon = (x, y, k, c = '#ff9fc0') => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 26C-40 2 -34 -26 -16 -26Q-4 -26 0 -14Q4 -26 16 -26C34 -26 40 2 0 26Z" fill="${c}"/>`;
+
 /* ---------- cosas del mundo ---------- */
 export const sombra = (x, y, rx, o = .2) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * .15}" fill="#1b1240" opacity="${o}"/>`;
 export const flor = (x, y, r, c, h = 90, centro = '#ffd166') => `<path d="M${x} ${y}q${r * .3} ${h / 2} 0 ${h}" fill="none" stroke="#2f9a72" stroke-width="${r * .28}" stroke-linecap="round"/><ellipse cx="${x + r * .8}" cy="${y + h * .62}" rx="${r * .7}" ry="${r * .3}" transform="rotate(-28 ${x + r * .8} ${y + h * .62})" fill="#3fb487"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - r * .72}" rx="${r * .46}" ry="${r * .6}" transform="rotate(${a} ${x} ${y})" fill="${c}"/>`).join('')}<circle cx="${x}" cy="${y}" r="${r * .42}" fill="${centro}"/>`;
@@ -80,6 +131,7 @@ export function escena(dentro, propias = '') {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1066" preserveAspectRatio="xMidYMid slice"><defs>${[...usadas].map(i => defs.get(i)).join('')}${propias}</defs>${dentro}</svg>`.replace(/>\s+</g, '><').replace(/(\d\.\d\d)\d+/g, '$1');
 }
 export function guardar(id, titulo, portada, paginas) {
+  portada = portada.replace(/ class="toca" data-di="[^"]*"/g, '');
   const dir = raiz + 'data/cuentos/'; mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}${id}.svg`, portada);
   writeFileSync(`${dir}${id}.json`, JSON.stringify({ titulo, portada, paginas }, null, 1) + '\n');

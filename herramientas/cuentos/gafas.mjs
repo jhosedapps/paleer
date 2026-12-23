@@ -1,7 +1,7 @@
 // Cuento 1 de Peques: «¿Dónde están mis gafas?». Arma data/cuentos/gafas.json y la portada (gafas.svg).
 // Regla del cuento: las gafas se ven SIEMPRE en la cabeza de Anteojo, desde la portada.
 import * as d from './dibujos.mjs';
-const { en, escena, anteojo, estrella, brillo, sombra, flor, nube, pasto, degradado, cielo } = d;
+const { en, escena, anteojo, estrella, brillo, sombra, flor, nube, pasto, degradado, cielo, letra } = d;
 
 /* ---------- portada ---------- */
 const portada = escena(`<rect width="800" height="1066" fill="url(#f0)"/>
@@ -71,7 +71,6 @@ ${sombra(235, 634, 130, .22)}${en(235, 634, 1.55, anteojo({ mira: [.5, 1], boca:
 <path d="M358 912Q384 930 412 912L414 926Q384 944 356 926Z" fill="#8f6dff"/><path d="M396 922l16 34l-18 4l-10 -32Z" fill="#7c5cff"/>`);
 
 /* ---------- 6. la mochila de Tucuento ---------- */
-const letra = (t, x, y, z, g, c) => `<text transform="translate(${x} ${y}) rotate(${g})" font-family="Outfit,system-ui,sans-serif" font-size="${z}" font-weight="800" fill="${c}" stroke="#fff" stroke-width="${z * .16}" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${t}</text>`;
 const mochila = escena(`<rect width="800" height="1066" fill="url(#c6)"/>${nube(130, 330, .9)}${nube(660, 190, 1.1)}
 <path d="M-20 700Q220 560 460 680T820 640V1080H-20Z" fill="#7fd3a0"/><path d="M-20 800Q300 700 820 790V1080H-20Z" fill="#5cc48b"/>${pasto(90, 850, 1.5, '#43aa79')}${pasto(700, 1030, 1.7, '#43aa79')}${pasto(110, 1040, 1.6, '#43aa79')}
 ${sombra(222, 922, 150, .22)}${en(222, 918, 1.62, anteojo({ mira: [.7, -.9], boca: 'oh', manos: [[-104, -62], [98, -112, 108, -74]] }))}
