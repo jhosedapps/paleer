@@ -10,6 +10,7 @@ import { DB } from './db.js';
 import { aj, guardar, sencillo } from './ajustes.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
+import { bajarPaginas, soltarPaginas } from './bajar.js';
 
 const R = { s: null, ch: 0, urls: [], page: 0, mode: 'paged', dir: 'rtl', end: false, onClose: null };
 const FIL = ['normal', 'noche', 'sepia'];
@@ -17,7 +18,7 @@ let saveT, hideT;
 
 export function modoEfectivo(s) { return s.mode === 'auto' ? (s.kind === 'manhwa' ? aj.comic.modoManhwa : aj.comic.modoManga) : s.mode; }
 
-function freeUrls() { (R.urlsEs || R.urls).forEach(u => u && u.startsWith('blob:') && URL.revokeObjectURL(u)); R.urls = []; R.urlsEs = []; }
+function freeUrls() { [...(R.urlsEs || R.urls), ...(R.urlsEn || [])].forEach(u => u && u.startsWith('blob:') && URL.revokeObjectURL(u)); R.urls = []; R.urlsEs = []; R.urlsEn = []; }
 
 export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar, venta, autor } = {}) {
   if (!s.chapters[ch]) return;
@@ -41,7 +42,9 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
   $('#vs').hidden = true; $('#pg').hidden = true; $('#rLoad').hidden = false;
   const blobs = await Promise.all(Array.from({ length: c.count }, (_, i) => DB.blob(c.id + ':' + i)));
   R.urlsEs = blobs.map(b => b ? URL.createObjectURL(b) : '');
-  R.urls = R.lang === 'en' && otra ? otra.map(u => WEB + u) : R.urlsEs;
+  if (R.lang === 'en' && !await traerIngles(s, ch)) R.lang = 'es';
+  if (R.s !== s || R.ch !== ch || rd.hidden) return;
+  R.urls = R.lang === 'en' ? R.urlsEn : R.urlsEs;
   pintarLang();
   $('#rLoad').hidden = true;
   if (R.page >= c.count) R.page = 0;
@@ -52,16 +55,29 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
 }
 /* Episodio del catálogo que aún no está en el dispositivo: se baja antes de abrirlo */
 async function traer(s, ch) {
-  if (!R.bajar) return false;
+  return !!R.bajar && conReintento(`${s.chapters[ch].name} queda guardado para leer sin conexión.`, avisar => R.bajar(s, ch, avisar));
+}
+/* Las páginas en inglés no se guardan: se bajan al pedirlas y duran mientras el capítulo está abierto */
+async function traerIngles(s, ch) {
+  if (R.urlsEn.length) return true;
+  const id = s.chapters[ch].id + ':en', paginas = s.versiones.en.episodios[ch].map(u => WEB + u);
+  let blobs;
+  if (!await conReintento(`${s.chapters[ch].name}, en inglés.`, async avisar => { blobs = await bajarPaginas(id, paginas, avisar); return true; })) return false;
+  soltarPaginas(id);
+  R.urlsEn = blobs.map(b => URL.createObjectURL(b));
+  return true;
+}
+/* Muestra el avance de una descarga; si no se pudo, lo dice y deja reintentar. Devuelve false si la persona desiste. */
+async function conReintento(normal, tarea) {
   let sigue = true, otraVez = null;
   const alVolver = () => otraVez?.(true); // volvió el internet: se intenta solo
   const m = openModal('', { onClose: () => { sigue = false; removeEventListener('online', alVolver); otraVez?.(false); } });
   addEventListener('online', alVolver);
   for (;;) {
-    m.innerHTML = `<h2>Preparando el episodio…</h2><p class="meta" role="status">${esc(s.chapters[ch].name)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:4%"></i></div>`;
-    const texto = m.querySelector('.meta'), barra = m.querySelector('.pbar i'), normal = texto.textContent;
+    m.innerHTML = `<h2>Preparando el episodio…</h2><p class="meta" role="status">${esc(normal)}</p><div class="pbar"><i style="width:4%"></i></div>`;
+    const texto = m.querySelector('.meta'), barra = m.querySelector('.pbar i');
     try {
-      const listo = await R.bajar(s, ch, (x, reintentando) => {
+      const listo = await tarea((x, reintentando) => {
         barra.style.width = Math.max(4, Math.round(x * 100)) + '%';
         const t = reintentando ? 'La señal está fallando. Lo estamos intentando otra vez…' : normal;
         if (texto.textContent !== t) texto.textContent = t;
@@ -98,12 +114,14 @@ function endHTML() {
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
 function pintarLang() { $('#rLang').textContent = R.lang === 'en' ? 'Español' : 'English'; $('#rLang').setAttribute('aria-label', R.lang === 'en' ? 'Leer en español' : 'Leer en inglés'); }
-$('#rLang').onclick = e => {
+$('#rLang').onclick = async e => {
   e.stopPropagation();
   const otra = R.s.versiones?.en?.episodios?.[R.ch]; if (!otra) return;
+  const s = R.s, ch = R.ch;
+  if (R.lang === 'es' && !await traerIngles(s, ch)) return;
+  if (R.s !== s || R.ch !== ch || $('#rd').hidden) return;
   R.lang = R.lang === 'en' ? 'es' : 'en';
-  R.urls = R.lang === 'en' ? otra.map(u => WEB + u) : R.urlsEs;
-  if (R.lang === 'en' && !navigator.onLine) toast('Necesitas internet para la versión en inglés');
+  R.urls = R.lang === 'en' ? R.urlsEn : R.urlsEs;
   pintarLang(); render(true); showUI();
   toast(R.lang === 'en' ? 'Reading in English' : 'Leyendo en español');
 };

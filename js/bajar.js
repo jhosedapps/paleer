@@ -30,6 +30,17 @@ async function pagina(url, señal) {
   } finally { clearInterval(reloj); señal.removeEventListener('abort', cortar); }
 }
 
+/* Una página, con sus reintentos. alFallar() se llama antes de cada nuevo intento. */
+export async function bajarPagina(url, { señal = new AbortController().signal, alFallar } = {}) {
+  for (let n = 0; ; n++) {
+    try { return await pagina(url, señal); }
+    catch (e) {
+      if (e.definitivo || n >= PAUSAS.length || señal.aborted) throw e;
+      alFallar?.();
+      await esperar(PAUSAS[n], señal);
+    }
+  }
+}
 /* avisar(fracción, reintentando). Lanza un error solo cuando una página falló en todos los intentos. */
 export async function bajarPaginas(id, urls, avisar) {
   const blobs = guardadas.get(id) || []; guardadas.set(id, blobs);
@@ -39,14 +50,8 @@ export async function bajarPaginas(id, urls, avisar) {
   contar();
   const obrero = async () => {
     for (let k; (k = faltan.shift()) !== undefined;) {
-      for (let n = 0; ; n++) {
-        try { blobs[k] = await pagina(urls[k], todo.signal); fallando.delete(k); contar(); break; }
-        catch (e) {
-          if (e.definitivo || n >= PAUSAS.length || todo.signal.aborted) throw e;
-          fallando.add(k); contar();
-          await esperar(PAUSAS[n], todo.signal);
-        }
-      }
+      blobs[k] = await bajarPagina(urls[k], { señal: todo.signal, alFallar: () => { fallando.add(k); contar(); } });
+      fallando.delete(k); contar();
     }
   };
   try { await Promise.all(Array.from({ length: A_LA_VEZ }, obrero)); }
