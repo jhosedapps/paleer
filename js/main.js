@@ -335,17 +335,34 @@ async function asegurarObra(id) {
   const o = obra(id);
   if (o?.tipo === 'comic') return asegurarComic(o);
   let it = items.find(i => i.id === 'cat-' + id) || await DB.item('cat-' + id);
-  if (it && !it.falta) return it;
+  const vieja = it && !it.falta; // ya está descargada; solo se vuelve a bajar si el catálogo trae una edición corregida
+  if (vieja && (!o || (it.edicion || 1) === (o.edicion || 1))) return it;
   if (!o) throw new Error('No existe');
-  const previo = it; // vino de una copia de seguridad: ya tiene avance, falta el texto
+  const previo = it; // también puede venir de una copia de seguridad: ya tiene avance, falta el texto
   const m = openModal(`<h2>Preparando el libro…</h2><p class="meta">${esc(o.titulo)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:30%"></i></div>`);
   try {
     const r = await fetch(o.archivo); if (!r.ok) throw new Error('red');
     const d = await r.json();
+    if (previo && (previo.edicion || 1) !== (o.edicion || 1)) { await pasarEdicion(previo, d.capitulos); await DB.delPrefix(`cat-${id}:c:`); }
     m.querySelector('.pbar i').style.width = '80%';
-    it = await imp.guardarLibro({ id: 'cat-' + id, titulo: o.titulo, autor: o.autor, caps: d.capitulos.map((c, i) => ({ t: c.t, h: c.h, leido: previo?.caps[i]?.leido })) }, null, 'Clásico', { origen: 'catalogo', item: { obra: id, creador: o.creador || null, portada: o.portada, ...(previo && { progress: previo.progress.ch < d.capitulos.length ? previo.progress : { ch: 0, p: 0, started: false }, marks: previo.marks, pct: previo.pct, terminado: previo.terminado, created: previo.created }) } });
+    it = await imp.guardarLibro({ id: 'cat-' + id, titulo: o.titulo, autor: o.autor, caps: d.capitulos.map((c, i) => ({ t: c.t, h: c.h, leido: previo?.caps[i]?.leido })) }, null, 'Clásico', { origen: 'catalogo', item: { obra: id, creador: o.creador || null, portada: o.portada, ...(o.edicion && { edicion: o.edicion }), ...(previo && { progress: previo.progress.ch < d.capitulos.length ? previo.progress : { ch: 0, p: 0, started: false }, marks: previo.marks, pct: previo.pct, terminado: previo.terminado, created: previo.created }) } });
     closeModal(); await cargarItems(); return it;
-  } catch (e) { closeModal(); toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
+  } catch (e) { closeModal(); if (vieja) return previo; toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
+}
+/* El libro cambió en el catálogo (capítulos que entran o salen): lleva el avance, lo leído, los marcadores y las notas a su nuevo capítulo */
+async function pasarEdicion(it, nuevos) {
+  const n = nuevos.map(c => imp.palabras(c.h));
+  const donde = it.caps.map(c => {
+    const igual = nuevos.findIndex((x, i) => x.t === c.t && n[i] === c.n); if (igual >= 0) return igual;
+    const mismos = nuevos.flatMap((x, i) => x.t === c.t ? [i] : []); return mismos.length === 1 ? mismos[0] : -1;
+  });
+  const caps = nuevos.map((c, i) => ({ t: c.t, n: n[i] }));
+  it.caps.forEach((c, i) => { if (c.leido && donde[i] >= 0) caps[donde[i]].leido = true; });
+  const ch = donde[it.progress?.ch] ?? -1;
+  it.progress = ch >= 0 ? { ...it.progress, ch } : { ch: 0, p: 0, started: !!it.progress?.started };
+  it.marks = (it.marks || []).flatMap(m => donde[m.ch] >= 0 ? [{ ...m, ch: donde[m.ch] }] : []);
+  for (const x of await DB.notas(it.id)) await DB.putNota(donde[x.cap] >= 0 ? { ...x, cap: donde[x.cap] } : { ...x, cap: 0, p: 0, s: 0, e: 0 });
+  it.caps = caps;
 }
 async function leerObra(id, ch) {
   try {
@@ -720,7 +737,7 @@ function vPerfil() {
 }
 function creditos() {
   openModal(`<h2>Créditos y licencias</h2><div class="help">
-    <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg y Wikisource, adaptados para leer en pantalla.</p>
+    <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg, Wikisource e Internet Archive, adaptados para leer en pantalla.</p>
     <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Little Nemo, de Winsor McCay (1905), y Krazy Kat, de George Herriman (1922), dominio público, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Wuffle, de Piti Yindee, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" target="_blank" rel="noopener">CC0 1.0</a>, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Imágenes adaptadas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons y Project Gutenberg. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>

@@ -19,6 +19,7 @@ for f in fichas:
              portada=f'data/portadas/{k}.jpg', archivo=f'data/libros/{k}.json',
              licencia='Dominio público', fuente=f['fuente'],
              creditoPortada=dict(obra=p['obra'], autor=p['autor'], licencia='Dominio público', url=p['url'], fuente='Project Gutenberg'))
+    if f.get('edicion'): o['edicion'] = f['edicion']   # subirla si cambia el texto de un libro ya publicado: la app lo vuelve a bajar
     if f.get('traduccion'): o['traduccion'] = f['traduccion']
     im = portadas.componer(Image.open(os.path.join(imgs, p['archivo'])), o, p.get('foco', (0.5, 0.35)), p.get('recorte'), p.get('tinte'))
     im.save(o['portada'], quality=84, progressive=True)

@@ -111,7 +111,9 @@
   "split": [
    "h3"
   ],
-  "skip": 1
+  "skip": 3,
+  "quitar": "^Notas",
+  "quitar_p": "^(Hemos dividido este Apéndice|R\\. R\\.$)"
  },
  {
   "id": "sab",
@@ -121,7 +123,7 @@
   "split": [
    "h3"
   ],
-  "skip": 1
+  "skip": 2
  },
  {
   "id": "pepita-jimenez",
@@ -808,7 +810,31 @@
   ],
   "sin_notas": true,
   "minlen": 1,
-  "tildes": "signos"
+  "tildes": "signos",
+  "sumar": {
+   "archivo": "anaconda-1921.json",
+   "orden": [
+    "Anaconda",
+    "El simún",
+    "El mármol inútil",
+    "Gloria tropical",
+    "El yaciyateré",
+    "Los fabricantes de carbón",
+    "El monte negro",
+    "En la noche",
+    "Las rayas",
+    "La lengua",
+    "El vampiro",
+    "La mancha hiptálmica",
+    "La crema de chocolate",
+    "Los cascarudos",
+    "El divino",
+    "El canto del cisne",
+    "Dieta de amor",
+    "Polea loca",
+    "Miss Dorothy Phillips, mi esposa"
+   ]
+  }
  },
  {
   "id": "los-desterrados",

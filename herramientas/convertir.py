@@ -241,6 +241,11 @@ def main():
             if len(b['titulos']) != len(chs): raise SystemExit(f"{b['id']}: {len(chs)} capítulos y {len(b['titulos'])} títulos: {[c['t'] for c in chs]}")
             for c, t in zip(chs, b['titulos']): c['t'] = t
         for i, t in b.get('renombrar', {}).items(): chs[int(i)]['t'] = t
+        if b.get('sumar'):   # capítulos que vienen de otra fuente: {archivo: {título: html}, orden: [títulos]}
+            otros = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), b['sumar']['archivo']), encoding='utf-8'))
+            todos = {c['t']: c for c in chs + [{'t': t, 'h': h} for t, h in otros.items()]}
+            if sorted(todos) != sorted(b['sumar']['orden']): raise SystemExit(f"{b['id']}: no cuadran {set(todos) ^ set(b['sumar']['orden'])}")
+            chs = [todos[t] for t in b['sumar']['orden']]
         if b.get('tildes'):   # «signos»: solo á, ó, fué…; «todo»: también habia, corazon…
             saber = aprender(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/libros'), {x['id'] for x in cfg if x.get('tildes')}) if b['tildes'] == 'todo' else None
             for c in chs: c['h'], c['t'] = modernizar(c['h'], saber)[0], modernizar(c['t'], saber)[0]
