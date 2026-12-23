@@ -108,6 +108,15 @@ Sección cerrada para 3 a 12 años (`js/kids.js`, ruta `#/kids`). Se entra desde
 - **Voz:** se lee por frases. Si la voz del dispositivo avisa por dónde va, se resalta la palabra; si no, la frase.
 - **Sin conexión:** los libros abiertos quedan en la caché `paleer-kids`. Los cómics necesitan internet.
 
+## Modo sencillo
+
+Letra grande, pocos botones y palabras claras (`js/sencillo.js`). Se elige en «¿Quién va a leer?», que sale en la bienvenida y se cambia en Perfil: un niño (Kids), «Yo» (todo) o «Alguien que prefiere todo más grande» (este modo).
+
+- `sencillo()` y `ponerModo()` están en `js/ajustes.js`. El modo tiene su propia letra y fondo para libros (`aj-sencillo`), así que al volver a «Yo» todo queda como estaba.
+- Inicio, estantes, Mis libros, Perfil y ayuda son pantallas propias. La ficha, el buscador y los lectores son los mismos, con lo que sobra escondido en `css/app.css`, bajo «Modo sencillo». **Si agregas un botón o una sección a esas pantallas, decide si también va ahí.**
+- Una cosa por renglón, botones con palabras y nada importante escondido en un gesto. No salen avisos de insignias ni de estrellas, pero se guardan igual.
+- La ficha, el buscador y los paneles se agrandan con `zoom`. Los lectores no, porque miden posiciones en la pantalla.
+
 ## Copia de seguridad
 
 `js/copia.js` guarda el progreso en un archivo JSON y lo recupera (botones en Perfil). Recuperar junta, nunca borra. Los archivos propios no van: se guarda su avance y se aplica cuando la persona los vuelve a abrir (se reconocen por título y capítulos). **Si guardas un dato nuevo en una obra, nota o estadística, agrégalo también en `resumir` o `limpiarNota` (`js/copia.js`) o en `limpiar` y `unir` (`js/stats.js`)**: lo que no está ahí no entra en la copia. Un cambio que las versiones viejas no puedan leer sube `FORMATO`.

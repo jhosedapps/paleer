@@ -2,7 +2,7 @@
    Diccionario al seleccionar, subrayado con notas, marcadores y posición guardada sola. */
 import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal, entrarLector, salirLector } from './util.js';
 import { DB } from './db.js';
-import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
+import { aj, aplicarLibro, htmlLibro, conectar, guardar, sencillo, cambiarLetra } from './ajustes.js';
 import * as dicc from './dicc.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
@@ -363,6 +363,7 @@ document.addEventListener('selectionchange', () => {
     hlBar.hidden = true;
     const unaPalabra = dicc.limpiarPalabra(sel.texto).split(/\s+/).length === 1;
     selBar.querySelector('[data-sel="def"]').hidden = !unaPalabra;
+    if (sencillo() && !unaPalabra) { selBar.hidden = true; return; } // ahí solo queda «¿Qué significa?»
     posicionar(selBar, sel.rect);
   }, 180);
 });
@@ -506,6 +507,15 @@ $('#bSet').onclick = () => {
   const box = openSheet(`<h3>Ajustes de lectura</h3><p class="meta" style="margin:0 0 8px">Se aplican a todos tus libros. El manga y el cómic tienen sus propios ajustes.</p><div data-aj>${htmlLibro()}</div>`);
   conectar(box, 'libro', () => { const p = bloqueActual(); aplicarLibro(bk); cargarCap(B.ch, p); });
 };
+/* modo sencillo: letra más chica, más grande y escuchar, siempre a la vista. Sigue en la misma línea al cambiar la letra. */
+$('#bSen').onclick = e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  if (b.dataset.s === 'oir') { voz.activo ? voz.parar() : voz.empezar(); return; }
+  const el = tx.querySelector(`[data-i="${bloqueActual()}"]`), f = el ? (sc.scrollTop + 80 - el.offsetTop) / el.offsetHeight : 0;
+  if (!cambiarLetra(+b.dataset.s)) { toast(b.dataset.s > 0 ? 'Es la letra más grande' : 'Es la letra más pequeña'); return; }
+  aplicarLibro(bk);
+  if (el) sc.scrollTop = el.offsetTop - 80 + f * el.offsetHeight;
+};
 $('#bClose').onclick = cerrarLibro;
 $('#bAsComic').onclick = () => { const it = B.it, f = B.onAsComic; cerrarLibro(); f && f(it); };
 document.addEventListener('keydown', e => {
@@ -555,7 +565,10 @@ const voz = {
     this.fallos = 0;
     const p = bloqueActual();
     const bl = this.bloques(); this.i = Math.max(0, bl.findIndex(el => +el.dataset.i >= p));
-    this.activo = true; this.pausado = false; $('#ttsBar').hidden = false; 
+    // en el modo sencillo no hay pausa: si el párrafo donde se paró sigue en pantalla, continúa desde ahí
+    const u = sencillo() && this.ult?.ch === B.ch && this.ult.it === B.it.id ? bl[this.ult.i]?.getBoundingClientRect() : null;
+    if (u && u.bottom > 72 && u.top < innerHeight - 90) this.i = this.ult.i;
+    this.activo = true; this.pausado = false; $('#ttsBar').hidden = false; pintarOir();
     this.leer();
   },
   leer() {
@@ -598,11 +611,14 @@ const voz = {
   parar() {
     if (!this.activo && $('#ttsBar').hidden) return;
     this.activo = false; this.pausado = false;
+    this.ult = { it: B.it?.id, ch: B.ch, i: this.i }; pintarOir();
     this.callar();
     $$('.tts-on', tx).forEach(e => e.classList.remove('tts-on'));
     $('#ttsBar').hidden = true; $('#ttsPlay').textContent = '⏸';
   }
 };
+function pintarOir() { $('#bSen [data-s="oir"]').innerHTML = `${icono(voz.activo ? 'pausa' : 'voz')} ${voz.activo ? 'Parar' : 'Escuchar'}`; }
+pintarOir(); $('#bSen [data-s="oir"]').hidden = !voz.ok;
 $('#ttsVel').textContent = String(aj.libro.vel || 1).replace('.', ',') + '×';
 $('#ttsBar').addEventListener('click', e => {
   const a = e.target.closest('[data-tts]')?.dataset.tts; if (!a) return;

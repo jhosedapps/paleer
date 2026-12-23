@@ -7,7 +7,7 @@ import { icono } from './iconos.js';
 import { entreCapitulos, pideAnuncioTraducir, primeraTraduccionUsada, verAnuncioTraducir } from './ads.js';
 import { finVenta } from './venta.js';
 import { DB } from './db.js';
-import { aj, guardar } from './ajustes.js';
+import { aj, guardar, sencillo } from './ajustes.js';
 import * as stats from './stats.js';
 import { finCapitulo } from './pandilla.js';
 
@@ -89,6 +89,7 @@ $('#rLang').onclick = e => {
 function render(restore) {
   quitarTraduccion();
   const vs = $('#vs'), pg = $('#pg'), c = R.s.chapters[R.ch];
+  $('#rd').classList.toggle('porpag', R.mode === 'paged');
   $('#rMode').textContent = R.mode === 'vertical' ? 'Modo: vertical' : 'Modo: páginas';
   $('#rDir').hidden = R.mode !== 'paged';
   $('#rDir').textContent = R.dir === 'rtl' ? 'Sentido: derecha → izquierda' : 'Sentido: izquierda → derecha';
@@ -103,7 +104,7 @@ function render(restore) {
     updSlider();
   } else { vs.hidden = true; vs.innerHTML = ''; pg.hidden = false; showPage(); }
 }
-function updSlider() { const n = R.s.chapters[R.ch].count; $('#rSl').value = R.page; $('#rNum').textContent = R.end ? 'Fin' : `${R.page + 1} / ${n}`; }
+function updSlider() { const n = R.s.chapters[R.ch].count; $('#sAnt').disabled = !R.end && R.page === 0; $('#sSig').disabled = R.end; $('#rSl').value = R.page; $('#rNum').textContent = R.end ? 'Fin' : `${R.page + 1} / ${n}`; }
 function saveProg() { clearTimeout(saveT); saveT = setTimeout(() => { R.s.progress = { ch: R.ch, page: R.page, started: true }; R.s.updated = Date.now(); DB.put(R.s); }, 500); }
 function markRead() {
   const c = R.s.chapters[R.ch];
@@ -125,12 +126,12 @@ function go(d) {
   R.page = p; showPage();
 }
 function act(a) { if (a === 'coment') abrirComentarios(R.s.obra, R.ch, R.s.chapters[R.ch].name); else if (a === 'next') { const s = R.s, c = R.ch + 1; entreCapitulos(s).finally(() => abrirComic(s, c, 0)); } else if (a === 'close') cerrarComic(); }
-function showUI() { $('#rd').classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => $('#rd').classList.add('hide'), 2800); }
-function toggleUI() { if ($('#rd').classList.contains('hide')) showUI(); else { clearTimeout(hideT); $('#rd').classList.add('hide'); } }
+function showUI() { $('#rd').classList.remove('hide'); clearTimeout(hideT); if (!sencillo()) hideT = setTimeout(() => $('#rd').classList.add('hide'), 2800); }
+function toggleUI() { if (sencillo() || $('#rd').classList.contains('hide')) showUI(); else { clearTimeout(hideT); $('#rd').classList.add('hide'); } }
 function applyFil() { const r = $('#rd'); r.classList.remove('f-noche', 'f-sepia'); if (aj.comic.filtro !== 'normal') r.classList.add('f-' + aj.comic.filtro); $('#rFil').textContent = 'Filtro: ' + aj.comic.filtro; }
 
 function maybeHint() {
-  const k = 'hint-' + R.mode; if (store.get(k)) return;
+  const k = 'hint-' + R.mode; if (sencillo() || store.get(k)) return;
   const items = R.mode === 'vertical'
     ? [['↓', 'Desliza hacia abajo para leer de corrido.'], ['•', 'Toca la pantalla para mostrar u ocultar los controles.'], ['⇄', 'En los controles puedes cambiar a modo por páginas.']]
     : [['⇆', R.dir === 'rtl' ? 'Toca el borde izquierdo o desliza a la derecha para avanzar (estilo manga).' : 'Toca el borde derecho o desliza a la izquierda para avanzar.'], ['•', 'Toca el centro para mostrar u ocultar los controles.'], ['⇄', 'En los controles puedes cambiar el sentido o pasar a modo vertical.']];
@@ -165,6 +166,7 @@ $('#rSl').addEventListener('input', e => {
   showUI();
 });
 $('#rClose').onclick = cerrarComic;
+$('#sAnt').onclick = () => go(-1); $('#sSig').onclick = () => go(1);
 $('#rPrev').onclick = () => abrirComic(R.s, R.ch - 1, 0);
 $('#rNext').onclick = () => abrirComic(R.s, R.ch + 1, 0);
 $('#rMode').onclick = () => { R.mode = R.mode === 'vertical' ? 'paged' : 'vertical'; R.s.mode = R.mode; R.end = false; DB.put(R.s); render(true); showUI(); maybeHint(); };

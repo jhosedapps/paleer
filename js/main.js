@@ -1,7 +1,7 @@
 import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector } from './util.js';
 import './tts-nativo.js';
 import { DB, persistir } from './db.js';
-import { aj, htmlLibro, htmlComic, conectar } from './ajustes.js';
+import { aj, htmlLibro, htmlComic, conectar, sencillo, ponerModo } from './ajustes.js';
 import * as imp from './importar.js';
 import { abrirComic as abrirComicBase, cerrarComic } from './manga.js';
 import { abrirLibro, cerrarLibro } from './libro.js';
@@ -18,6 +18,7 @@ import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder } from './pandilla.js';
 import { enKids, entrarKids, guardia, vKids } from './kids.js';
+import * as sen from './sencillo.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -83,12 +84,16 @@ async function pintarPortadas(root) {
 }
 const fila = (titulo, cards, extra = '') => cards.length ? `<section class="shelf"><div class="sh"><h2>${titulo}</h2>${extra}</div><div class="rowc">${cards.join('')}</div></section>` : '';
 
+/* Lo que las pantallas del modo sencillo (js/sencillo.js) usan de aquí */
+const paraSencillo = () => ({ catalogo, items, propios: propios(), progreso, dur, pintarPortadas, abrirItem, abrirImportar, ayuda, creditos, quienLee, enviarOpinion });
+
 /* ---------- Explorar ---------- */
 const dur = o => { if (o.tipo === 'comic') return ` · ${plural(o.capitulos, 'episodio')}`; const m = Math.round(o.palabras / 230); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
 let genero = 'Todo';
 async function vExplorar() {
   const obras = catalogo.obras;
   if (!obras.length) { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<h1>Sin conexión</h1><p>Conéctate a internet una vez para cargar el catálogo. Mientras tanto puedes leer lo que tienes en Mi biblioteca.</p><a href="#/biblioteca"><button class="pri">Ir a Mi biblioteca</button></a></div>`; return; }
+  if (sencillo()) { sen.vInicio(view, paraSencillo()); return; }
   const dia = Math.floor(Date.now() / 864e5);
   const dest = obras[dia % obras.length];
   const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
@@ -175,7 +180,7 @@ async function vObra(id) {
     : it ? it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round(c.n / 230)) + ' min'}</small></button></li>`).join('') : '';
   // listas largas: solo los capítulos de donde va la persona, y el resto con un toque
   const total = comic ? o.episodios.length : it?.caps.length || 0;
-  const desde = Math.max(0, Math.min((pr?.started ? pr.ch : 0) - 1, total - 5)), corta = total > 8;
+  const desde = Math.max(0, Math.min((pr?.started ? pr.ch : 0) - 1, total - 5)), corta = total > 8 || sencillo() && total > 1;
   const f = o.frase, similares = (o.similares || []).map(obra).filter(Boolean);
   const cp = o.creditoPortada;
   const cr = creador(o.creador);
@@ -203,7 +208,7 @@ async function vObra(id) {
   view.querySelector('[data-frase]')?.addEventListener('click', () => leerObra(id, f.cap));
   if (corta) $$('.chs li', view).forEach((li, i) => li.classList.toggle('mas', i < desde || i >= desde + 5));
   view.querySelector('[data-lista]')?.addEventListener('click', e => { view.querySelector('.chs').classList.remove('corta'); e.target.remove(); });
-  comentariosFicha($('#fCom'), { obra: id, quien: dueno(o),
+  if (!sencillo()) comentariosFicha($('#fCom'), { obra: id, quien: dueno(o),
     leido: c => c === 0 || !!pr?.started && c <= pr.ch || !!(comic ? it?.chapters[c]?.read : it?.caps[c]?.leido),
     nombreCap: c => (comic ? o.episodios[c]?.t : it?.caps[c]?.t) || 'Capítulo ' + (c + 1) });
   view.querySelector('[data-todo]')?.addEventListener('click', () => bajarTodo(id));
@@ -407,6 +412,7 @@ async function leerObra(id, ch) {
 /* ---------- Mi biblioteca ---------- */
 let filtro = store.get('filtro', 'todo');
 async function vBiblioteca() {
+  if (sencillo()) { sen.vMios(view, paraSencillo()); return; }
   const todos = items;
   if (!todos.length) {
     view.innerHTML = `<div class="wrap"><div class="empty"><div>
@@ -668,7 +674,7 @@ async function recuperarCopia(file) {
     try { await copia.recuperar(d, catalogo, obraDeCopia); }
     catch (err) { console.error(err); closeModal(); toast('No se pudo recuperar todo. Intenta otra vez'); return; }
     finally { await cargarItems(); }
-    closeModal(); if (location.hash === '#/perfil') vPerfil();
+    closeModal(); vestirModo(); if (location.hash === '#/perfil') vPerfil();
     toast('Listo, recuperaste tu progreso');
     if (copia.porAbrir().length) verPorAbrir();
   };
@@ -704,6 +710,7 @@ function avisarInsignias() {
 /* Y si lo leído prendió estrellas, Leechuza se asoma a contarlo */
 let antes = null; // cómo estaba el cielo al abrir el lector
 addEventListener('paleer:lector', e => {
+  if (sencillo()) { antes = null; return; } // sin avisos: las insignias y estrellas se guardan igual
   if (e.detail) { esconder(); antes ??= cuentaCielo(catalogo); return; }
   const a = antes; antes = null;
   setTimeout(() => { const hay = avisarInsignias(); if (a) setTimeout(() => avisarEstrellas(a), hay ? 3400 : 400); }, 500);
@@ -715,6 +722,7 @@ function avisarEstrellas(a) {
   if (n > 0 && c.completas === a.completas) asomar(n === 1 ? 'Se prendió una estrella' : `Se prendieron ${n} estrellas`, frase('leechuza', 'asoma'), '#/cielo'); // si terminó una obra, ya lo contó en el lector
 }
 function vPerfil() {
+  if (sencillo()) { sen.vPerfil(view, paraSencillo()); return; }
   const r = stats.resumen(), anio = new Date().getFullYear();
   const top = r.obras.slice(0, 3);
   const ra = stats.rachas();
@@ -723,6 +731,7 @@ function vPerfil() {
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Perfil</h1></div>
     ${tarjetaFundador()}
+    <button class="opinar" data-quien>${icono('lector')}<span><b>¿Quién va a leer?</b><small>Cambia a letra grande y pocos botones, o entra a Kids</small></span></button>
     <section class="racha ${ra.leyoHoy ? 'on' : ''}">
       <div class="rtop">${dibujo('leechuza', { pose: ra.leyoHoy ? '' : 'dormida', vivo: true })}<div><b>${plural(ra.racha, 'día')} de racha</b><span>${avisoRacha}</span></div></div>
       <div class="rsem">${ra.semana.map((d, i) => `<div class="${d.leido ? 'ok' : ''} ${d.hoy ? 'hoy' : ''}" role="img" aria-label="${DIAS[i]}${d.hoy ? ' (hoy)' : ''}: ${d.leido ? 'leíste' : d.futuro || d.hoy ? 'pendiente' : 'sin leer'}"><small>${d.l}</small><i>${d.leido ? icono('check') : ''}</i></div>`).join('')}</div>
@@ -759,6 +768,7 @@ function vPerfil() {
   view.querySelector('[data-copia="guardar"]').onclick = guardarCopia;
   view.querySelector('[data-copia="recuperar"]').onclick = () => $('#copiaF').click();
   $('#copiaF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) recuperarCopia(f); };
+  view.querySelector('[data-quien]').onclick = () => quienLee();
   view.querySelector('[data-a="opinar"]').onclick = enviarOpinion;
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
@@ -766,7 +776,7 @@ function vPerfil() {
     if (a === 'fundador') { ponerCodigo(); return; }
     if (a === 'creador') { soyCreador(); return; }
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
-    if (a === 'ayuda') ayuda(); else if (a === 'guia') bienvenida(); else if (a === 'creditos') creditos();
+    if (a === 'ayuda') ayuda(); else if (a === 'guia') quienLee(true); else if (a === 'creditos') creditos();
     else if (a === 'borrar') {
       const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer. Si quieres conservar tu progreso, guarda antes una copia de seguridad.${fundador() ? ' También se quita tu insignia de Fundador: guarda tu código para volver a activarla.' : ''}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
       b.querySelector('[data-c]').onclick = closeModal;
@@ -824,10 +834,36 @@ function creditos() {
 }
 
 /* ---------- Guía y ayuda ---------- */
-/* Bienvenida: Leechuza hace una sola pregunta y la pandilla muestra tres obras. Sale una vez; en Perfil se puede repetir. */
+/* «¿Quién va a leer?»: acomoda la app para un niño (Kids), para uno mismo o con todo más grande (js/sencillo.js).
+   `inicio`: es la bienvenida, y a quien lee normal le sigue la pregunta de qué le gusta. En Perfil solo cambia el modo. */
+function quienLee(inicio) {
+  const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
+    <div class="bvq">
+      <button data-q="kids" class="pjc-tucuento">${dibujo('tucuento')}<span><b>Un niño o una niña</b><small>Cuentos y cómics de 3 a 12 años</small></span></button>
+      <button data-q="normal" class="pjc-leechuza${!inicio && !sencillo() ? ' on' : ''}">${dibujo('anonimono')}<span><b>Yo</b><small>Con todas las opciones</small></span></button>
+      <button data-q="sencillo" class="pjc-anteojo${!inicio && sencillo() ? ' on' : ''}">${dibujo('anteojo')}<span><b>Alguien que prefiere todo más grande</b><small>Letra grande y pocos botones</small></span></button></div>
+    <p class="bvnota">${inicio ? 'Se puede cambiar después en Perfil.' : ''}</p>
+    <div class="row bvpie"><button class="ghost" data-x>${inicio ? 'Saltar' : 'Cerrar'}</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
+  b.querySelector('[data-x]').onclick = closeModal;
+  b.querySelector('.bvq').onclick = e => {
+    const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return;
+    if (q === 'kids') { closeModal(); entrarKids(); return; }
+    const cambia = sencillo() !== (q === 'sencillo');
+    ponerModo(q); vestirModo();
+    if (inicio && q === 'normal') { if (cambia) render().then(bienvenida); else bienvenida(); return; }
+    closeModal(); if (inicio && q === 'sencillo' && location.hash !== '#/explorar') location.hash = '#/explorar'; else render();
+  };
+}
+/* La barra de abajo, con menos botones y palabras más claras en el modo sencillo */
+function vestirModo() {
+  const s = sencillo(); document.body.classList.toggle('sencillo', s);
+  for (const [t, normal, facil] of [['explorar', 'Explorar', 'Inicio'], ['biblioteca', 'Mi biblioteca', 'Mis libros']]) $(`#tabs [data-tab="${t}"] span`).textContent = s ? facil : normal;
+}
+vestirModo();
+/* La segunda pregunta de la bienvenida: la pandilla muestra tres obras según lo que le gusta. */
 function bienvenida() {
   if (!catalogo.obras.length) { ayuda(); return; }
-  const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>Hola, soy Leechuza</h2><p>Aquí todo se lee gratis. Cuéntame, ¿qué te gusta leer?</p>
+  const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Qué te gusta leer?</h2><p>Aquí todo se lee gratis. Elige y te muestro tres.</p>
     <div class="bvop">${IDS.map(id => `<button data-g="${id}" class="pjc-${id}">${dibujo(id)}<span>${PANDILLA[id].gusto}</span></button>`).join('')}<button data-g="">${icono('estrella')}<span>Una sorpresa</span></button></div>
     <div class="row bvpie"><button class="ghost" data-mios>Tengo mis archivos</button><button class="ghost" data-x>Saltar</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
   b.querySelector('[data-x]').onclick = closeModal;
@@ -844,6 +880,7 @@ function tresObras(id) {
   b.querySelector('[data-x]').onclick = () => { closeModal(); location.hash = '#/explorar'; if (id) render(); };
 }
 function ayuda() {
+  if (sencillo()) { sen.ayuda(); return; }
   const b = openModal(`<h2>Cómo usar Pa'leer</h2><div class="help"><ol>
     <li><b>Leer un clásico</b><span>En Explorar toca una portada y luego «Leer gratis». Queda guardado para leer sin internet.</span></li>
     <li><b>Buscar</b><span>Toca la lupa de arriba y escribe un título, un autor o un género. No importan las tildes.</span></li>
@@ -890,6 +927,7 @@ async function render() {
   else if (ruta === 'perfil') vPerfil();
   else if (ruta === 'cielo') arg === 'todo' ? vCieloTodo(view, catalogo) : await vCielo(view, catalogo, decodeURIComponent(arg || ''));
   else if (ruta === 'kids') await vKids(view, catalogo, [arg, ...mas]);
+  else if (ruta === 'estante' && catalogo.obras.length) sen.vEstante(view, paraSencillo(), arg);
   else if (ruta === 'buscar') vBuscar(decodeURIComponent(arg || ''));
   else await vExplorar();
   if (!primera) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
@@ -903,13 +941,13 @@ addEventListener('hashchange', render);
   await Promise.all([cargarItems(), cargarCatalogo()]);
   await revisarCopia();
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
-    history.replaceState(null, '', propios().length ? '#/biblioteca' : '#/explorar');
+    history.replaceState(null, '', propios().length && !sencillo() ? '#/biblioteca' : '#/explorar');
   }
   // quien llega directo a leer (desde Google) no ve la bienvenida encima del lector: sale en la próxima visita
   const directo = location.hash.startsWith('#/leer/');
   await render();
   // y quien ya venía leyendo tampoco la necesita
-  if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) bienvenida();
+  if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 setTimeout(() => { if (!enKids()) revisarBloqueo(); }, 1500);

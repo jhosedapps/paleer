@@ -43,7 +43,7 @@
   <div id="rLoad" class="load">Cargando…</div>
   <div id="hint" class="hint" hidden><h3>Cómo leer</h3><ul id="hintList"></ul><button class="pri" id="hintOk">Entendido</button></div>
   <div class="ui t">
-    <button id="rClose" aria-label="Cerrar lector"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg></button>
+    <button id="rClose" aria-label="Cerrar lector"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg><span class="ssen">Salir</span></button>
     <div class="rt"><b id="rTitle"></b><small id="rCh"></small></div>
     <button id="rAsBook" hidden>Abrir como libro</button>
     <button id="rTr" aria-label="Traducir esta página">Traducir</button>
@@ -55,6 +55,7 @@
     <input type="range" id="rSl" min="0" value="0" aria-label="Página">
     <span id="rNum"></span>
     <button id="rNext">Cap. ›</button>
+    <div class="senpag"><button id="sAnt">Atrás</button><button id="sSig" class="pri">Siguiente</button></div>
     <div class="row2"><button id="rMode"></button><button id="rDir"></button><button id="rFil"></button></div>
   </div>
 </div>
@@ -62,7 +63,7 @@
 <!-- Lector de libros -->
 <div id="bk" class="breader" hidden>
   <div class="bbar t">
-    <button id="bClose" aria-label="Cerrar libro"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg></button>
+    <button id="bClose" aria-label="Cerrar libro"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg><span class="ssen">Salir</span></button>
     <div class="rt"><b id="bTitle"></b><small id="bCh"></small></div>
     <button id="bMark" aria-label="Marcador" title="Marcador"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
     <button id="bSet" aria-label="Ajustes de lectura" title="Ajustes">Aa</button>
@@ -71,6 +72,7 @@
   <div class="bfino"><i id="bFino"></i></div>
   <div id="bScroll" class="bscroll"><article id="bText" class="btext"></article></div>
   <div class="bbar b"><div class="bprog"><i id="bProg"></i></div><small id="bPos"></small><button id="bAsComic" hidden>Ver como páginas</button></div>
+  <div class="bsen" id="bSen" role="toolbar" aria-label="Letra y voz"><button data-s="-2" aria-label="Letra más pequeña">A−</button><button data-s="2" aria-label="Letra más grande">A+</button><button data-s="oir" class="pri">Escuchar</button></div>
   <div id="ttsBar" class="ttsbar" hidden role="toolbar" aria-label="Lectura en voz alta">
     <button data-tts="prev" aria-label="Párrafo anterior">⏮</button>
     <button data-tts="play" class="pri" aria-label="Pausar" id="ttsPlay">⏸</button>
@@ -80,7 +82,7 @@
     <button data-tts="stop" aria-label="Dejar de escuchar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg></button>
   </div>
   <div id="selBar" class="selbar" hidden role="toolbar" aria-label="Acciones con el texto">
-    <button data-sel="def">Definir</button>
+    <button data-sel="def"><span class="nsen">Definir</span><span class="ssen">¿Qué significa?</span></button>
     <button data-sel="hl" class="sw" style="--c:#7c5cff" aria-label="Subrayar morado"></button>
     <button data-sel="hl" class="sw" style="--c:#2fb8a0" aria-label="Subrayar verde"></button>
     <button data-sel="hl" class="sw" style="--c:#e6b422" aria-label="Subrayar amarillo"></button>

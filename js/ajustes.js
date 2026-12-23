@@ -14,11 +14,28 @@ function alDia(g) {
   resto.margen = { 560: 'amplio', 860: 'angosto' }[ancho] || 'normal';
   return resto;
 }
-export const aj = {
-  libro: { ...DEF.libro, ...alDia(store.get('aj-libro', {}) || {}) },
-  comic: { ...DEF.comic, ...store.get('aj-comic', {}) }
-};
-export function guardar(tipo) { store.set('aj-' + tipo, aj[tipo]); }
+/* Modo sencillo (js/sencillo.js): tiene sus propios ajustes de libro, para que al volver al modo normal cada quien
+   encuentre su letra y su fondo como los dejó. Mientras está activo, aj.libro son esos. */
+const SENCILLO = { tam: 26, inter: 1.6, tema: 'claro', margen: 'angosto', elegido: true };
+export const TAM = { libro: [14, 32], sencillo: [20, 44] };
+let modo = store.get('modo', null); // null: nunca ha respondido «¿Quién va a leer?»
+export const sencillo = () => modo === 'sencillo';
+export const modoElegido = () => modo;
+export function ponerModo(m) { modo = m; store.set('modo', m); recargar(); }
+
+export const aj = {};
+export function recargar() {
+  const libro = { ...DEF.libro, ...alDia(store.get('aj-libro', {}) || {}) };
+  aj.libro = sencillo() ? { ...DEF.libro, voz: libro.voz, ...SENCILLO, ...store.get('aj-sencillo', {}), modo: 'scroll' } : libro;
+  aj.comic = { ...DEF.comic, ...store.get('aj-comic', {}) };
+}
+recargar();
+export function guardar(tipo) { store.set('aj-' + (tipo === 'libro' && sencillo() ? 'sencillo' : tipo), aj[tipo]); }
+export function cambiarLetra(d) { // modo sencillo; devuelve false si ya no da más
+  const [min, max] = TAM.sencillo, t = Math.min(max, Math.max(min, aj.libro.tam + d));
+  if (t === aj.libro.tam) return false;
+  aj.libro.tam = t; guardar('libro'); return true;
+}
 
 const FUENTES = { serif: "'Literata',Georgia,serif", sans: "'Outfit',system-ui,sans-serif", sistema: 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif' };
 // margen: espacio a cada lado en celular; ancho: lo que puede medir el texto en pantallas grandes
@@ -69,7 +86,7 @@ export function conectar(root, tipo, onChange) {
     const a = aj[tipo];
     if (b.dataset.step) {
       const [k, d] = b.dataset.step.split(':');
-      a[k] = Math.min(32, Math.max(14, a[k] + Number(d)));
+      a[k] = Math.min(TAM.libro[1], Math.max(TAM.libro[0], a[k] + Number(d)));
     } else {
       const k = b.dataset.k, v = b.dataset.v, base = DEF[tipo][k];
       a[k] = typeof base === 'number' ? Number(v) : typeof base === 'boolean' ? v === 'true' : v;
