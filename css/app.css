@@ -690,7 +690,7 @@ body.kids{color-scheme:light;background:#f1ecff}
 .kfin{display:grid;justify-items:center;gap:14px;padding:26px 0 8px;text-align:center}
 .kfin>.pj{width:120px}.kfin>b{font-size:24px;font-weight:800;line-height:1.2}
 .kgr{display:flex;align-items:center;justify-content:center;gap:8px;width:min(340px,100%);height:auto;min-height:60px;padding:8px 20px;border-radius:24px;font-size:20px;font-weight:700;color:#fff;background:#5b3fe0;box-shadow:0 4px 0 #3c2898}
-.kgr:hover:not(:disabled){background:#6a4ef0}.kgr.suave{color:var(--tinta);background:#e4daff;box-shadow:0 4px 0 #c9b9f5}
+.kgr:hover:not(:disabled){background:#6a4ef0}.kgr.suave:hover:not(:disabled){background:#ece4ff}.kgr.suave{color:var(--tinta);background:#e4daff;box-shadow:0 4px 0 #c9b9f5}
 .kfin details{max-width:100%;font-size:14px;color:#5d5385}.kfin summary{min-height:44px;line-height:44px;cursor:pointer}.kfin details p{margin:0;text-align:start;overflow-wrap:anywhere}
 .kvac{display:grid;justify-items:center;gap:18px;padding-top:15vh;text-align:center}.kvac .pj{width:160px}
 .kbox{width:min(400px,100%);color:#2a1d63;background:#fff}
@@ -698,3 +698,25 @@ body.kids{color-scheme:light;background:#f1ecff}
 .ksal p{margin:0;min-height:1.5em;font-weight:600}.ksal .row{flex-wrap:nowrap}.ksal .row button{flex:1;min-height:54px}.ksal [data-c]{color:#2a1d63;background:#e4daff}
 @media(min-width:761px){.kguias{grid-template-columns:repeat(4,1fr)}.kd.enc .kcomic{width:100%;margin-inline:auto}}
 @media(max-height:640px){.kguia .pj{height:92px}}
+/* cuentos de Peques: el dibujo ocupa todo lo que deja el texto */
+.kguia.kpeq{grid-column:1/-1;flex-direction:row;gap:16px;padding:0 18px 0 0;overflow:hidden;color:#2a1d63;background:#ffe3a3;box-shadow:0 4px 0 #ecc466}.kguia.kpeq:hover{background:#ffe9b8}
+.kguia.kpeq img{flex:none;width:118px;height:118px;object-fit:cover;object-position:50% 32%}.kguia.kpeq span{text-align:start}.kguia.kpeq b{display:block;margin:0;font-size:23px;text-wrap:balance}
+.kd.kq{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;padding:0;overflow:hidden;background:#fffdf8}
+.kd.kq>*{max-width:none;margin:0}
+.kq>.kbtn{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));left:16px}
+.kqd{flex:0 1 150vw;container-type:size;background:#efe9ff;min-height:0;overflow:hidden;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.kqd svg{display:block;width:100%;max-width:82cqh;height:100%;margin:auto;fill:#000;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+.kqd.ya svg{animation:kqpasa .38s ease-out}.kqd.vuelve svg{--kx:-28px}
+@keyframes kqpasa{from{opacity:0;transform:translateX(var(--kx,28px))}}
+.kqd .gafas{transform-box:fill-box;transform-origin:50% 100%}
+.kqd .salta{animation:kqsalta .8s ease-in-out}
+@keyframes kqsalta{20%{transform:translateY(-42px) rotate(-9deg)}40%{transform:none}60%{transform:translateY(-22px) rotate(7deg)}80%{transform:none}90%{transform:translateY(-6px)}}
+.kqt{flex:1 0 auto;display:grid;justify-items:center;align-content:space-between;gap:12px;min-height:212px;padding:18px 16px calc(16px + var(--safe-b));text-align:center}
+.kqt h1,.kqt h2{margin:0;font-size:clamp(28px,8.4vw,40px);font-weight:800;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.kqt .ktx{display:grid;align-items:center;min-height:84px;padding:0;font:700 clamp(25px,7.2vw,36px)/1.25 'Outfit',system-ui,sans-serif;color:var(--tinta);text-wrap:balance}.kqt .ktx p{margin:0}
+.kqt .kleer{flex:1;width:min(340px,100%)}.kqb{display:flex;align-items:center;justify-content:center;gap:12px;width:min(460px,100%)}
+.kqb .kleer{min-width:0;padding:0 10px}@media(max-width:400px){.kqb .kleer .ico{display:none}.kqb .kleer{font-size:20px}}@media(max-width:345px){.kqb{gap:8px}.kqb .kleer{font-size:18px;gap:4px}.kqb .kleer .pj{width:44px}}
+.kqb .kbtn{width:60px;height:60px;background:#efe9ff}.kqb .sig{width:76px;height:76px;color:#fff;background:#5b3fe0;box-shadow:0 4px 0 #3c2898}.kqb .sig:hover:not(:disabled){background:#6a4ef0}.kqb .sig .ico{width:38px;height:38px}
+@media(max-height:620px) and (orientation:portrait){.kqt{min-height:180px;padding-top:12px;gap:8px}.kqt .ktx{min-height:62px;font-size:23px}.kqt .kgr{min-height:52px}}
+@media(orientation:landscape){.kd.kq{flex-direction:row}.kqd{flex:0 0 min(56%,82vh)}.kqt{flex:1;align-content:center;gap:28px;overflow:auto}.kqt .ktx{font-size:clamp(24px,3.4vw,44px)}}
+@media(orientation:landscape) and (max-height:460px){.kqt{gap:14px}}

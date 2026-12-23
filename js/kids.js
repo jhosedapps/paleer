@@ -1,4 +1,4 @@
-/* Pa'leer Kids: una sección cerrada para 7 a 12 años (Exploradores).
+/* Pa'leer Kids: una sección cerrada para 3 a 12 años: Exploradores (7 a 12, `obras`) y Peques (3 a 6, `peques`).
    Reglas:
    - Solo se muestra lo que está en data/kids.json, revisado leyendo el texto o las viñetas. Si el título de un capítulo
      no coincide con el del catálogo, no se muestra: ante la duda, fuera.
@@ -40,10 +40,11 @@ export function guardia(ruta, inicio) {
 }
 
 /* ---------- datos ---------- */
-let obras = null;
+let obras = null, peques = [];
 async function cargar(catalogo) {
   if (obras) return obras;
   const d = await traer('data/kids.json');
+  peques = d.peques || [];
   return obras = d.obras.map(o => {
     const c = catalogo.obras.find(x => x.id === o.obra); if (!c) return null;
     const comic = c.tipo === 'comic', caps = comic ? o.caps.filter(([i, t]) => c.episodios[i]?.t === t) : o.caps;
@@ -61,7 +62,7 @@ async function traer(url) {
 }
 const leidos = () => store.get('kidsLeido', []);
 const clave = (o, n) => `${o.id}:${o.caps[n][0]}`;
-function apuntar(o, n) { const l = leidos(), k = clave(o, n); if (!l.includes(k)) store.set('kidsLeido', [...l, k]); }
+function apuntar(k) { const l = leidos(); if (!l.includes(k)) store.set('kidsLeido', [...l, k]); }
 
 /* ---------- pantallas ---------- */
 let turno = 0;
@@ -71,9 +72,12 @@ export async function vKids(view, catalogo, [pag, id, num]) {
   try { os = await cargar(catalogo); if (!os.length) throw new Error('sin obras'); }
   catch { if (mio === turno) { view.innerHTML = marco(sinRed()); conectar(view); } return; }
   if (mio !== turno) return;
+  const cu = pag === 'cuento' && peques.find(x => x.id === id);
+  if (cu) { await vCuento(view, cu, mio); return; }
   const o = id && os.find(x => x.id === id);
   if (pag === 'leer' && o?.caps[num]) { await vLeer(view, o, +num, mio); return; }
   if (pag === 'ver' && o) view.innerHTML = marco(partes(o), { titulo: o.t, atras: '#/kids/' + o.quien });
+  else if (pag === 'peques' && peques.length) view.innerHTML = marco(estantePeques(), { titulo: 'Cuentos con dibujos', atras: '#/kids' });
   else if (GUIAS.some(g => g[0] === pag)) view.innerHTML = marco(estante(pag, os), { titulo: GUIAS.find(g => g[0] === pag)[1], atras: '#/kids' });
   else view.innerHTML = marco(inicio());
   conectar(view);
@@ -85,7 +89,9 @@ const marco = (html, { titulo = '', atras = '' } = {}) => `<div class="kd">
   ${html}</div>`;
 const sinRed = () => `<div class="kvac">${dibujo('leechuza', { pose: 'dormida' })}<h1>No hay internet</h1><button class="kgr" data-k="otra">${icono('otravez')} Probar otra vez</button></div>`;
 const inicio = () => `<h1 class="khola">¿Qué leemos hoy?</h1>
-  <nav class="kguias" aria-label="Elige con quién leer">${GUIAS.map(([g, t]) => `<a class="kguia pjc-${g}" href="#/kids/${g}">${dibujo(g, { vivo: true })}<b>${t}</b><small>${PANDILLA[g].nombre}</small></a>`).join('')}
+  <nav class="kguias" aria-label="Elige con quién leer">
+  ${peques.length ? `<a class="kguia kpeq" href="${peques.length > 1 ? '#/kids/peques' : '#/kids/cuento/' + peques[0].id}"><img src="data/cuentos/${peques[0].id}.svg" alt=""><span><b>Cuentos con dibujos</b><small>De 3 a 6 años</small></span></a>` : ''}
+  ${GUIAS.map(([g, t]) => `<a class="kguia pjc-${g}" href="#/kids/${g}">${dibujo(g, { vivo: true })}<b>${t}</b><small>${PANDILLA[g].nombre}</small></a>`).join('')}
   <button class="kguia ancha pjc-leechuza" data-k="sorpresa">${dibujo('leechuza', { vivo: true })}<span><b>¡Sorpresa!</b><small>Leechuza elige por ti</small></span></button></nav>`;
 const hecho = si => si ? `<i class="kok" role="img" aria-label="Leído">${icono('check')}</i>` : '';
 const abrir = o => o.caps.length > 1 ? `#/kids/ver/${o.id}` : `#/kids/leer/${o.id}/0`;
@@ -93,6 +99,7 @@ function estante(g, os) {
   const l = leidos();
   return `<div class="kest pjc-${g}">${os.filter(o => o.quien === g).map(o => `<a class="kob" href="${abrir(o)}"><span class="kdib${o.comic ? ' foto' : ''}">${o.comic ? `<img src="${esc(o.cat.portada)}" alt="">` : icono(o.ico)}${hecho(o.caps.every((_, n) => l.includes(clave(o, n))))}</span><b>${esc(o.t)}</b></a>`).join('')}</div>`;
 }
+const estantePeques = () => `<div class="kest pjc-leechuza">${peques.map(o => `<a class="kob" href="#/kids/cuento/${o.id}"><span class="kdib foto"><img src="data/cuentos/${o.id}.svg" alt="">${hecho(leidos().includes('cuento:' + o.id))}</span><b>${esc(o.t)}</b></a>`).join('')}</div>`;
 const corto = t => t.replace(/^(Episodio )?\d+[.:]\s*/, '');
 function partes(o) {
   const l = leidos();
@@ -100,6 +107,60 @@ function partes(o) {
 }
 const WEB_DE = (o, i) => o.cat.episodios[i].web ? WEB : '';
 const muestra = (o, i) => { const p = o.cat.episodios[i].paginas; return p[Math.min(2, p.length - 1)]; };
+
+/* ---------- cuentos de Peques ----------
+   Un dibujo y una frase por pantalla. Se pasa tocando el dibujo, deslizando o con las flechas. Todo pasa sin cambiar
+   de ruta: así el primer toque deja sonar la voz en iPhone. Los arma herramientas/cuentos/<id>.mjs. */
+async function vCuento(view, o, mio) {
+  let c;
+  try { c = await traer(`data/cuentos/${o.id}.json`); } catch {}
+  if (mio !== turno) return;
+  if (!c) { view.innerHTML = marco(sinRed(), { atras: '#/kids' }); conectar(view); return; }
+  const n = c.paginas.length, atras = peques.length > 1 ? '#/kids/peques' : '#/kids';
+  let i = 0, oir = false, x0 = null; // i: 0 portada · 1..n pantallas · n + 1 final
+  view.innerHTML = `<div class="kd kq"><a class="kbtn" href="${atras}" aria-label="Volver">${icono('atras')}</a>
+    <div class="kqd" aria-hidden="true"></div><section class="kqt" aria-live="polite"></section></div>`;
+  const kd = view.firstElementChild, dib = kd.querySelector('.kqd'), pie = kd.querySelector('.kqt');
+  const ir = k => {
+    if (k < 0 || k > n + 1) return;
+    voz.parar();
+    if (k <= n) { dib.innerHTML = k ? c.paginas[k - 1].d : c.portada; dib.className = 'kqd ' + (k < i ? 'vuelve' : 'pasa'); void dib.offsetWidth; dib.classList.add('ya'); }
+    i = k;
+    if (!i) pie.innerHTML = `<h1>${esc(c.titulo)}</h1>${voz.ok ? `<button class="kleer pjc-tucuento" data-k="oir">${dibujo('tucuento')}<span>${icono('voz')}<b>Léemelo</b></span></button>` : ''}
+      <button class="kgr suave" data-k="ver">${voz.ok ? 'Leer sin voz' : 'Empezar'}</button>`;
+    else if (i > n) {
+      apuntar('cuento:' + o.id);
+      pie.innerHTML = `<h2>¡Fin!</h2><button class="kgr" data-k="portada">${icono('otravez')} Otra vez</button><a class="kgr suave" href="${atras}">Elegir otro</a>`;
+    } else {
+      pie.innerHTML = `<div class="ktx"><p>${esc(c.paginas[i - 1].t)}</p></div>
+        <div class="kqb"><button class="kbtn" data-k="ant" aria-label="Pantalla anterior">${icono('atras')}</button>${voz.ok ? `<button class="kleer pjc-tucuento" data-k="voz" aria-pressed="false">${dibujo('tucuento')}<span>${icono('voz')}<b>Léeme</b></span></button>` : ''}<button class="kbtn sig" data-k="sig" aria-label="Pantalla siguiente">${icono('siguiente')}</button></div>`;
+      if (oir) voz.empezar(kd);
+    }
+  };
+  // tocar las gafas las hace saltar: quien ya las vio puede señalarlas
+  const saltar = g => {
+    g.classList.remove('salta'); void g.getBoundingClientRect(); g.classList.add('salta');
+    if (oir && !voz.on) voz.suelta('¡Sí! ¡Ahí están!');
+  };
+  dib.onpointerdown = e => { x0 = e.clientX; };
+  dib.onclick = e => {
+    const dx = x0 === null ? 0 : e.clientX - x0, g = e.target.closest('.gafas'); x0 = null;
+    if (Math.abs(dx) > 40) ir(i + (dx < 0 ? 1 : -1));
+    else if (g) saltar(g);
+    else if (i) ir(Math.min(i + 1, n + 1));
+    else { oir = voz.ok; ir(1); }
+  };
+  pie.onclick = e => {
+    const k = e.target.closest('[data-k]')?.dataset.k;
+    if (k === 'oir' || k === 'ver') { oir = k === 'oir'; ir(1); }
+    else if (k === 'ant') ir(i - 1);
+    else if (k === 'sig') ir(i + 1);
+    else if (k === 'portada') ir(0);
+    else if (k === 'voz') { oir = !voz.on; oir ? voz.empezar(kd) : voz.parar(); }
+    if (k) (pie.querySelector(`[data-k="${k}"]`) || pie.querySelector('.sig,button')).focus({ preventScroll: true });
+  };
+  ir(0);
+}
 
 /* ---------- leer ---------- */
 async function vLeer(view, o, n, mio) {
@@ -138,7 +199,7 @@ async function vLeer(view, o, n, mio) {
   const ob = new IntersectionObserver(es => {
     clearTimeout(espera);
     if (!fin.isConnected) ob.disconnect();
-    else if (es.at(-1).isIntersecting) espera = setTimeout(() => { if (mio === turno) { apuntar(o, n); ob.disconnect(); } }, 1500);
+    else if (es.at(-1).isIntersecting) espera = setTimeout(() => { if (mio === turno) { apuntar(clave(o, n)); ob.disconnect(); } }, 1500);
   }, { threshold: .3 });
   ob.observe(fin);
   conectar(view, kd);
@@ -205,9 +266,15 @@ const voz = {
     const i = this.bl.findIndex(x => x.getBoundingClientRect().bottom > 90);
     this.leer(i < 0 ? 0 : i);
   },
+  /* una exclamación suelta, sin resaltar nada */
+  suelta(t) {
+    if (!this.v) return;
+    const u = new SpeechSynthesisUtterance(t); try { u.voice = this.v; } catch {}
+    u.lang = this.v.lang; u.rate = .9; this.u = u; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  },
   desde(b) { const i = this.bl?.indexOf(b); if (i >= 0) this.leer(i); },
   parar() {
-    if (!this.on) return;
+    if (!this.on) { if (this.u) { this.u = null; speechSynthesis.cancel(); } return; }
     this.on = false; this.tok++; speechSynthesis.cancel(); this.limpiar(); this.boton();
   },
   limpiar() { this.kd?.querySelectorAll('.kf').forEach(x => x.classList.remove('kf', 'kp')); },
@@ -227,7 +294,7 @@ const voz = {
     f.p.forEach(p => p.el.classList.add('kf'));
     aLaVista(f.p[0].el);
     try { u.voice = this.v; } catch {}
-    u.lang = this.v.lang; u.rate = .9;
+    u.lang = this.v.lang; u.rate = this.kd.matches('.kq') ? .8 : .9; // a los más chiquitos, más despacio
     const sigue = () => tok === this.tok && this.on;
     let ya = null;
     u.onboundary = e => {
@@ -247,6 +314,7 @@ const voz = {
 };
 addEventListener('pagehide', () => voz.parar());
 function aLaVista(el) {
+  if (el.closest('.kq')) return; // en los cuentos todo cabe en la pantalla
   const r = el.getBoundingClientRect();
   if (r.top < 90 || r.bottom > innerHeight - 130) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
