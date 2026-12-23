@@ -53,13 +53,34 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
 /* Episodio del catálogo que aún no está en el dispositivo: se baja antes de abrirlo */
 async function traer(s, ch) {
   if (!R.bajar) return false;
-  let sigue = true;
-  const m = openModal(`<h2>Preparando el episodio…</h2><p class="meta">${esc(s.chapters[ch].name)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:4%"></i></div>`, { onClose: () => { sigue = false; } });
-  try {
-    await R.bajar(s, ch, x => { const b = sigue && m.querySelector('.pbar i'); if (b) b.style.width = Math.round(x * 100) + '%'; });
-    if (!sigue) return false;
-    closeModal(); return true;
-  } catch (e) { if (sigue) closeModal(); toast(e?.name === 'QuotaExceededError' ? 'No hay espacio suficiente en el dispositivo' : 'No se pudo descargar el episodio. Revisa tu conexión.'); return false; }
+  let sigue = true, otraVez = null;
+  const alVolver = () => otraVez?.(true); // volvió el internet: se intenta solo
+  const m = openModal('', { onClose: () => { sigue = false; removeEventListener('online', alVolver); otraVez?.(false); } });
+  addEventListener('online', alVolver);
+  for (;;) {
+    m.innerHTML = `<h2>Preparando el episodio…</h2><p class="meta" role="status">${esc(s.chapters[ch].name)} queda guardado para leer sin conexión.</p><div class="pbar"><i style="width:4%"></i></div>`;
+    const texto = m.querySelector('.meta'), barra = m.querySelector('.pbar i'), normal = texto.textContent;
+    try {
+      const listo = await R.bajar(s, ch, (x, reintentando) => {
+        barra.style.width = Math.max(4, Math.round(x * 100)) + '%';
+        const t = reintentando ? 'La señal está fallando. Lo estamos intentando otra vez…' : normal;
+        if (texto.textContent !== t) texto.textContent = t;
+      });
+      if (!sigue) return false;
+      closeModal(); return listo;
+    } catch (e) {
+      if (!sigue) return false;
+      if (e?.name === 'QuotaExceededError') { closeModal(); toast('No hay espacio suficiente en el dispositivo'); return false; }
+      m.innerHTML = `<h2>${navigator.onLine ? 'No pudimos bajar el episodio' : 'No hay internet'}</h2>
+        <p class="meta" role="alert">${navigator.onLine ? 'Puede que la señal esté muy débil. Lo que ya bajó no se pierde.' : 'Apenas vuelva la señal seguimos solos. Lo que ya bajó no se pierde.'}</p>
+        <div class="row" style="justify-content:flex-end;margin-top:20px"><button class="ghost" data-no>Ahora no</button><button class="pri" data-si>Reintentar</button></div>`;
+      m.querySelector('[data-no]').onclick = closeModal;
+      const si = m.querySelector('[data-si]'); si.focus({ preventScroll: true });
+      const seguir = await new Promise(res => { otraVez = res; si.onclick = () => res(true); });
+      otraVez = null;
+      if (!seguir) return false;
+    }
+  }
 }
 export function cerrarComic() {
   quitarTraduccion();
