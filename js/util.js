@@ -12,6 +12,8 @@ export function toast(m) {
   clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200);
 }
 
+export const TERMINOS = 'https://beltec.me/paleer/terminos.html', PRIVACIDAD = 'https://beltec.me/paleer/privacidad.html';
+
 export const store = {
   get(k, def) { try { const v = localStorage.getItem('paleer-' + k); return v == null ? def : JSON.parse(v); } catch { return def; } },
   set(k, v) { try { localStorage.setItem('paleer-' + k, JSON.stringify(v)); } catch {} }

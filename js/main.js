@@ -1,4 +1,4 @@
-import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector } from './util.js';
+import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector, TERMINOS, PRIVACIDAD } from './util.js';
 import './tts-nativo.js';
 import { DB, persistir } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar, sencillo, ponerModo } from './ajustes.js';
@@ -778,7 +778,7 @@ function vPerfil() {
       <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia"></section>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">Escribir mi historia</button>${revisar.revisa() ? '<button data-a="revisar">Panel de administrador <em id="nRev"></em></button>' : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Repetir la bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">Escribir mi historia</button>${revisar.revisa() ? '<button data-a="revisar">Panel de administrador <em id="nRev"></em></button>' : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Repetir la bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="${PRIVACIDAD}" target="_blank" rel="noopener"><button>Política de privacidad</button></a><a href="${TERMINOS}" target="_blank" rel="noopener"><button>Términos de uso</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   if (revisar.revisa()) revisar.porRevisar().then(n => { const e = $('#nRev'); if (e && n) e.textContent = n; });
@@ -862,8 +862,8 @@ function quienLee(inicio) {
       <button data-q="kids" class="pjc-tucuento">${dibujo('tucuento')}<span><b>Un niño o una niña</b><small>Cuentos y cómics de 3 a 12 años</small></span></button>
       <button data-q="normal" class="pjc-leechuza${!inicio && !sencillo() ? ' on' : ''}">${dibujo('anonimono')}<span><b>Yo</b><small>Con todas las opciones</small></span></button>
       <button data-q="sencillo" class="pjc-anteojo${!inicio && sencillo() ? ' on' : ''}">${dibujo('anteojo')}<span><b>Alguien que prefiere todo más grande</b><small>Letra grande y pocos botones</small></span></button></div>
-    <p class="bvnota">${inicio ? 'Se puede cambiar después en Perfil.' : ''}</p>
-    <div class="row bvpie"><button class="ghost" data-x>${inicio ? 'Saltar' : 'Cerrar'}</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
+    <p class="bvnota">${inicio ? `Se puede cambiar después en Perfil. Al continuar aceptas los <a href="${TERMINOS}" target="_blank" rel="noopener">Términos</a> y la <a href="${PRIVACIDAD}" target="_blank" rel="noopener">Política de privacidad</a>.` : ''}</p>
+    <div class="row bvpie"><button class="ghost" data-x>${inicio ? 'Saltar' : 'Cerrar'}</button></div></div>`, { cls: 'bvbox', onClose: () => { store.set('tour', 1); if (inicio) store.set('terminos', 1); } });
   b.querySelector('[data-x]').onclick = closeModal;
   b.querySelector('.bvq').onclick = e => {
     const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return;
@@ -988,6 +988,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);
   pedirCreadas();
+  // a quien ya usaba la app, un aviso corto y una sola vez; subir el número cuando los términos o la privacidad cambien en algo importante
+  if (yaLee() && !directo && !enKids() && store.get('terminos', 0) < 1) { store.set('terminos', 1); toast('Hay términos y privacidad nuevos. Míralos en Perfil'); }
   porSaludar = yaLee(); saludo(); setTimeout(precargarGestos, 2500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

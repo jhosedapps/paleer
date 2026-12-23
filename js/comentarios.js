@@ -1,5 +1,5 @@
 /* Comentarios por capítulo y en la ficha de la obra (solo obras del catálogo). */
-import { $, esc, toast, store, openSheet } from './util.js';
+import { $, esc, toast, store, openSheet, TERMINOS } from './util.js';
 import * as nube from './nube.js';
 import { dibujo } from './pandilla.js';
 
@@ -59,7 +59,7 @@ export function abrirComentarios(obra, cap, titulo) {
       ${apodo ? '' : '<input id="cmA" maxlength="24" minlength="2" placeholder="Tu apodo (se verá en tus comentarios)" required>'}
       <textarea id="cmT" maxlength="500" rows="3" placeholder="¿Qué te pareció este capítulo?" required></textarea>
       <div class="row" style="justify-content:space-between"><label class="meta"><input type="checkbox" id="cmS"> Tiene spoiler</label><button class="pri" id="cmB">Publicar</button></div>
-      <p class="meta" style="font-size:12px">Sé amable. No se permiten enlaces. Los comentarios con 3 reportes se ocultan solos.${apodo ? ` Comentas como <b>${esc(apodo)}</b>.` : ''}</p>
+      <p class="meta" style="font-size:12px">Sé amable. No se permiten enlaces. Los comentarios con 3 reportes se ocultan solos. Al publicar aceptas los <a href="${TERMINOS}" target="_blank" rel="noopener">Términos</a>.${apodo ? ` Comentas como <b>${esc(apodo)}</b>.` : ''}</p>
     </form>
     <div id="cmL" class="cml"><p class="meta">Cargando…</p></div>`);
   const lista = box.querySelector('#cmL');
