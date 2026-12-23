@@ -133,6 +133,7 @@ export function insigniasNuevas() {
 
 /* ---------- Copia de seguridad (js/copia.js) ---------- */
 export const datos = () => S;
+export function elegirCompanero(id) { S.compa = id; save(); } // el personaje que acompaña (js/companero.js)
 const DIA = /^\d{4}-\d\d-\d\d$/, MES = /^\d{4}-\d\d$/;
 const num = (v, max) => Number.isFinite(v) && v > 0 ? Math.min(max, Math.round(v)) : 0;
 const mapa = (o, clave, valor) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => clave.test(k) && k !== '__proto__').map(([k, v]) => [k, valor(v)]).filter(([, v]) => v));
@@ -144,6 +145,7 @@ export function limpiar(x) {
     dias: mapa(x?.dias, DIA, v => num(v, 86400)), capsMes: mapa(x?.capsMes, MES, v => num(v, 1e6)), caps: num(x?.caps, 1e6),
     obras: mapa(x?.obras, /^.{1,120}$/, o => o && typeof o === 'object' && { id: t(o.id), titulo: t(o.titulo), autor: t(o.autor), tipo: o.tipo === 'comic' ? 'comic' : 'libro', origen: o.origen === 'catalogo' ? 'catalogo' : 'propio', seg: num(o.seg, 1e9), primero: fecha(o.primero), ultimo: fecha(o.ultimo) }),
     terminados: Array.isArray(x?.terminados) ? x.terminados.filter(i => typeof i === 'string').map(t) : [],
+    compa: /^\w{1,20}$/.test(x?.compa) ? x.compa : '',
     insignias: mapa(x?.insignias, /^\w{1,30}$/, fecha), secretas: mapa(x?.secretas, /^\w{1,30}$/, fecha),
     cielo: mapa(x?.cielo, /^.{1,120}$/, c => c && typeof c === 'object' && { l: num(c.l, 1e5), ...(c.ok && { ok: 1 }), ...(fecha(c.fin) && { fin: c.fin }), ...(num(c.v, 27) && { v: num(c.v, 27) }) })
   };
@@ -157,6 +159,7 @@ export function unir(c) {
   max(S.dias, c.dias); S.capsMes = max(S.capsMes || {}, c.capsMes); S.caps = Math.max(S.caps, c.caps);
   for (const [k, o] of Object.entries(c.obras)) S.obras[k] = juntarObra(S.obras[k], o);
   S.terminados = [...new Set([...S.terminados, ...c.terminados])];
+  S.compa = S.compa || c.compa;
   S.insignias = S.insignias || {};
   for (const [k, f] of Object.entries(c.insignias)) S.insignias[k] = menor(S.insignias[k], f);
   S.cielo = S.cielo || {}; S.secretas = S.secretas || {};

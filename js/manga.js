@@ -9,7 +9,7 @@ import { finVenta } from './venta.js';
 import { DB } from './db.js';
 import { aj, guardar } from './ajustes.js';
 import * as stats from './stats.js';
-import { finCapitulo } from './pandilla.js';
+import { finCapitulo, celebrar } from './pandilla.js';
 
 const R = { s: null, ch: 0, urls: [], page: 0, mode: 'paged', dir: 'rtl', end: false, onClose: null };
 const FIL = ['normal', 'noche', 'sepia'];
@@ -106,6 +106,7 @@ function render(restore) {
 function updSlider() { const n = R.s.chapters[R.ch].count; $('#rSl').value = R.page; $('#rNum').textContent = R.end ? 'Fin' : `${R.page + 1} / ${n}`; }
 function saveProg() { clearTimeout(saveT); saveT = setTimeout(() => { R.s.progress = { ch: R.ch, page: R.page, started: true }; R.s.updated = Date.now(); DB.put(R.s); }, 500); }
 function markRead() {
+  celebrar();
   const c = R.s.chapters[R.ch];
   if (!c.read) { c.read = true; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); }
 }
