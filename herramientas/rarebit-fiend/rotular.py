@@ -31,7 +31,8 @@ def limpiar(im, zona, tinta):
 R.interior, R.limpiar, R.restos = interior, limpiar, lambda z, t: np.zeros_like(z)
 
 # Franjas de la fila vecina que quedaron en el corte: (arriba, abajo) en milésimas del ancho.
-SOBRA = {'05v03': (0, 20), '05v04': (0, 24), '05v05': (0, 21), '06v03': (70, 0), '06v04': (73, 0), '06v05': (72, 0), '41v00': (0, 14), '41v01': (0, 14), '41v02': (0, 11), '41v04': (0, 9), '41v05': (0, 32)}
+SOBRA = {'05v03': (0, 20), '05v04': (0, 24), '05v05': (0, 21), '06v03': (70, 0), '06v04': (73, 0), '06v05': (72, 0), '41v00': (0, 14), '41v01': (0, 14), '41v02': (0, 11), '41v04': (0, 9), '41v05': (0, 32),
+         '25v02': (58, 0), '25v03': (56, 0), '39v06': (62, 0), '39v07': (62, 0), '39v08': (66, 0)}
 if __name__ == '__main__':
     R.main()
     for v in SOBRA.keys() & set(sys.argv[4:] or SOBRA):

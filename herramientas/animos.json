@@ -3,7 +3,7 @@
  "mini-fantasy-theater": {"seg": 8, "animos": ["reir"], "cortos": [[0, ["reir"]]]},
  "wuffle": {"seg": 13, "animos": ["reir", "calma"], "cortos": [[0, ["reir", "calma"]], [3, ["reir", "calma"]], [12, ["reir"]], [17, ["calma", "reir"]], [20, ["aventura", "reir"]]]},
  "little-nemo": {"seg": 8, "animos": ["sonar", "aventura"], "cortos": [[3, ["sonar"]], [7, ["sonar", "aventura"]]]},
- "rarebit-fiend": {"seg": 10, "animos": ["reir", "sonar"], "cortos": [[0, ["reir"]], [2, ["reir", "sonar"]], [10, ["reir", "aventura"]]]},
+ "rarebit-fiend": {"seg": 10, "animos": ["reir", "sonar"], "cortos": [[0, ["reir"]], [2, ["reir", "sonar"]], [10, ["reir", "aventura"]], [12, ["reir"]], [15, ["reir", "aventura"]]]},
  "krazy-kat": {"seg": 8, "animos": ["reir"], "cortos": [[2, ["reir"]], [3, ["reir"]]]},
  "korosuke": {"seg": 6, "animos": ["reir", "calma", "aventura"], "cortos": [[0, ["calma", "aventura"]], [2, ["aventura", "reir"]], [4, ["misterio", "reir"]]]},
  "cuentos-quiroga": {"animos": ["miedo", "amor"], "cortos": [[7, ["miedo"], "El almohadón de pluma"], [5, ["miedo"], "La gallina degollada"], [15, ["miedo"], "La miel silvestre"]]},
