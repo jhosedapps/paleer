@@ -12,6 +12,10 @@ LIBROS = {   # id: (título, autor); original usado
     'rashomon': ('Rashomon', 'Ryunosuke Akutagawa'),                                                   # Project Gutenberg 1982, en japonés
     # Project Gutenberg 68283. Sin el epígrafe: es una cita de Algernon Blackwood (murió en 1951), que sigue protegido.
     'llamada-de-cthulhu': ('La llamada de Cthulhu', 'H. P. Lovecraft'),
+    'la-metamorfosis': ('La metamorfosis', 'Franz Kafka'),                                             # Project Gutenberg 22367, en alemán
+    'casa-usher': ('La caída de la casa Usher y El pozo y el péndulo', 'Edgar Allan Poe'),             # Project Gutenberg 932 y 2148
+    'liga-de-los-pelirrojos': ('Sherlock Holmes: La liga de los pelirrojos', 'Arthur Conan Doyle'),    # Project Gutenberg 1661
+    'restaurante-de-los-pedidos': ('El restaurante de los muchos pedidos', 'Kenji Miyazawa'),          # Aozora Bunko 43754, en japonés
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
