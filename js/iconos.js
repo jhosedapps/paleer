@@ -43,6 +43,7 @@ const P = {
   puerta: '<path d="M10 21H2"/> <path d="M10 3H7a2 2 0 0 0-2 2v16"/> <path d="M14 12h.01"/> <path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z"/> <path d="M22 21h-3"/>',
   voz: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/> <path d="M16 9a5 5 0 0 1 0 6"/> <path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
   pausa: '<rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/>',
+  recordar: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/> <path d="M12 7v5l4 2"/>',
   otravez: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/>',
   // dibujados para Pa'leer con el mismo trazo (no son de Lucide)
   abeja: '<ellipse cx="12" cy="15" rx="4.6" ry="6"/> <path d="M7.7 13h8.6"/> <path d="M7.7 17h8.6"/> <path d="M10.6 9.4C9.5 4.6 4 3.6 4 7.3c0 2.7 3.6 3.7 5.7 2.7"/> <path d="M13.4 9.4C14.5 4.6 20 3.6 20 7.3c0 2.7-3.6 3.7-5.7 2.7"/>',

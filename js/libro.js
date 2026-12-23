@@ -10,6 +10,7 @@ import { icono } from './iconos.js';
 import { entreCapitulos } from './ads.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
+import { hayRecuerdo, tocaRecordar, abrirRecuerdo } from './recuerdo.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
 const bk = $('#bk'), sc = $('#bScroll'), tx = $('#bText');
@@ -17,11 +18,13 @@ let saveT, lastY = 0, raf = 0;
 
 const totalPal = it => it.caps.reduce((a, c) => a + (c.n || 1), 0);
 
-export async function abrirLibro(it, { ch, p, onClose, onAsComic } = {}) {
+export async function abrirLibro(it, { ch, p, ultima, onClose, onAsComic } = {}) {
   B.it = it; if (onClose) B.onClose = onClose; if (onAsComic !== undefined) B.onAsComic = onAsComic;
   const pr = it.progress || {};
   B.ch = ch ?? (pr.started ? pr.ch : 0);
   const pos = p ?? (pr.started && B.ch === pr.ch ? pr.p : 0);
+  // si vuelve después de varios días a donde iba, primero se le recuerda qué pasó (`ultima`: la última vez que lo leyó)
+  const recordar = B.ch === pr.ch && tocaRecordar(it, ultima ?? it.updated);
   entrarLector(cerrarLibro);
   bk.hidden = false; document.body.style.overflow = 'hidden';
   aplicarLibro(bk);
@@ -34,6 +37,7 @@ export async function abrirLibro(it, { ch, p, onClose, onAsComic } = {}) {
   mostrarBarras();
  
   if (!aj.libro.elegido) elegirModo();
+  else if (recordar) abrirRecuerdo(it, { pos: { ch: B.ch, p: pos }, espera: 1500, vigente: () => !bk.hidden && B.it === it && $('#sheet').hidden });
 }
 
 export function cerrarLibro() {
@@ -489,13 +493,16 @@ function panel(tab = 'caps') {
 /* menú de la barra de arriba: lo que no se usa en cada página */
 $('#bMas').onclick = () => {
   const fondo = () => `${icono(['claro', 'sepia'].includes(aj.libro.tema) ? 'sol' : 'luna')} Cambiar fondo<small>${NOMBRE_TEMA[aj.libro.tema]}</small>`;
+  const pos = { ch: B.ch, p: bloqueActual() };
   const box = openSheet(`<h3>${esc(B.it.titulo)}</h3><ul class="list bmenu">
+    ${hayRecuerdo(B.it, pos) ? `<li><button data-m="recuerdo">${icono('recordar')} ¿En qué iba?</button></li>` : ''}
     <li><button data-m="indice">${icono('indice')} Índice, marcadores y notas</button></li>
     ${voz.ok ? `<li><button data-m="voz">${icono('audifonos')} ${voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta'}</button></li>` : ''}
     <li><button data-m="fondo">${fondo()}</button></li></ul>`);
   box.onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'indice') panel();
+    else if (b.dataset.m === 'recuerdo') abrirRecuerdo(B.it, { pos }).then(ok => ok || toast('Todavía no hay nada que recordar.'));
     else if (b.dataset.m === 'voz') { closeSheet(); voz.activo ? voz.parar() : voz.empezar(); }
     else { // sigue abierto, para ver cada fondo detrás
       aj.libro.tema = TEMAS[(TEMAS.indexOf(aj.libro.tema) + 1) % TEMAS.length]; guardar('libro');
