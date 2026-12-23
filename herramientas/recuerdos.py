@@ -16,6 +16,7 @@ LARGO = 330
 PERMITIDAS = {
     'isla-del-tesoro': {'Hawkins'},
     'navidad-en-las-montanas': {'Navidades'},
+    'carmilla': {'Laura'},   # narra en primera persona y su nombre sale tarde
 }
 CAT = RAIZ / 'data/catalogo.json'
 cat = json.loads(CAT.read_text(encoding='utf-8'))
