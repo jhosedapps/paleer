@@ -71,7 +71,7 @@ export const impresion = (obra, creador, tipo) =>
 /* Historias de creadores (herramientas/creadores.sql). Aquí sí sale algo del dispositivo, y solo cuando la persona toca «Enviar». */
 export const rpc = (f, cuerpo = {}) => conToken('/rest/v1/rpc/' + f, { metodo: 'POST', cuerpo });
 /* Lo publicado se lee sin cuenta: no crea una sesión a quien solo mira Explorar */
-export const publicadas = señal => pedir('/rest/v1/publicadas?select=obra,autor_pub,edicion,datos,creada&order=creada.desc', { señal });
+export const publicadas = señal => pedir('/rest/v1/publicadas?select=obra,historia,autor_pub,edicion,datos,creada&order=creada.desc', { señal });
 export const textosDe = obra => pedir(`/rest/v1/publicadas_textos?select=n,t,texto&obra=eq.${encodeURIComponent(obra)}&order=n`);
 export const urlPortada = n => `${URL_NUBE}/storage/v1/object/public/portadas/${encodeURIComponent(n)}`;
 export const urlPagina = (historia, n) => `${URL_NUBE}/storage/v1/object/authenticated/historias/${historia}/${encodeURIComponent(n)}`;
