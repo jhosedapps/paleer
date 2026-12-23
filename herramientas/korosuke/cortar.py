@@ -47,28 +47,37 @@ def pasillo(m, eje, centro, ancho):
 
 PW, PH = 2000, 3120
 # páginas cuyo marco no se encuentra solo: esquinas en la foto llevada a 1400 px de ancho
-MARCOS = {'16d': [[675, 112], [1148, 119.5], [1142, 852], [665.5, 850]]}
+MARCOS = {'16d': [[675, 112], [1148, 119.5], [1142, 852], [665.5, 850]],
+          '62d': [[779.8, 114.6], [1252.6, 121.8], [1243.4, 857.6], [770.6, 845.3]],
+          '62i': [[195.5, 112.6], [670.3, 113.6], [669.3, 845.3], [196.5, 843.3]],
+          '63d': [[781.9, 109.5], [1252.6, 115.6], [1245.5, 850.4], [772.7, 848.4]],
+          '63i': [[199.6, 113.6], [672.4, 115.6], [672.4, 845.3], [198.5, 842.3]]}
+CAJAS = {'63i': [(0, 0, PW, 2005)]}   # la despedida; debajo están los datos de la editorial
 def vinetas(pag, q=None):
     claro, m = papel(pag); q = marco(m) if q is None else np.float32(q)
     p = cv2.warpPerspective(claro, cv2.getPerspectiveTransform(q, np.float32([[0, 0], [PW, 0], [PW, PH], [0, PH]])), (PW, PH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     m = papel(p)[1]; f1, f2 = pasillo(m, 1, PH // 3, 160), pasillo(m, 1, PH * 2 // 3, 160)
-    if not f1 or not f2: return p, q, None
-    cajas = []
-    for y0, y1 in ((0, f1[0]), (f1[1], f2[0]), (f2[1], PH)):
+    cortes = [f for f in (f1, f2) if f]; cajas = []   # si falta un pasillo, hay una viñeta de dos filas de alto
+    if not cortes: return p, q, None
+    for y0, y1 in zip([0] + [f[1] for f in cortes], [f[0] for f in cortes] + [PH]):
         c = pasillo(m[y0 + 12:y1 - 12], 0, PW // 2, 420)
+        if y1 - y0 > PH / 2: c = None
         cajas += [(c[1], y0, PW, y1), (0, y0, c[0], y1)] if c else [(0, y0, PW, y1)]
     return p, q, cajas
 
 def main():
     for f in sys.argv[3:] or sorted(x[:-4] for x in os.listdir(FOTOS) if x.endswith('.jpg')):
         im = cv2.imread(f'{FOTOS}/{f}.jpg'); k = im.shape[1] / 1400
-        # el lomo queda cerca del centro de la foto y se busca como la columna más oscura
-        col = cv2.GaussianBlur(im[int(250 * k):int(850 * k), int(610 * k):int(690 * k)], (0, 0), 6).mean(axis=(0, 2)); lomo = int(610 * k) + int(col.argmin())
-        for lado, (a, b) in {'d': (lomo + int(12 * k), int(1215 * k)), 'i': (int(98 * k), lomo - int(12 * k))}.items():
+        # el lomo es la columna más oscura entre dos papeles; en las últimas fotos, a su derecha ya asoma la mesa gris
+        base = int(600 * k); col = cv2.GaussianBlur(im[int(250 * k):int(850 * k), base:int(730 * k)], (0, 0), 6).mean(axis=(0, 2)); d = int(12 * k); z = int(40 * k)
+        lomos = [x for x in range(d, len(col) - d) if col[x] == col[x - d:x + d].min() and min(col[max(0, x - z):x].max(), col[x:x + z].max()) > max(158, col[x] + 18)]
+        lomo = base + (min(lomos, key=lambda x: col[x]) if lomos else int(col.argmin()))
+        for lado, (a, b) in {'d': (lomo + int(12 * k), int(1215 * k)), 'i': (max(int(98 * k), lomo - int(561 * k)), lomo - int(12 * k))}.items():
             q = MARCOS.get(f + lado)
-            if q: a = max(0, int(min(x for x, _ in q) * k) - 20)
+            if q: a, b = max(0, int(min(x for x, _ in q) * k) - 20), int(max(x for x, _ in q) * k) + 20
             q = q and [[x * k - a, y * k - int(68 * k)] for x, y in q]
             p, q, cajas = vinetas(im[int(68 * k):int(895 * k), a:b], q)
+            cajas = CAJAS.get(f + lado, cajas)
             print(f + lado, lomo, q.astype(int).tolist(), [c[2] - c[0] for c in cajas or []])
             for n, (x0, y0, x1, y1) in enumerate(cajas or [(0, 0, PW, PH)]):
                 v = p[y0:y1, x0:x1]; W = 1500 if x1 - x0 > 1500 else ANCHO
