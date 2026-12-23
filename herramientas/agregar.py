@@ -18,7 +18,7 @@ for f in fichas:
              palabras=sum(len(re.sub('<[^>]+>', ' ', c['h']).split()) for c in b['capitulos']),
              portada=f'data/portadas/{k}.jpg', archivo=f'data/libros/{k}.json',
              licencia='Dominio público', fuente=f['fuente'],
-             creditoPortada=dict(obra=p['obra'], autor=p['autor'], licencia='Dominio público', url=p['url'], fuente='Project Gutenberg'))
+             creditoPortada=dict(obra=p['obra'], autor=p['autor'], licencia='Dominio público', url=p['url'], fuente=p.get('fuente', 'Project Gutenberg')))
     if f.get('edicion'): o['edicion'] = f['edicion']   # subirla si cambia el texto de un libro ya publicado: la app lo vuelve a bajar
     if f.get('traduccion'): o['traduccion'] = f['traduccion']
     im = portadas.componer(Image.open(os.path.join(imgs, p['archivo'])), o, p.get('foco', (0.5, 0.35)), p.get('recorte'), p.get('tinte'))
