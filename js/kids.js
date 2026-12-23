@@ -10,6 +10,7 @@
 import { esc, store, toast, openModal, closeModal } from './util.js';
 import { icono } from './iconos.js';
 import { dibujo, PANDILLA } from './pandilla.js';
+import { bajarPagina } from './bajar.js';
 
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const GUIAS = [['tucuento', 'Cuentos'], ['anonimono', 'Cómics'], ['topoema', 'Poemas'], ['anteojo', 'Un libro largo']];
@@ -168,7 +169,7 @@ async function vLeer(view, o, n, mio) {
   let dentro;
   if (o.comic) {
     const e = o.cat.episodios[i], ps = o.sinCreditos?.includes(i) ? e.paginas.slice(0, -1) : e.paginas;
-    dentro = `${o.aviso ? `<p class="kaviso">${esc(o.aviso)}</p>` : ''}<div class="kcomic">${ps.map((p, k) => `<img src="${e.web ? WEB : ''}${esc(p)}" alt="Página ${k + 1}" ${k > 2 ? 'loading="lazy"' : ''}>`).join('')}</div>`;
+    dentro = `${o.aviso ? `<p class="kaviso">${esc(o.aviso)}</p>` : ''}<div class="kcomic">${ps.map((p, k) => `<img class="baja" data-u="${e.web ? WEB : ''}${esc(p)}" alt="Página ${k + 1}">`).join('')}</div>`;
   } else {
     let cap;
     try { cap = (await traer(o.cat.archivo)).capitulos[i]; } catch {}
@@ -193,7 +194,7 @@ async function vLeer(view, o, n, mio) {
     tx.querySelectorAll('a').forEach(a => a.replaceWith(...a.childNodes));
     letra(kd, 0);
     tx.onclick = e => { const b = voz.on && e.target.closest('.ktx > *'); if (b) voz.desde(b); };
-  } else kd.querySelectorAll('.kcomic img').forEach(im => { im.onerror = () => { const d = document.createElement('p'); d.className = 'kaviso'; d.textContent = 'Esta página necesita internet.'; im.replaceWith(d); }; });
+  } else paginasComic(kd.querySelector('.kcomic'));
   // se marca como leído tras quedarse un momento en el final (un poema corto cabe entero en la pantalla)
   const fin = kd.querySelector('.kfin'); let espera = 0;
   const ob = new IntersectionObserver(es => {
@@ -203,6 +204,22 @@ async function vLeer(view, o, n, mio) {
   }, { threshold: .3 });
   ob.observe(fin);
   conectar(view, kd);
+}
+/* Cada página se baja al acercarse, con reintentos. Si no se pudo, queda un botón en su lugar y, al volver el internet, sigue sola. */
+function paginasComic(caja) {
+  const cerca = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { cerca.unobserve(x.target); poner(x.target); } }), { rootMargin: '1000px 0px' });
+  const poner = async im => {
+    let b; try { b = await bajarPagina(im.dataset.u); } catch {}
+    if (!im.isConnected) return;
+    if (b) { im.onload = () => { im.classList.remove('baja'); URL.revokeObjectURL(im.src); }; im.src = URL.createObjectURL(b); return; }
+    const d = document.createElement('div'); d.className = 'kaviso kfalta';
+    d.innerHTML = `<p>Esta página necesita internet.</p><button class="kgr">${icono('otravez')} Probar otra vez</button>`;
+    const otra = () => { removeEventListener('online', otra); if (d.isConnected) { d.replaceWith(im); poner(im); } };
+    d.otra = otra; addEventListener('online', otra);
+    d.querySelector('button').onclick = () => caja.querySelectorAll('.kfalta').forEach(x => x.otra()); // un toque reintenta todas
+    im.replaceWith(d);
+  };
+  caja.querySelectorAll('img').forEach(im => cerca.observe(im));
 }
 function letra(kd, d) {
   const n = Math.min(34, Math.max(18, store.get('kidsLetra', 22) + d));

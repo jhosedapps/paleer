@@ -111,9 +111,9 @@ export function previa({ id, titulo, tipo, clase, dir, caps }, n, traer, { abrir
   if (tipo === 'comic') {
     Object.assign(it, { kind: clase === 'Manhwa' ? 'manhwa' : 'manga', ...comoSeLee({ clase, dir }), chapters: caps.map((c, i) => ({ id: `${base}~${i}`, name: c.t, count: c.paginas.length, read: false, falta: true })) });
     const bajar = async (_, i, prog) => {
-      const c = it.chapters[i]; if (!c?.falta) return;
+      const c = it.chapters[i]; if (!c?.falta) return true;
       let k = 0; const l = await Promise.all(caps[i].paginas.map(async p => { const b = await traer(p); prog?.(++k / caps[i].paginas.length); if (!b) throw new Error('Falta una página'); return b; }));
-      DB.prestar(l.map((b, j) => [`${c.id}:${j}`, b])); delete c.falta;
+      DB.prestar(l.map((b, j) => [`${c.id}:${j}`, b])); delete c.falta; return true;
     };
     return abrirComic(it, n, 0, { onClose, onAsBook: null, bajar, precargar: null, venta: null });
   }

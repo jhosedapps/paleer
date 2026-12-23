@@ -248,6 +248,7 @@ function mandar(h) {
       <p class="ferr" role="alert"></p><div class="pbar" hidden><i></i></div>
       <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Enviar</button></div></form>`, { cls: 'opbox' });
   const err = m.querySelector('.ferr'), ok = m.querySelector('[data-ok]'), barra = m.querySelector('.pbar');
+  m.querySelector('form').oninput = () => { err.textContent = ''; };
   m.querySelector('[data-c]').onclick = closeModal;
   m.querySelector('form').onsubmit = async e => {
     e.preventDefault(); if (ok.disabled) return;

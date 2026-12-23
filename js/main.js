@@ -25,6 +25,7 @@ import * as sen from './sencillo.js';
 import * as historias from './historias.js';
 import * as escribir from './escribir.js';
 import * as revisar from './revisar.js';
+import { bajarPaginas, soltarPaginas } from './bajar.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -303,21 +304,19 @@ function bajarEpisodio(it, i, prog) {
   let b = bajando.get(c.id);
   if (!b) {
     b = { avisos: new Set() };
-    b.fin = traerEpisodio(it, i, x => b.avisos.forEach(f => f(x))).finally(() => bajando.delete(c.id));
+    b.fin = traerEpisodio(it, i, (...x) => { b.va = x; b.avisos.forEach(f => f(...x)); }).finally(() => bajando.delete(c.id));
     bajando.set(c.id, b);
   }
-  if (prog) b.avisos.add(prog);
+  if (prog) { b.avisos.add(prog); if (b.va) prog(...b.va); } // si ya venía bajando, muestra por dónde va
   return b.fin;
 }
 async function traerEpisodio(it, i, prog) {
   const c = it.chapters[i], e = obra(it.obra)?.episodios?.[i];
   if (!e) throw new Error('No existe');
-  let n = 0;
-  const blobs = await Promise.all(e.paginas.map(async u => {
-    const o = obra(it.obra), r = await fetch(o.nube ? nube.urlPagina(o.nube, u) : (e.web ? WEB : '') + u, o.nube ? { headers: await nube.cabeceras() } : undefined); if (!r.ok) throw new Error('red');
-    const b = await r.blob(); prog(++n / e.paginas.length); return b;
-  }));
+  const n = obra(it.obra).nube; // de un creador: sus páginas están en Supabase y piden la sesión
+  const blobs = await bajarPaginas(c.id, e.paginas.map(u => n ? nube.urlPagina(n, u) : (e.web ? WEB : '') + u), prog, n && await nube.cabeceras());
   await DB.putBlobs(blobs.map((b, k) => [c.id + ':' + k, b]));
+  soltarPaginas(c.id);
   // la lista se pudo recargar mientras bajaba: guardar sobre la copia vigente para no pisar el progreso
   const vivo = items.find(x => x.id === it.id);
   if (!vivo) { await DB.delPrefix(c.id + ':'); return false; }
