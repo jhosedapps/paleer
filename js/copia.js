@@ -1,5 +1,6 @@
 /* Copia de seguridad del progreso, en un archivo que guarda la propia persona (sin cuentas ni servidores).
    Lleva: estadísticas, rachas, insignias, el código de Fundador, por dónde iba cada obra, marcadores, subrayados, notas y ajustes.
+   También las novelas que la persona está escribiendo y las claves de sus historias (js/historias.js).
    No lleva los archivos propios (pesan mucho) ni la cuenta anónima de comentarios (js/nube.js), que es una clave.
    Recuperar siempre SUMA a lo que ya hay: nunca borra ni pisa lo más reciente. */
 import { DB, persistir } from './db.js';
@@ -8,6 +9,7 @@ import { DEF, TAM, recargar, modoElegido, ponerModo } from './ajustes.js';
 import { normal } from './buscar.js';
 import * as stats from './stats.js';
 import { fundador, activar } from './fundadores.js';
+import * as historias from './historias.js';
 
 const FORMATO = 1, MAX = 30 * 1024 * 1024;
 /* Obras de una copia que aún no están en este dispositivo: archivos propios que falta volver a abrir
@@ -46,6 +48,7 @@ async function crear(version) {
   const items = [...await DB.items(), ...pendientes()].map(resumir), ids = new Set(items.map(i => i.id));
   return { app: 'paleer', tipo: 'progreso', formato: FORMATO, version, creado: Date.now(),
     stats: stats.datos(), ajustes: { libro: store.get('aj-libro', null), comic: store.get('aj-comic', null), sencillo: store.get('aj-sencillo', null) }, modo: modoElegido(), apodo: store.get('apodo', ''), fundador: fundador(),
+    historias: await historias.paraCopia(),
     items, notas: (await DB.todasNotas()).filter(n => ids.has(n.libro)) };
 }
 /* Devuelve 'descarga' (web), 'compartir' (Android) o null si la persona cerró el menú de compartir */
@@ -74,6 +77,7 @@ export async function leerCopia(file) {
   if (!(d.formato <= FORMATO)) throw new Error("Esta copia es de una versión más nueva de Pa'leer. Actualiza la app e intenta otra vez");
   return { creado: ent(d.creado, 1e14), stats: stats.limpiar(d.stats), ajustes: d.ajustes || {}, modo: d.modo === 'sencillo' ? 'sencillo' : null, apodo: txt(d.apodo, 40),
     fundador: { codigo: txt(d.fundador?.codigo, 40), desde: /^\d{4}-\d\d-\d\d$/.test(d.fundador?.desde) ? d.fundador.desde : '' },
+    historias: d.historias, // se limpia en historias.deCopia
     items: lista(d.items).map(resumir).filter(i => i.id && (i.origen === 'propio' || i.id === 'cat-' + i.obra)),
     notas: lista(d.notas).map(limpiarNota).filter(n => n.id && n.libro) };
 }
@@ -137,6 +141,7 @@ export async function recuperar(d, catalogo, crearObra) {
   if (d.modo && !modoElegido()) ponerModo(d.modo); else recargar();
   if (d.apodo && !store.get('apodo', '')) store.set('apodo', d.apodo);
   if (d.fundador.codigo) await activar(d.fundador.codigo, d.fundador.desde).catch(() => {}); // si falla, lo demás se recupera igual
+  await historias.deCopia(d.historias).catch(e => console.error(e));
   const aqui = new Map((await DB.todasNotas()).map(n => [n.id, n]));
   for (const n of d.notas) {
     const y = aqui.get(n.id);

@@ -1,10 +1,10 @@
 /* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
-const VERSION = 'paleer-v66';
+const VERSION = 'paleer-v68';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
   'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'js/tts-nativo.js', 'js/traducir.js', 'js/ocr.js', 'js/nube.js', 'js/comentarios.js', 'js/iconos.js', 'js/traducir-web.js', 'js/antibloqueo.js', 'js/buscar.js', 'js/venta.js', 'js/copia.js', 'js/fundadores.js', 'js/cielo.js', 'js/figuras.js', 'js/pandilla.js', 'js/kids.js', 'js/sencillo.js', 'js/recuerdo.js', 'js/queleer.js', 'data/kids.json', 'data/cuentos/gafas.json', 'data/cuentos/gafas.svg', 'data/cuentos/estrella.json', 'data/cuentos/estrella.svg', 'data/cuentos/letras.json', 'data/cuentos/letras.svg', 'data/cuentos/miedo.json', 'data/cuentos/miedo.svg', 'data/cuentos/banano.json', 'data/cuentos/banano.svg', 'data/pandilla/leechuza.svg', 'data/pandilla/leechuza-dormida.svg', 'data/pandilla/leechuza-parpado.svg', 'data/pandilla/anteojo.svg', 'data/pandilla/tucuento.svg', 'data/pandilla/topoema.svg', 'data/pandilla/anonimono.svg', 'data/mundo.json', 'data/fundadores.json', 'data/catalogo.json', 'fonts/outfit-latin-wght-normal.woff2', 'fonts/literata-latin-opsz-normal.woff2',
-  'js/companero.js', 'data/pandilla/leechuza-cuerpo.svg', 'data/pandilla/leechuza-cara.svg', 'data/pandilla/anteojo-sin.svg', 'data/pandilla/anteojo-gafas.svg', 'data/pandilla/tucuento-letras.svg', 'data/pandilla/topoema-corazones.svg',
+  'js/historias.js', 'js/escrito.js', 'js/escribir.js', 'js/revisar.js', 'js/companero.js', 'data/pandilla/leechuza-cuerpo.svg', 'data/pandilla/leechuza-cara.svg', 'data/pandilla/anteojo-sin.svg', 'data/pandilla/anteojo-gafas.svg', 'data/pandilla/tucuento-letras.svg', 'data/pandilla/topoema-corazones.svg',
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

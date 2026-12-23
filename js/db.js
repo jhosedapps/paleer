@@ -41,12 +41,16 @@ function memMode() {
 export const DB = {
   async items() { if (useMem) return [...mem.items.values()]; try { return (await run('items', 'readonly', s => s.getAll())) || []; } catch { memMode(); return []; } },
   async item(id) { if (useMem) return mem.items.get(id); try { return await run('items', 'readonly', s => s.get(id)); } catch { return mem.items.get(id); } },
-  async put(x) { mem.items.set(x.id, x); if (useMem) return; try { await run('items', 'readwrite', s => s.put(x)); } catch (e) { if (e?.name === 'QuotaExceededError') throw e; memMode(); } },
+  async put(x) { if (x.prueba) return; mem.items.set(x.id, x); if (useMem) return; try { await run('items', 'readwrite', s => s.put(x)); } catch (e) { if (e?.name === 'QuotaExceededError') throw e; memMode(); } },
   async del(id) { mem.items.delete(id); if (useMem) return; try { await run('items', 'readwrite', s => s.delete(id)); } catch {} },
   async putBlobs(list) {
     if (!useMem) { try { await run('blobs', 'readwrite', s => { list.forEach(([k, b]) => s.put(b, k)); }); return; } catch (e) { if (e?.name === 'QuotaExceededError') throw e; memMode(); } }
     list.forEach(([k, b]) => mem.blobs.set(k, b));
   },
+  /* Vista previa de una historia sin publicar (js/escribir.js, js/revisar.js): los lectores la abren como cualquier obra,
+     pero vive solo en memoria. Su ficha lleva `prueba: true` y no se guarda, y sus notas tampoco. */
+  prestar(list) { list.forEach(([k, b]) => mem.blobs.set(k, b)); },
+  devolver(prefix) { for (const k of [...mem.blobs.keys()]) if (k.startsWith(prefix)) mem.blobs.delete(k); },
   async blob(k) { if (mem.blobs.has(k)) return mem.blobs.get(k); if (useMem) return null; try { return await run('blobs', 'readonly', s => s.get(k)); } catch { return null; } },
   async delPrefix(prefix) {
     for (const k of [...mem.blobs.keys()]) if (k.startsWith(prefix)) mem.blobs.delete(k);
@@ -61,7 +65,7 @@ export const DB = {
     if (useMem) return [...mem.notas.values()];
     try { return (await run('notas', 'readonly', s => s.getAll())) || []; } catch { return []; }
   },
-  async putNota(n) { mem.notas.set(n.id, n); if (useMem) return; try { await run('notas', 'readwrite', s => s.put(n)); } catch {} },
+  async putNota(n) { if (n.libro === 'prueba') return; mem.notas.set(n.id, n); if (useMem) return; try { await run('notas', 'readwrite', s => s.put(n)); } catch {} },
   async delNota(id) { mem.notas.delete(id); if (useMem) return; try { await run('notas', 'readwrite', s => s.delete(id)); } catch {} },
   async borrarTodo() {
     mem.items.clear(); mem.blobs.clear(); mem.notas.clear();

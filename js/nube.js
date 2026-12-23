@@ -1,16 +1,17 @@
 /* Conexión con Supabase (comunidad). Solo para obras del catálogo:
    los archivos propios y lo que lees en Mi biblioteca nunca se envían.
+   Una historia de creador se envía solo cuando su autor toca «Enviar» (abajo).
    Cuenta anónima por dispositivo, sin correo ni contraseña. */
 import { store } from './util.js';
 
 export const URL_NUBE = 'https://tpiwmthfwnqkfskgedlp.supabase.co';
 const KEY = 'sb_publishable_3TKOeFY4hkuc0yuUEOtZjQ_oHaHoVQa'; // clave pública, hecha para ir en la app
 
-async function pedir(ruta, { metodo = 'GET', cuerpo, token, prefer } = {}) {
+async function pedir(ruta, { metodo = 'GET', cuerpo, token, prefer, señal } = {}) {
   const h = { apikey: KEY, 'Content-Type': 'application/json' };
   if (token) h.Authorization = 'Bearer ' + token;
   if (prefer) h.Prefer = prefer;
-  const r = await fetch(URL_NUBE + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  const r = await fetch(URL_NUBE + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined, signal: señal });
   const txt = await r.text(); let d = null; try { d = txt ? JSON.parse(txt) : null; } catch {}
   if (!r.ok) { const e = new Error(d?.message || d?.msg || d?.error_description || 'Error ' + r.status); e.status = r.status; throw e; }
   return d;
@@ -66,3 +67,30 @@ export const votar = (id, opcion) =>
 export const impresion = (obra, creador, tipo) =>
   conToken('/rest/v1/impresiones', { metodo: 'POST', cuerpo: { obra, creador, tipo } });
 
+
+/* Historias de creadores (herramientas/creadores.sql). Aquí sí sale algo del dispositivo, y solo cuando la persona toca «Enviar». */
+export const rpc = (f, cuerpo = {}) => conToken('/rest/v1/rpc/' + f, { metodo: 'POST', cuerpo });
+/* Lo publicado se lee sin cuenta: no crea una sesión a quien solo mira Explorar */
+export const publicadas = señal => pedir('/rest/v1/publicadas?select=obra,autor_pub,edicion,datos,creada&order=creada.desc', { señal });
+export const textosDe = obra => pedir(`/rest/v1/publicadas_textos?select=n,t,texto&obra=eq.${encodeURIComponent(obra)}&order=n`);
+export const urlPortada = n => `${URL_NUBE}/storage/v1/object/public/portadas/${encodeURIComponent(n)}`;
+export const urlPagina = (historia, n) => `${URL_NUBE}/storage/v1/object/authenticated/historias/${historia}/${encodeURIComponent(n)}`;
+export const cabeceras = async () => ({ apikey: KEY, Authorization: 'Bearer ' + (await sesion()).access_token });
+export async function subirImagen(cubo, nombre, blob) {
+  const r = await fetch(`${URL_NUBE}/storage/v1/object/${cubo}/${nombre}`, { method: 'POST', headers: { ...await cabeceras(), 'Content-Type': blob.type, 'Cache-Control': 'max-age=31536000' }, body: blob });
+  if (r.ok) return;
+  const d = await r.json().catch(() => ({})), e = new Error(d.message || 'Error ' + r.status);
+  if (r.status === 409 || /exist|duplicate/i.test(d.message || '') || d.statusCode === '409') return; // ya estaba arriba
+  throw e;
+}
+export const borrarImagenes = async (cubo, nombres) => {
+  if (!nombres.length) return;
+  const r = await fetch(`${URL_NUBE}/storage/v1/object/${cubo}`, { method: 'DELETE', headers: { ...await cabeceras(), 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: nombres }) });
+  if (!r.ok) throw new Error('Error ' + r.status);
+};
+/* Una imagen de una historia, publicada o por revisar: el servidor decide si esta cuenta la puede ver */
+export async function bajarImagen(historia, n) {
+  const r = await fetch(urlPagina(historia, n), { headers: await cabeceras() });
+  if (!r.ok) throw new Error('red');
+  return r.blob();
+}
