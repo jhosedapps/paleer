@@ -17,6 +17,7 @@ import { comentariosFicha } from './comentarios.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder } from './pandilla.js';
+import { enKids, entrarKids, guardia, vKids } from './kids.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -103,6 +104,7 @@ async function vExplorar() {
       <div class="row"><a href="#/leer/${esc(dest.id)}"><button class="pri">Leer gratis</button></a><a href="#/obra/${esc(dest.id)}"><button>Más información</button></a></div>
     </div><img class="hcov" src="${esc(dest.portada)}" alt=""></div></section>
   <div class="wrap">
+    <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics para 7 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
     ${fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
@@ -121,6 +123,7 @@ async function vExplorar() {
     <p class="lic">Todo el catálogo es de dominio público o tiene licencia libre. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
   </div>`;
   view.querySelector('[data-soycreador]')?.addEventListener('click', soyCreador);
+  view.querySelector('[data-kids]').onclick = entrarKids;
   $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
   pintarPortadas(view);
 }
@@ -693,6 +696,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 /* Al salir del lector se avisa si se ganó una insignia */
 function avisarInsignias() {
+  if (enKids()) return false;
   const n = stats.insigniasNuevas(); if (!n.length) return false;
   toast(n.length === 1 ? `¡Nueva insignia: ${n[0].t}!` : `¡Ganaste ${n.length} insignias! Míralas en tu Perfil`);
   return true;
@@ -867,8 +871,9 @@ $('#helpBtn').onclick = ayuda;
 function vNoExiste() { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { cls: 'pjg' })}<h1>No encontramos eso</h1><a href="#/explorar"><button class="pri">Ir a Explorar</button></a></div>`; }
 let primera = true, pendiente = null;
 async function render() {
-  const h = location.hash.replace(/^#\/?/, '');
-  const [ruta, arg] = h.split('/');
+  const [pedida] = location.hash.replace(/^#\/?/, '').split('/');
+  const ruta = guardia(pedida, primera); // en Kids, cualquier otra ruta vuelve a Kids
+  const [, arg, ...mas] = location.hash.replace(/^#\/?/, '').split('/');
   if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
   const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil', cielo: 'perfil', buscar: '' }[ruta] ?? 'explorar';
@@ -884,6 +889,7 @@ async function render() {
   else if (ruta === 'comunidad') vComunidad();
   else if (ruta === 'perfil') vPerfil();
   else if (ruta === 'cielo') arg === 'todo' ? vCieloTodo(view, catalogo) : await vCielo(view, catalogo, decodeURIComponent(arg || ''));
+  else if (ruta === 'kids') await vKids(view, catalogo, [arg, ...mas]);
   else if (ruta === 'buscar') vBuscar(decodeURIComponent(arg || ''));
   else await vExplorar();
   if (!primera) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
@@ -903,7 +909,7 @@ addEventListener('hashchange', render);
   const directo = location.hash.startsWith('#/leer/');
   await render();
   // y quien ya venía leyendo tampoco la necesita
-  if (!store.get('tour') && !directo && catalogo.obras.length && !items.length && !stats.rachas().dias) bienvenida();
+  if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) bienvenida();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-setTimeout(() => revisarBloqueo(), 1500);
+setTimeout(() => { if (!enKids()) revisarBloqueo(); }, 1500);

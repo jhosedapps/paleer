@@ -92,6 +92,17 @@ Leechuza, Anteojo, Tucuento, Topoema y Anónimono (`js/pandilla.js`, dibujos en 
 - Nunca van encima del texto mientras se lee.
 - Los dibujos se ponen con `dibujo()` y no con `<img>`. Los gestos de Leechuza (dormida, parpadeo) los arma `herramientas/pandilla.mjs` desde `leechuza.svg`.
 
+## Pa'leer Kids
+
+Sección cerrada para 7 a 12 años (`js/kids.js`, ruta `#/kids`). Se entra desde Explorar. No usa los lectores normales: tiene uno propio, sin menús ni enlaces.
+
+- **Qué se muestra:** solo lo que está en `obras` de `data/kids.json`. Cada capítulo se revisa leyendo el texto o viendo las viñetas, no por fama. Ante la duda, fuera, y se anota el motivo en `fuera`. Cada capítulo lleva su título: si no coincide con el del catálogo, no se muestra.
+- **Cerrada:** mientras está activa, `guardia()` devuelve a Kids cualquier otra ruta, también al recargar o con el botón de atrás. No se ponen enlaces externos ni al resto de la app. En el navegador, la barra de direcciones y las otras páginas del sitio quedan fuera de su alcance.
+- **Sin datos ni anuncios:** `js/kids.js` no debe importar `nube.js`, `ads.js` ni `stats.js`. Lo leído queda en el dispositivo (`paleer-kidsLeido`), no entra en la copia de seguridad ni cuenta para racha, insignias o Tu cielo.
+- **Salir:** se pregunta el año de nacimiento sin insinuar qué edad sirve (así lo pide Google para las preguntas de edad). No se guarda. Si no sirve, toca esperar, cada vez más.
+- **Voz:** se lee por frases. Si la voz del dispositivo avisa por dónde va, se resalta la palabra; si no, la frase.
+- **Sin conexión:** los libros abiertos quedan en la caché `paleer-kids`. Los cómics necesitan internet.
+
 ## Copia de seguridad
 
 `js/copia.js` guarda el progreso en un archivo JSON y lo recupera (botones en Perfil). Recuperar junta, nunca borra. Los archivos propios no van: se guarda su avance y se aplica cuando la persona los vuelve a abrir (se reconocen por título y capítulos). **Si guardas un dato nuevo en una obra, nota o estadística, agrégalo también en `resumir` o `limpiarNota` (`js/copia.js`) o en `limpiar` y `unir` (`js/stats.js`)**: lo que no está ahí no entra en la copia. Un cambio que las versiones viejas no puedan leer sube `FORMATO`.
