@@ -16,6 +16,7 @@ LIBROS = {   # id: (título, autor); original usado
     'casa-usher': ('La caída de la casa Usher y El pozo y el péndulo', 'Edgar Allan Poe'),             # Project Gutenberg 932 y 2148
     'liga-de-los-pelirrojos': ('Sherlock Holmes: La liga de los pelirrojos', 'Arthur Conan Doyle'),    # Project Gutenberg 1661
     'restaurante-de-los-pedidos': ('El restaurante de los muchos pedidos', 'Kenji Miyazawa'),          # Aozora Bunko 43754, en japonés
+    'dracula': ('Drácula', 'Bram Stoker'),                                                              # Project Gutenberg 345
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
