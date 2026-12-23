@@ -9,7 +9,7 @@ import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
 import { entreCapitulos } from './ads.js';
 import * as stats from './stats.js';
-import { finCapitulo } from './pandilla.js';
+import { finCapitulo, celebrar } from './pandilla.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
 const bk = $('#bk'), sc = $('#bScroll'), tx = $('#bText');
@@ -274,6 +274,7 @@ function guardarPos(ya) {
   if (ya) f(); else saveT = setTimeout(f, 600);
 }
 function capLeido() {
+  celebrar();
   const c = B.it.caps[B.ch];
   if (!c.leido) { c.leido = true; stats.capituloLeido(); if (B.ch === B.it.caps.length - 1) { B.it.terminado = true; stats.terminado(B.it.id); } DB.put(B.it); }
 }

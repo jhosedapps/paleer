@@ -93,8 +93,11 @@ Leechuza, Anteojo, Tucuento, Topoema y Anónimono (`js/pandilla.js`, dibujos en 
 
 - `dueno(obra)` decide de quién es cada obra según sus géneros: ese personaje la recomienda y habla al terminar sus capítulos.
 - Para sumar frases, agrégalas en `cap`, `fin`, `reco` o `asoma`. Español neutro, cortas, sin regañar ni presionar, sin contar la trama ni opinar de ella: tienen que servir también si el capítulo fue triste.
+- `js/companero.js`: el saludo del día (una vez al día, en Explorar o Mi biblioteca, y nunca a quien llega por primera vez), lo que hacen al tocarlos y la tarjeta de Perfil para escoger compañero o apagarlos.
+- Amistad: cuenta el tiempo leído de las obras de cada uno (`NIVELES`). Cada nivel suma las frases de `amigo` al terminar un capítulo.
+- Al terminar una obra salen los cinco (`celebrar()`).
 - Nunca van encima del texto mientras se lee.
-- Los dibujos se ponen con `dibujo()` y no con `<img>`. Los gestos de Leechuza (dormida, parpadeo) los arma `herramientas/pandilla.mjs` desde `leechuza.svg`.
+- Los dibujos se ponen con `dibujo()` y no con `<img>`. Los gestos (Leechuza dormida, el parpadeo y las capas que se mueven al tocarlos) los arma `herramientas/pandilla.mjs` desde los dibujos base.
 
 ## Pa'leer Kids
 
