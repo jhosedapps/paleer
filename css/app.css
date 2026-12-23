@@ -794,3 +794,79 @@ body.kids{color-scheme:light;background:#f1ecff}
 @media(max-height:620px) and (orientation:portrait){.kqt{min-height:180px;padding-top:12px;gap:8px}.kqt .ktx{min-height:62px;font-size:23px}.kqt .kgr{min-height:52px}}
 @media(orientation:landscape){.kd.kq{flex-direction:row}.kqd{flex:0 0 min(56%,82vh)}.kqt{flex:1;align-content:center;gap:28px;overflow:auto}.kqt .ktx{font-size:clamp(24px,3.4vw,44px)}}
 @media(orientation:landscape) and (max-height:460px){.kqt{gap:14px}}
+
+/* ---------- «¿Quién va a leer?» ---------- */
+.bvq{display:grid;gap:10px;margin:18px 0 0}
+.bvq button{display:flex;align-items:center;gap:14px;height:auto;min-height:84px;padding:8px 16px 8px 12px;border-radius:20px;text-align:start;line-height:1.25;background:rgba(var(--pc),.2)}
+.bvq button:hover:not(:disabled){background:rgba(var(--pc),.34)}
+.bvq button.on{box-shadow:inset 0 0 0 2px var(--acc2)}
+.bvq .pj{width:58px}.bvq b{display:block;font-size:18px}.bvq small{color:#c4c0d4;font-size:15px;font-weight:400}
+.bv:has(.bvq)>.pj{width:104px}
+.bv .bvnota{margin-top:12px;font-size:15px}.bvnota:empty{display:none}
+
+/* ---------- Modo sencillo (js/sencillo.js) ----------
+   Las pantallas compartidas se agrandan con zoom; los lectores no, porque miden posiciones. */
+.ssen,.senpag,.bsen{display:none}
+.sencillo .ssen{display:inline}.sencillo .nsen{display:none}
+.sencillo:not(.kids,.encielo) #view:not(:has(.sin)){zoom:1.2}
+.sencillo:not(.kids) .box,.sencillo:not(.kids) .sbox{zoom:1.15;max-height:78vh}
+.sencillo #toast{font-size:20px}
+/* barra */
+.sencillo #tabs [data-tab="comunidad"],.sencillo #helpBtn{display:none}
+.sencillo .lupa{padding:0 20px;min-height:52px;font-size:19px}.sencillo .lupa span{display:inline}
+.sencillo .tabs a{font-size:19px;color:#cfcbdc}
+@media(max-width:760px){
+  .sencillo .tabs a{font-size:16px;gap:4px;padding:8px 4px}.sencillo .tabs a svg{width:30px;height:30px}
+  .sencillo .tabs a.on{color:#fff;background:var(--card2)}
+  .sencillo main{padding-bottom:calc(112px + var(--safe-b))}
+}
+/* pantallas propias */
+.sin{max-width:720px;font-size:20px;line-height:1.4}
+.sin h1{margin:22px 0 18px;font-size:34px}.sin h2{margin:34px 0 14px;font-size:26px}
+.sin small{display:block;color:#bdb9cb;font-size:18px;line-height:1.35}
+.sfila{display:flex;align-items:center;gap:16px;width:100%;height:auto;min-height:92px;margin:0 0 12px;padding:12px 14px 12px 12px;border-radius:20px;text-align:start;text-decoration:none;font-weight:400;line-height:1.3;background:var(--card)}
+.sfila:hover{background:var(--card2)}
+.sfila>span{flex:1}.sfila b{display:block;margin-bottom:4px;font-size:21px;font-weight:700;overflow-wrap:break-word}
+.sfila>.ico{width:28px;height:28px;color:var(--acc2)}
+.sfila>img,.scv{flex:none;width:76px;height:114px;border-radius:10px;object-fit:cover}
+.scv{position:relative;display:block;overflow:hidden;font-style:normal;background:linear-gradient(160deg,#3a2a8f,#15121f)}
+.scv img{width:100%;height:100%;object-fit:cover}.scv .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:800}
+.stema{background:linear-gradient(120deg,rgba(var(--pc),.32),rgba(var(--pc),.12)),var(--card)}.stema .pj{width:62px}.stema b{margin:0}
+.sult{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px;border-radius:24px;background:radial-gradient(circle at 90% 0,rgba(124,92,255,.38),transparent 65%),var(--card)}
+.sult .scv{width:96px;height:144px}.sult>div{flex:1}.sult b{display:block;margin-bottom:6px;font-size:24px;line-height:1.2;overflow-wrap:break-word}
+.sult button,.sbot{width:100%;height:auto;min-height:64px;padding:10px 20px;border-radius:20px;font-size:22px;line-height:1.25}
+.sbot{display:grid;place-items:center;margin:0 0 14px;font-weight:600;text-align:center;text-decoration:none;background:var(--card2)}.sbot.pri{background:var(--acc);color:#fff}
+.svolver{display:inline-flex;align-items:center;gap:8px;min-height:56px;margin-top:12px;padding:0 22px 0 14px;border-radius:99px;font-weight:600;text-decoration:none;background:var(--card2)}.svolver .ico{width:26px;height:26px}
+.scaja{margin:0 0 16px;padding:20px;border-radius:22px;background:var(--card)}.scaja h2{margin:0 0 14px}.scaja p{margin:0 0 16px}.scaja .sbot{margin:0}
+.sracha{display:flex;align-items:center;gap:16px;font-size:24px}.sracha .pj{width:80px}
+.sdos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sdos button{min-height:68px;border-radius:20px;font-size:22px}.sdos [data-l]{font-size:28px}
+.sfondo [data-f="claro"]{background:#f8f3e8;color:#2a251e}.sfondo [data-f="oscuro"]{background:#15120f;color:#ebe3d6;box-shadow:inset 0 0 0 1px #4a443b}
+.sfondo button.on{outline:4px solid var(--acc);outline-offset:3px}
+.sin .smuestra{padding:14px 16px;border-radius:14px;font-family:'Literata',Georgia,serif;line-height:1.5;background:#f8f3e8;color:#2a251e}.sin .smuestra[data-f="oscuro"]{background:#15120f;color:#ebe3d6}
+.sin .lic{font-size:17px}.sin .lic a,.sin .lic button{display:block;min-height:48px;padding:0;line-height:48px;font-size:17px;font-weight:400;color:#bdb9cb;background:none;text-decoration:underline}
+.sencillo .nada{padding:8px 0 24px}
+/* ficha: portada, de qué trata y leer; los capítulos, con un toque */
+.sencillo .det .frase,.sencillo .det .fsec,.sencillo .det .opts,.sencillo .det [data-todo],.sencillo .det [data-conv],.sencillo .det .chip:not(:last-child),.sencillo #res>.genres{display:none}
+.sencillo .dh{grid-template-columns:minmax(0,1fr);gap:18px}.sencillo .dh>.cover{width:150px}
+.sencillo .dh .row .pri,.sencillo .dh .row a,.sencillo .dh .row [data-iba]{width:100%}.sencillo .dh .row [data-iba]{min-height:54px}.sencillo .dh .row .pri{height:auto;min-height:58px;padding:10px 18px;font-size:19px;line-height:1.25}
+.sencillo .chs.corta{display:none}.sencillo .chsb button{width:100%;min-height:54px}
+/* lector de libros */
+.sencillo .breader .bbar.t,.sencillo .reader .ui.t{transform:none;opacity:1;pointer-events:auto}
+.sencillo #bClose,.sencillo #rClose{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 12px;font-size:20px}
+.sencillo #bClose{background:color-mix(in srgb,var(--rink) 10%,transparent)}
+.sencillo .rt b{font-size:18px}.sencillo .rt small{font-size:15px}
+.sencillo #bMark,.sencillo #bSet,.sencillo #bMas,.sencillo .bbar.b,.sencillo .ttsbar{display:none}
+.sencillo .bsen{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;gap:10px;padding:10px 14px calc(12px + var(--safe-b));background:var(--rbg);border-top:1px solid color-mix(in srgb,var(--rink) 12%,transparent)}
+.bsen button{flex:0 1 84px;min-height:62px;padding:0;border-radius:20px;font-size:26px;background:color-mix(in srgb,var(--rink) 11%,transparent);color:var(--rink)}
+.bsen button.pri{flex:1 1 150px;max-width:320px;font-size:22px;background:var(--acc);color:#fff}.bsen .ico{width:26px;height:26px}
+.sencillo .bscroll{padding-bottom:calc(120px + var(--safe-b))}
+.sencillo .chend button{width:100%;min-height:62px;border-radius:20px;font-size:21px}.sencillo .chend h3{font-size:27px}.sencillo .chend .chst{font-size:17px}
+.sencillo .chend [data-nav="coment"],.sencillo .endc [data-act="coment"],.sencillo .pjcielo{display:none}
+.sencillo .pjfin p,.sencillo .pjfiesta p,.sencillo .pjdice{font-size:20px}.sencillo .pjfin b{font-size:17px}
+.sencillo .selbar button:not([data-sel="def"],[data-hl]){display:none}.sencillo .selbar button{min-height:56px;padding:0 22px;font-size:21px}
+/* lector de cómics */
+.sencillo .ui.t>button:not(#rClose),.sencillo .ui.b,.sencillo .ui.b>:not(.senpag){display:none}
+.sencillo .porpag .ui.b{display:block;transform:none;opacity:1;pointer-events:auto}
+.sencillo .senpag{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;max-width:560px;margin:auto}.sencillo .senpag button{min-height:62px;border-radius:20px;font-size:22px}.sencillo .senpag .pri{background:var(--acc)}
+.sencillo #vs{top:calc(72px + env(safe-area-inset-top,0px))}.sencillo #pg{top:calc(72px + env(safe-area-inset-top,0px));bottom:calc(84px + var(--safe-b));overflow:auto}
+.sencillo .endc p{font-size:20px}.sencillo .endc button{min-height:62px;padding:0 26px;font-size:21px}

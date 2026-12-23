@@ -4,7 +4,7 @@
    Recuperar siempre SUMA a lo que ya hay: nunca borra ni pisa lo más reciente. */
 import { DB, persistir } from './db.js';
 import { store, hoy } from './util.js';
-import { aj, DEF, guardar } from './ajustes.js';
+import { DEF, TAM, recargar, modoElegido, ponerModo } from './ajustes.js';
 import { normal } from './buscar.js';
 import * as stats from './stats.js';
 import { fundador, activar } from './fundadores.js';
@@ -45,7 +45,7 @@ const limpiarNota = n => ({ id: txt(n.id, 60), libro: txt(n.libro, 120), cap: en
 async function crear(version) {
   const items = [...await DB.items(), ...pendientes()].map(resumir), ids = new Set(items.map(i => i.id));
   return { app: 'paleer', tipo: 'progreso', formato: FORMATO, version, creado: Date.now(),
-    stats: stats.datos(), ajustes: { libro: store.get('aj-libro', null), comic: store.get('aj-comic', null) }, apodo: store.get('apodo', ''), fundador: fundador(),
+    stats: stats.datos(), ajustes: { libro: store.get('aj-libro', null), comic: store.get('aj-comic', null), sencillo: store.get('aj-sencillo', null) }, modo: modoElegido(), apodo: store.get('apodo', ''), fundador: fundador(),
     items, notas: (await DB.todasNotas()).filter(n => ids.has(n.libro)) };
 }
 /* Devuelve 'descarga' (web), 'compartir' (Android) o null si la persona cerró el menú de compartir */
@@ -72,7 +72,7 @@ export async function leerCopia(file) {
   let d; try { d = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); } catch { throw malo; }
   if (d?.app !== 'paleer' || d.tipo !== 'progreso') throw malo;
   if (!(d.formato <= FORMATO)) throw new Error("Esta copia es de una versión más nueva de Pa'leer. Actualiza la app e intenta otra vez");
-  return { creado: ent(d.creado, 1e14), stats: stats.limpiar(d.stats), ajustes: d.ajustes || {}, apodo: txt(d.apodo, 40),
+  return { creado: ent(d.creado, 1e14), stats: stats.limpiar(d.stats), ajustes: d.ajustes || {}, modo: d.modo === 'sencillo' ? 'sencillo' : null, apodo: txt(d.apodo, 40),
     fundador: { codigo: txt(d.fundador?.codigo, 40), desde: /^\d{4}-\d\d-\d\d$/.test(d.fundador?.desde) ? d.fundador.desde : '' },
     items: lista(d.items).map(resumir).filter(i => i.id && (i.origen === 'propio' || i.id === 'cat-' + i.obra)),
     notas: lista(d.notas).map(limpiarNota).filter(n => n.id && n.libro) };
@@ -127,12 +127,14 @@ async function pasarA(it, c) {
 /* crearObra(o, c): pone en la biblioteca una obra del catálogo sin descargarla todavía */
 export async function recuperar(d, catalogo, crearObra) {
   stats.unir(d.stats);
-  for (const t of ['libro', 'comic']) {
+  for (const t of ['libro', 'comic', 'sencillo']) {
     const a = d.ajustes[t]; if (!a || typeof a !== 'object' || store.get('aj-' + t, null)) continue; // aquí ya eligió los suyos
-    for (const [k, base] of Object.entries(DEF[t])) if (k !== 'voz' && typeof a[k] === typeof base && (typeof base !== 'string' || /^\w{1,20}$/.test(a[k]))) aj[t][k] = a[k]; // la voz depende de cada celular
-    if (t === 'libro') aj.libro.tam = Math.min(32, Math.max(14, aj.libro.tam));
-    guardar(t);
+    const base = DEF[t] || DEF.libro, r = { ...base }, lim = TAM[t];
+    for (const [k, b] of Object.entries(base)) if (k !== 'voz' && typeof a[k] === typeof b && (typeof b !== 'string' || /^\w{1,20}$/.test(a[k]))) r[k] = a[k]; // la voz depende de cada celular
+    if (lim) r.tam = Math.min(lim[1], Math.max(lim[0], r.tam));
+    store.set('aj-' + t, r);
   }
+  if (d.modo && !modoElegido()) ponerModo(d.modo); else recargar();
   if (d.apodo && !store.get('apodo', '')) store.set('apodo', d.apodo);
   if (d.fundador.codigo) await activar(d.fundador.codigo, d.fundador.desde).catch(() => {}); // si falla, lo demás se recupera igual
   const aqui = new Map((await DB.todasNotas()).map(n => [n.id, n]));
