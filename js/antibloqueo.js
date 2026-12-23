@@ -2,6 +2,7 @@
    Detecta el bloqueo, no el navegador ni el VPN. No aplica a la app de Android.
    APAGADO hasta que la web tenga anuncios: para encenderlo, cambia ACTIVO a true
    (y sube VERSION en sw.js). Si no se puede confirmar el bloqueo (sin internet, por ejemplo), no se muestra. */
+import { fundador } from './fundadores.js';
 export const ACTIVO = false;
 const NATIVO = !!window.Capacitor?.isNativePlatform?.();
 const SCRIPT_ANUNCIOS = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
@@ -41,7 +42,7 @@ function aviso() {
   document.body.appendChild(m);
 }
 export async function revisar({ forzar = false } = {}) {
-  if (NATIVO || (!ACTIVO && !forzar)) return false;
+  if (NATIVO || fundador() || (!ACTIVO && !forzar)) return false;
   const si = await bloqueaAnuncios();
   if (si) aviso();
   return si;

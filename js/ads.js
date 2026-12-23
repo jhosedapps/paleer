@@ -1,12 +1,14 @@
 /* Anuncios. Reglas fijas del proyecto:
    - Solo en Explorar y en Mi biblioteca. Nunca dentro de un capítulo ni del lector,
      ni en la ficha de un archivo propio (AdMob prohíbe anuncios sobre contenido que puede infringir derechos).
+   - Los Fundadores (js/fundadores.js) no ven ningún anuncio.
    - Intersticial como máximo cada 3 capítulos del catálogo, y con recompensa siempre opcional.
    - El de traducir sale antes, en una pantalla aparte que tapa el cómic.
    En la web (leer.beltec.me) no hay anuncios por ahora. En la app de Android: banner de AdMob
    (@capacitor-community/admob). El plugin no tiene anuncios nativos; el ID nativo queda guardado para después. */
 import { store } from './util.js';
 import * as nube from './nube.js';
+import { fundador } from './fundadores.js';
 export const ANUNCIOS_ACTIVOS = false; // espacios dentro de la página (web)
 const PRUEBA = true; // anuncios de prueba de Google hasta que la app esté en Google Play
 const IDS = {
@@ -20,7 +22,7 @@ const CADA = 3; // intersticial como máximo cada 3 capítulos del catálogo
 const RUTAS = ['explorar', 'biblioteca'];
 
 export function slot(lugar) {
-  if (!ANUNCIOS_ACTIVOS) return '';
+  if (!ANUNCIOS_ACTIVOS || fundador()) return '';
   if (lugar !== 'explorar' && lugar !== 'biblioteca') return '';
   return `<div class="adslot" data-ad="${lugar}"></div>`;
 }
@@ -42,7 +44,7 @@ async function iniciar() {
 
 async function actualizar() {
   if (!A) return;
-  const quiero = RUTAS.includes(ruta) && !lector && !document.hidden && !(store.get('sinBanner', 0) > Date.now());
+  const quiero = RUTAS.includes(ruta) && !lector && !document.hidden && !fundador() && !(store.get('sinBanner', 0) > Date.now());
   if (quiero === visible) return;
   listo = listo || iniciar();
   if (!(await listo)) return;
@@ -69,7 +71,7 @@ async function preparar() {
   try { await A.prepareInterstitial({ adId: IDS.intersticial, isTesting: PRUEBA }); preparado = true; } catch {}
 }
 export async function entreCapitulos(item) {
-  if (!A || item?.origen !== 'catalogo' || !item.obra) return;
+  if (!A || fundador() || item?.origen !== 'catalogo' || !item.obra) return;
   const n = store.get('adsCaps', 0) + 1;
   store.set('adsCaps', n);
   if (n === CADA - 1) preparar();
@@ -112,7 +114,7 @@ async function recompensa(alPremio, sigue = () => true) {
 const DIA = 24 * 3600 * 1000;
 
 /* Un día sin banners (Perfil). */
-export const hayBonificado = () => !!A;
+export const hayBonificado = () => !!A && !fundador();
 export async function verBonificado() {
   if (await recompensa(() => store.set('sinBanner', Date.now() + DIA)) !== 'premio') return false;
   await actualizar();
@@ -124,7 +126,7 @@ export async function verBonificado() {
    APAGADO: casi todo lo que se traduce son archivos propios, que pueden tener derechos de autor, y las
    políticas de Google no aclaran ese caso. Encender solo con el visto bueno de Google o de Jhosed. */
 const ANUNCIO_TRADUCIR = false;
-export const pideAnuncioTraducir = () => ANUNCIO_TRADUCIR && !!A && store.get('trGratis', false) && !(store.get('trHasta', 0) > Date.now());
+export const pideAnuncioTraducir = () => ANUNCIO_TRADUCIR && !!A && !fundador() && store.get('trGratis', false) && !(store.get('trHasta', 0) > Date.now());
 export const primeraTraduccionUsada = () => { if (ANUNCIO_TRADUCIR && A) store.set('trGratis', true); };
 export const verAnuncioTraducir = sigue => recompensa(() => store.set('trHasta', Date.now() + DIA), sigue);
 

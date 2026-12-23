@@ -200,6 +200,14 @@ main{outline:none;padding-bottom:64px}
 .links{display:grid;gap:8px;margin:14px 0}
 .links button{justify-content:flex-start;display:flex;background:var(--card);border-radius:14px}
 
+.fund{display:flex;align-items:center;gap:14px;border-radius:20px;padding:18px 20px;margin:20px 0;background:linear-gradient(135deg,#7c5cff,#2a1d63 70%)}
+.fund>span,.fundok>span{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgba(10,10,15,.35)}
+.fund .ico{width:28px;height:28px}
+.fund b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.fund small{font-size:15px;opacity:.9}
+.fundok{display:grid;justify-items:center;text-align:center}.fundok>span{width:84px;height:84px;margin-bottom:16px;background:linear-gradient(145deg,#8f74ff,#6a48ff)}.fundok .ico{width:42px;height:42px}
+.ferr{min-height:24px;margin:8px 0;font-size:15px;color:var(--acc2)}
+
 /* ---------- modal y hoja inferior ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:16px;z-index:80}
 .modal.sola{background:var(--bg)}

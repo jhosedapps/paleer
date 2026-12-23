@@ -56,6 +56,16 @@ Si un autor vende sus cómics por su cuenta, su ficha en `catalogo.creadores` pu
 
 Los creadores van en `catalogo.creadores` (`id`, `nombre`, `pais`, `bio`, `foto`, `redes`, `apoyo`, `venta`). Una obra se enlaza con `"creador": "<id>"` y `"origen": "creador"` para salir en la fila «Creadores latinos». Si la obra no tiene `apoyo`, usa el del creador. Página: `#/creador/<id>`.
 
+## Fundadores
+
+Quien ayuda a probar la app recibe un código. En Perfil, «Tengo un código de Fundador» activa la insignia y quita los anuncios para siempre (`js/fundadores.js`). No hay cuentas ni servidor.
+
+- `data/fundadores.json` guarda en `codigos` solo la huella de cada código. **Los códigos nunca van en este repositorio, que es público.**
+- Para crear más: `python3 herramientas/fundadores.py <cantidad> <archivo fuera del repo>`.
+- Para anular uno, borra su huella: no se podrá volver a activar, pero quien ya lo activó lo conserva.
+- Para sacar a alguien en los créditos, con su permiso, agrega su nombre en `nombres`.
+- Un código no sabe cuántas personas lo usan: si alguien lo comparte, sirve también para otros.
+
 ## Copia de seguridad
 
 `js/copia.js` guarda el progreso en un archivo JSON y lo recupera (botones en Perfil). Recuperar junta, nunca borra. Los archivos propios no van: se guarda su avance y se aplica cuando la persona los vuelve a abrir (se reconocen por título y capítulos). **Si guardas un dato nuevo en una obra, nota o estadística, agrégalo también en `resumir` o `limpiarNota` (`js/copia.js`) o en `limpiar` y `unir` (`js/stats.js`)**: lo que no está ahí no entra en la copia. Un cambio que las versiones viejas no puedan leer sube `FORMATO`.

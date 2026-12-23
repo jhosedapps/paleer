@@ -13,6 +13,7 @@ import { revisar as revisarBloqueo } from './antibloqueo.js';
 import { buscar } from './buscar.js';
 import { botonVenta, avisoVenta } from './venta.js';
 import * as copia from './copia.js';
+import { fundador, activar, nombres } from './fundadores.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -697,6 +698,7 @@ function vPerfil() {
   const avisoRacha = !ra.racha ? 'Lee algo hoy y empieza tu racha.' : ra.leyoHoy ? 'Ya leíste hoy. Vuelve mañana para seguirla.' : 'Lee algo hoy para no perderla.';
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Perfil</h1></div>
+    ${tarjetaFundador()}
     <section class="racha ${ra.leyoHoy ? 'on' : ''}">
       <div class="rtop"><span class="rfuego">${icono('llama')}</span><div><b>${plural(ra.racha, 'día')} de racha</b><span>${avisoRacha}</span></div></div>
       <div class="rsem">${ra.semana.map((d, i) => `<div class="${d.leido ? 'ok' : ''} ${d.hoy ? 'hoy' : ''}" role="img" aria-label="${DIAS[i]}${d.hoy ? ' (hoy)' : ''}: ${d.leido ? 'leíste' : d.futuro || d.hoy ? 'pendiente' : 'sin leer'}"><small>${d.l}</small><i>${d.leido ? icono('check') : ''}</i></div>`).join('')}</div>
@@ -724,7 +726,7 @@ function vPerfil() {
       <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia"></section>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}<button data-a="creador">¿Eres creador? Publica tu obra</button><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">¿Eres creador? Publica tu obra</button><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   conectar($('#ajL').parentElement, 'libro');
@@ -736,25 +738,64 @@ function vPerfil() {
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'opinar') { enviarOpinion(); return; }
+    if (a === 'fundador') { ponerCodigo(); return; }
     if (a === 'creador') { soyCreador(); return; }
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
     if (a === 'ayuda') ayuda(); else if (a === 'guia') tour(); else if (a === 'creditos') creditos();
     else if (a === 'borrar') {
-      const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer. Si quieres conservar tu progreso, guarda antes una copia de seguridad.</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
+      const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer. Si quieres conservar tu progreso, guarda antes una copia de seguridad.${fundador() ? ' También se quita tu insignia de Fundador: guarda tu código para volver a activarla.' : ''}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
       b.querySelector('[data-c]').onclick = closeModal;
       b.querySelector('[data-ok]').onclick = async () => { await DB.borrarTodo(); try { Object.keys(localStorage).filter(k => k.startsWith('paleer-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
     }
   };
 }
+/* ---------- Fundadores (js/fundadores.js) ---------- */
+function tarjetaFundador() {
+  const f = fundador(); if (!f) return '';
+  const [a, m] = f.desde.split('-');
+  return `<section class="fund"><span>${icono('medalla')}</span><div><b>Fundador</b><small>Desde ${MESES[m - 1]} de ${a}. Sin anuncios para siempre.</small></div></section>`;
+}
+function ponerCodigo() {
+  const m = openModal(`<h2>Código de Fundador</h2>
+    <p class="meta">Es para quienes ayudan a probar Pa'leer. Activa tu insignia y quita los anuncios para siempre.</p>
+    <form><input id="fundC" maxlength="40" placeholder="PALEER-XXXX-XXXX-XXXX" aria-label="Tu código" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus style="width:100%">
+    <p class="ferr" role="alert"></p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Activar</button></div></form>`);
+  const ok = m.querySelector('[data-ok]'), err = m.querySelector('.ferr');
+  m.querySelector('[data-c]').onclick = closeModal;
+  m.querySelector('#fundC').oninput = () => { err.textContent = ''; };
+  m.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); if (ok.disabled) return;
+    ok.disabled = true; err.textContent = '';
+    try {
+      if (await activar(m.querySelector('#fundC').value)) {
+        if (location.hash === '#/perfil') vPerfil();
+        const g = openModal(`<div class="fundok"><span>${icono('medalla')}</span><h2>¡Ya eres Fundador!</h2><p>Gracias por ayudar a que Pa'leer exista. Ya tienes tu insignia y no verás anuncios nunca.</p><p class="meta">¿Quieres salir en los créditos? Dile a quien te dio el código qué nombre poner.</p><button class="pri" data-ok>Listo</button></div>`);
+        g.querySelector('[data-ok]').onclick = () => { closeModal(); scrollTo(0, 0); };
+        return;
+      }
+      err.textContent = 'Ese código no es válido. Revisa que esté completo.';
+    } catch (x) { err.textContent = x.message; }
+    ok.disabled = false;
+  };
+}
+async function pintarNombres(caja) {
+  const l = await nombres().catch(() => []);
+  if (l.length) caja.innerHTML = `<b>Fundadores:</b> gracias a ${esc(new Intl.ListFormat('es').format(l))} por ayudar a probar Pa'leer desde el comienzo.`;
+  caja.hidden = !l.length;
+}
 function creditos() {
-  openModal(`<h2>Créditos y licencias</h2><div class="help">
+  const m = openModal(`<h2>Créditos y licencias</h2><div class="help">
+    <p id="credFund" hidden></p>
     <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg, Wikisource, Internet Archive y Aozora Bunko, adaptados para leer en pantalla. Los libros cuya ficha dice «traducción de Pa'leer» los tradujimos nosotros, con ayuda de IA, a partir del original de dominio público en inglés, alemán o japonés.</p>
     <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Little Nemo y Pesadillas de queso (<i>Dreams of the Rarebit Fiend</i>), de Winsor McCay (1905), y Krazy Kat, de George Herriman (1922), dominio público, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Korosuke, de Sanpei Yoshimoto, dominio público, digitalizado por la Biblioteca Nacional de la Dieta de Japón, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Wuffle, de Piti Yindee, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" target="_blank" rel="noopener">CC0 1.0</a>, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Imágenes adaptadas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons y Project Gutenberg. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
     <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License).</p>
     <p class="meta">Pa'leer no aloja ni enlaza contenido con derechos de autor sin permiso. Los archivos que abres en Mi biblioteca son tuyos y se quedan en tu dispositivo.</p></div>
-    <div class="row" style="justify-content:flex-end"><button class="pri" data-ok>Cerrar</button></div>`).querySelector('[data-ok]').onclick = closeModal;
+    <div class="row" style="justify-content:flex-end"><button class="pri" data-ok>Cerrar</button></div>`);
+  m.querySelector('[data-ok]').onclick = closeModal;
+  pintarNombres(m.querySelector('#credFund'));
 }
 
 /* ---------- Guía y ayuda ---------- */
