@@ -237,31 +237,6 @@
   "minlen": 1
  },
  {
-  "id": "doctor-jekyll",
-  "titulo": "El caso extraño del doctor Jekyll",
-  "autor": "Robert Louis Stevenson",
-  "src": "62627/62627.html",
-  "split": [
-   "h2"
-  ],
-  "sin_notas": true,
-  "desde": "HISTORIA DE LA PUERTA",
-  "hasta": "^SUMARIO",
-  "minlen": 1,
-  "titulos": [
-   "Historia de la puerta",
-   "En busca del Sr. Hyde",
-   "El Dr. Jekyll estaba tranquilo",
-   "El caso del asesino de Carew",
-   "Incidente de la carta",
-   "Notable incidente del Dr. Lanyón",
-   "Incidente de la ventana",
-   "La última noche",
-   "Relación del doctor Lanyón",
-   "Explicación completa del caso extraño del Dr. Enrique Jekyll"
-  ]
- },
- {
   "id": "isla-del-tesoro",
   "titulo": "La isla del tesoro",
   "autor": "Robert Louis Stevenson",
