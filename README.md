@@ -104,6 +104,16 @@ Leechuza, Anteojo, Tucuento, Topoema y Anónimono (`js/pandilla.js`, dibujos en 
 - Nunca van encima del texto mientras se lee.
 - Los dibujos se ponen con `dibujo()` y no con `<img>`. Los gestos de Leechuza (dormida, parpadeo) los arma `herramientas/pandilla.mjs` desde `leechuza.svg`.
 
+## ¿En qué iba?
+
+Quien vuelve a un libro después de 3 días o más ve primero un recordatorio (`js/recuerdo.js`). También está en la ficha y en el menú del lector.
+
+- Todos los libros muestran lo último que leyó la persona, sacado del texto guardado. En los archivos propios nada sale del dispositivo.
+- Las novelas y obras de teatro del catálogo traen además un resumen por capítulo en `data/recuerdos/<id>.json`: una entrada por capítulo, vacía en prólogos y en el último. **Cada obra nueva con historia lleva los suyos**; las colecciones de cuentos y la poesía no.
+- Nunca adelanta: solo salen capítulos anteriores al actual y ya leídos. Cada resumen cuenta solo lo que pasó en su capítulo, sin insinuar lo que viene.
+- `python3 herramientas/recuerdos.py` revisa que los capítulos cuadren y que ningún resumen nombre a alguien que todavía no ha salido, y los anota en el catálogo. Lo que marca con «?» hay que compararlo con el libro.
+- Faltan: Niebla, Los pazos de Ulloa, La Regenta, El Buscón, Pepita Jiménez, El anacronópete, Sab, El señor de Bembibre, De sobremesa, Sangre y arena y Los cuatro jinetes del Apocalipsis.
+
 ## Pa'leer Kids
 
 Sección cerrada para 3 a 12 años (`js/kids.js`, ruta `#/kids`). Se entra desde Explorar. No usa los lectores normales: tiene uno propio, sin menús ni enlaces.
