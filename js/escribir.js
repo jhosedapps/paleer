@@ -276,7 +276,7 @@ const acuerdoHtml = t => t.split(/\n\n+/).map((b, i) => { const [a, ...r] = b.sp
 const copiaAcuerdo = (h, a) => `${a.texto}\n\n${'-'.repeat(40)}\nObra: ${a.titulo}\nAceptado por: ${a.nombre} (firma como ${a.firma})\nCorreo: ${a.correo}\nFecha: ${new Date(a.aceptado).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' })}, hora de Colombia\nVersión del acuerdo: ${a.version}\nReferencia: ${h.id}\n${a.terminado ? 'Este acuerdo ya terminó.\n' : ''}`;
 function firmar(h, ac) {
   const m = openModal(`<h2>El acuerdo</h2><ul class="crreq acur">${RESUMEN.map(x => `<li>${x}</li>`).join('')}</ul>
-    <form class="crform" novalidate><details><summary>Leer el acuerdo completo</summary><div class="acu">${acuerdoHtml(ac.texto)}</div></details>
+    <form class="crform" novalidate><details><summary autofocus>Leer el acuerdo completo</summary><div class="acu">${acuerdoHtml(ac.texto)}</div></details>
       <label>Tu nombre y apellido reales<input id="aRea" maxlength="120" value="${esc(H.autor().real)}" autocomplete="name"><small class="meta">Es tu firma. Solo lo vemos nosotros: los lectores ven «${esc(H.autor().nombre)}».</small></label>
       <label class="crok"><input type="checkbox" id="k1"><span>Tengo 18 años o más, leí el acuerdo y lo acepto. Pueden guardar mi nombre y mi correo como constancia.</span></label>
       <p class="ferr" role="alert"></p><div class="pbar" hidden><i></i></div>
