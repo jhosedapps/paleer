@@ -130,7 +130,7 @@ def pagina(o):
     cuerpo = f'''<article class="det"><div class="dbg" style="background-image:url('/{e(o["portada"])}')"></div><div class="wrap">
 <nav class="migas" aria-label="Estás en"><a href="/catalogo/">Catálogo</a> › {e(o["titulo"])}</nav>
 <div class="dh"><div class="cover"><img src="/{e(o["portada"])}" alt="Portada de {e(o["titulo"])}, de {e(o["autor"])}" width="600" height="900"></div><div>
-<span class="kind">{"Cómic libre" if comic else "Clásico"} · {e(o["pais"])} · {o["anio"]}</span>
+<span class="kind">{o.get("clase", "Cómic") + " libre" if comic else "Clásico"} · {e(o["pais"])} · {o["anio"]}</span>
 <h1>{e(o["titulo"])}</h1>
 <p class="meta de">{e(o["autor"])}</p>
 <div class="chips">{"".join(f'<span class="chip">{e(g)}</span>' for g in o["generos"])}<span class="chip">{dura}</span></div>
@@ -157,7 +157,7 @@ def pagina(o):
 
 
 def indice_general():
-    grupos = [('Cómics', lambda o: o['tipo'] == 'comic'), ('Clásicos latinoamericanos', lambda o: o['tipo'] != 'comic' and o['region'] == 'latam'),
+    grupos = [('Manga y cómics', lambda o: o['tipo'] == 'comic'), ('Clásicos latinoamericanos', lambda o: o['tipo'] != 'comic' and o['region'] == 'latam'),
               ('Clásicos de España', lambda o: o['tipo'] != 'comic' and o['region'] == 'espana'),
               ('Clásicos del mundo', lambda o: o['tipo'] != 'comic' and o['region'] not in ('latam', 'espana'))]
     secciones = ''.join(f'<section><h2>{t}</h2><div class="grid">{"".join(map(tarjeta, g))}</div></section>'

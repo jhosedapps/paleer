@@ -51,7 +51,7 @@ def componer(im, o, foco=(0.5, 0.35), recorte=None, tinte=None):
     ya = H - 66            # autor
     yb = ya - 22           # barrita morada
     y0 = yb - 16 - len(ls) * tam * 1.04
-    d.text((36, y0 - 38), (f"CLÁSICO · {o['anio']}" if o.get('origen') == 'clasico' else 'CÓMIC LIBRE').upper(), font=fk, fill=(207, 198, 255))
+    d.text((36, y0 - 38), (f"CLÁSICO · {o['anio']}" if o.get('origen') == 'clasico' else o.get('clase', 'Cómic') + ' libre').upper(), font=fk, fill=(207, 198, 255))
     for i, l in enumerate(ls): d.text((34, y0 + i * tam * 1.04), l, font=ft, fill='white')
     d.rectangle([36, yb, 96, yb + 5], fill=(124, 92, 255))
     d.text((36, ya), o['autor'], font=fa, fill=(230, 228, 240))
