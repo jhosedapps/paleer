@@ -2,21 +2,33 @@
 import { store, esc } from './util.js';
 
 export const DEF = {
-  libro: { tam: 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', ancho: 680, justificar: false, vel: 1, voz: '', modo: 'scroll', elegido: false },
+  libro: { tam: matchMedia('(max-width:600px)').matches ? 18 : 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', margen: 'normal', justificar: false, vel: 1, voz: '', modo: 'scroll', elegido: false },
   comic: { filtro: 'normal', modoManga: 'paged', modoManhwa: 'vertical', sentido: 'rtl' }
 };
+/* Ajustes guardados antes de que existiera «Márgenes»: el ancho pasa a su margen equivalente.
+   El 20 era la letra de entrada y se guardaba sola al tocar cualquier ajuste: quien lo tiene pasa a la nueva. */
+function alDia(g) {
+  if (g.margen || !Object.keys(g).length) return g;
+  const { ancho, tam, ...resto } = g;
+  if (tam && tam !== 20) resto.tam = tam;
+  resto.margen = { 560: 'amplio', 860: 'angosto' }[ancho] || 'normal';
+  return resto;
+}
 export const aj = {
-  libro: { ...DEF.libro, ...store.get('aj-libro', {}) },
+  libro: { ...DEF.libro, ...alDia(store.get('aj-libro', {}) || {}) },
   comic: { ...DEF.comic, ...store.get('aj-comic', {}) }
 };
 export function guardar(tipo) { store.set('aj-' + tipo, aj[tipo]); }
 
 const FUENTES = { serif: "'Literata',Georgia,serif", sans: "'Outfit',system-ui,sans-serif", sistema: 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif' };
+// margen: espacio a cada lado en celular; ancho: lo que puede medir el texto en pantallas grandes
+const MARGENES = { angosto: [22, 860], normal: [36, 680], amplio: [52, 560] };
 export function aplicarLibro(el) {
-  const a = aj.libro;
+  const a = aj.libro, [margen, ancho] = MARGENES[a.margen] || MARGENES.normal;
   el.style.setProperty('--rfs', a.tam + 'px');
   el.style.setProperty('--rlh', a.inter);
-  el.style.setProperty('--rw', a.ancho + 'px');
+  el.style.setProperty('--rw', ancho + 'px');
+  el.style.setProperty('--rm', margen + 'px');
   el.style.setProperty('--rfont', FUENTES[a.fuente] || FUENTES.serif);
   el.classList.remove('t-oscuro', 't-negro', 't-sepia', 't-claro');
   el.classList.add('t-' + a.tema);
@@ -38,7 +50,7 @@ export function htmlLibro() {
     <button data-k="tema" data-v="sepia" class="${a.tema === 'sepia' ? 'on' : ''}" style="background:#f4ecd8;color:#3b2f22" aria-label="Sepia">Aa</button>
     <button data-k="tema" data-v="claro" class="${a.tema === 'claro' ? 'on' : ''}" style="background:#f8f3e8;color:#2a251e" aria-label="Papel">Aa</button></div></div>
   <div class="setrow"><span>Interlineado</span><div class="row">${opt('inter', 1.45, 'Junto', a.inter)}${opt('inter', 1.7, 'Normal', a.inter)}${opt('inter', 2, 'Amplio', a.inter)}</div></div>
-  <div class="setrow"><span>Ancho</span><div class="row">${opt('ancho', 560, 'Angosto', a.ancho)}${opt('ancho', 680, 'Normal', a.ancho)}${opt('ancho', 860, 'Ancho', a.ancho)}</div></div>
+  <div class="setrow"><span>Márgenes</span><div class="row">${opt('margen', 'angosto', 'Angosto', a.margen)}${opt('margen', 'normal', 'Normal', a.margen)}${opt('margen', 'amplio', 'Amplio', a.margen)}</div></div>
   <div class="setrow"><span>Alinear</span><div class="row">${opt('justificar', false, 'Izquierda', a.justificar)}${opt('justificar', true, 'Justificado', a.justificar)}</div></div>`;
 }
 export function htmlComic() {

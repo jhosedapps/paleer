@@ -3,7 +3,6 @@
 import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal, entrarLector, salirLector } from './util.js';
 import { DB } from './db.js';
 import { aj, aplicarLibro, htmlLibro, conectar, guardar } from './ajustes.js';
-import { icono as ico2 } from './iconos.js';
 import * as dicc from './dicc.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
@@ -32,7 +31,7 @@ export async function abrirLibro(it, { ch, p, onClose, onAsComic } = {}) {
   dicc.precargar();
   await cargarCap(B.ch, pos);
   mostrarBarras();
-  pintarTema();
+ 
   if (!aj.libro.elegido) elegirModo();
 }
 
@@ -483,10 +482,26 @@ function panel(tab = 'caps') {
     const g = e.target.closest('[data-go]'); if (g) { const [c, p] = g.dataset.go.split(':').map(Number); closeSheet(); cargarCap(c, p); }
   };
 }
-$('#bToc').onclick = () => panel();
+/* menú de la barra de arriba: lo que no se usa en cada página */
+$('#bMas').onclick = () => {
+  const fondo = () => `${icono(['claro', 'sepia'].includes(aj.libro.tema) ? 'sol' : 'luna')} Cambiar fondo<small>${NOMBRE_TEMA[aj.libro.tema]}</small>`;
+  const box = openSheet(`<h3>${esc(B.it.titulo)}</h3><ul class="list bmenu">
+    <li><button data-m="indice">${icono('indice')} Índice, marcadores y notas</button></li>
+    ${voz.ok ? `<li><button data-m="voz">${icono('audifonos')} ${voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta'}</button></li>` : ''}
+    <li><button data-m="fondo">${fondo()}</button></li></ul>`);
+  box.onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    if (b.dataset.m === 'indice') panel();
+    else if (b.dataset.m === 'voz') { closeSheet(); voz.activo ? voz.parar() : voz.empezar(); }
+    else { // sigue abierto, para ver cada fondo detrás
+      aj.libro.tema = TEMAS[(TEMAS.indexOf(aj.libro.tema) + 1) % TEMAS.length]; guardar('libro');
+      aplicarLibro(bk); b.innerHTML = fondo();
+    }
+  };
+};
 $('#bSet').onclick = () => {
   const box = openSheet(`<h3>Ajustes de lectura</h3><p class="meta" style="margin:0 0 8px">Se aplican a todos tus libros. El manga y el cómic tienen sus propios ajustes.</p><div data-aj>${htmlLibro()}</div>`);
-  conectar(box, 'libro', () => { const p = bloqueActual(); aplicarLibro(bk); pintarTema(); cargarCap(B.ch, p); });
+  conectar(box, 'libro', () => { const p = bloqueActual(); aplicarLibro(bk); cargarCap(B.ch, p); });
 };
 $('#bClose').onclick = cerrarLibro;
 $('#bAsComic').onclick = () => { const it = B.it, f = B.onAsComic; cerrarLibro(); f && f(it); };
@@ -497,14 +512,9 @@ document.addEventListener('keydown', e => {
   else if (pag() && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); pasar(-1); }
 });
 
-/* ---------- fondo a un toque y elegir cómo leer ---------- */
+/* ---------- elegir cómo leer ---------- */
 const TEMAS = ['oscuro', 'claro', 'sepia', 'negro'];
 const NOMBRE_TEMA = { oscuro: 'Noche', claro: 'Papel', sepia: 'Sepia', negro: 'Negro' };
-function pintarTema() { $('#bTema').innerHTML = ico2(['claro', 'sepia'].includes(aj.libro.tema) ? 'sol' : 'luna'); }
-$('#bTema').onclick = () => {
-  aj.libro.tema = TEMAS[(TEMAS.indexOf(aj.libro.tema) + 1) % TEMAS.length]; guardar('libro');
-  aplicarLibro(bk); pintarTema(); toast('Fondo: ' + NOMBRE_TEMA[aj.libro.tema]);
-};
 function elegirModo() {
   const box = openSheet(`<h3>¿Cómo quieres leer?</h3><p class="meta" style="margin-top:-4px">Puedes cambiarlo cuando quieras en Aa (ajustes).</p>
     <div class="elegir" data-g="modo" style="grid-template-columns:repeat(3,1fr)"><button data-v="scroll"><b>Deslizar</b><small>Hacia abajo, como una web</small></button><button data-v="paginas"><b>Pasar página</b><small>A los lados, rápido</small></button><button data-v="hoja"><b>Hoja de libro</b><small>La hoja se dobla al pasar</small></button></div>
@@ -516,7 +526,7 @@ function elegirModo() {
     const b = e.target.closest('.elegir button');
     if (b) {
       const g = b.closest('.elegir').dataset.g; aj.libro[g] = b.dataset.v; guardar('libro'); marcar();
-      const blq = bloqueActual(); aplicarLibro(bk); pintarTema(); cargarCap(B.ch, blq);
+      const blq = bloqueActual(); aplicarLibro(bk); cargarCap(B.ch, blq);
     }
     if (e.target.closest('[data-ok]')) closeSheet();
   });
@@ -542,7 +552,7 @@ const voz = {
     this.fallos = 0;
     const p = bloqueActual();
     const bl = this.bloques(); this.i = Math.max(0, bl.findIndex(el => +el.dataset.i >= p));
-    this.activo = true; this.pausado = false; $('#ttsBar').hidden = false; $('#bTts').classList.add('on');
+    this.activo = true; this.pausado = false; $('#ttsBar').hidden = false; 
     this.leer();
   },
   leer() {
@@ -587,12 +597,10 @@ const voz = {
     this.activo = false; this.pausado = false;
     this.callar();
     $$('.tts-on', tx).forEach(e => e.classList.remove('tts-on'));
-    $('#ttsBar').hidden = true; $('#bTts').classList.remove('on'); $('#ttsPlay').textContent = '⏸';
+    $('#ttsBar').hidden = true; $('#ttsPlay').textContent = '⏸';
   }
 };
-if (!voz.ok) $('#bTts').hidden = true;
 $('#ttsVel').textContent = String(aj.libro.vel || 1).replace('.', ',') + '×';
-$('#bTts').onclick = () => voz.activo ? voz.parar() : voz.empezar();
 $('#ttsBar').addEventListener('click', e => {
   const a = e.target.closest('[data-tts]')?.dataset.tts; if (!a) return;
   if (a === 'play') voz.pausa();
