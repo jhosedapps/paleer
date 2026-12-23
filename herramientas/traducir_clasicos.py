@@ -1,0 +1,23 @@
+"""Arma data/libros/<id>.json con las traducciones propias de herramientas/traducciones/<id>.txt.
+Son traducciones de Pa'leer hechas con IA directamente del original, sin usar otras traducciones. En el texto,
+«# » abre capítulo, cada línea es un párrafo del original y « ¶ » lo divide en español.
+Si se corrige algo ya publicado, subir `edicion` en clasicos.json.
+Uso: python3 herramientas/traducir_clasicos.py [id ...]   (desde la raíz del repo; sin id los arma todos)"""
+import json, sys
+
+LIBROS = {   # id: (título, autor); original usado
+    'doctor-jekyll': ('El extraño caso del doctor Jekyll y el señor Hyde', 'Robert Louis Stevenson'),   # Project Gutenberg 43
+    'cuentos-poe-terror': ('El corazón delator y otros cuentos', 'Edgar Allan Poe'),                    # Project Gutenberg 2148
+    'banda-de-lunares': ('Sherlock Holmes: La banda de lunares', 'Arthur Conan Doyle'),                 # Project Gutenberg 1661
+    'rashomon': ('Rashomon', 'Ryunosuke Akutagawa'),                                                   # Project Gutenberg 1982, en japonés
+    # Project Gutenberg 68283. Sin el epígrafe: es una cita de Algernon Blackwood (murió en 1951), que sigue protegido.
+    'llamada-de-cthulhu': ('La llamada de Cthulhu', 'H. P. Lovecraft'),
+}
+for k in sys.argv[1:] or LIBROS:
+    caps = []
+    for linea in open(f'herramientas/traducciones/{k}.txt', encoding='utf-8').read().split('\n'):
+        if linea.startswith('# '): caps.append({'t': linea[2:], 'h': ''})
+        elif linea: caps[-1]['h'] += ''.join(f'<p>{p}</p>' for p in linea.split(' ¶ '))
+    libro = {'id': k, 'titulo': LIBROS[k][0], 'autor': LIBROS[k][1], 'capitulos': caps}
+    json.dump(libro, open(f'data/libros/{k}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(k, len(caps), 'capítulos')
