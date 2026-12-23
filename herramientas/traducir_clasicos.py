@@ -18,6 +18,7 @@ LIBROS = {   # id: (título, autor); original usado
     'restaurante-de-los-pedidos': ('El restaurante de los muchos pedidos', 'Kenji Miyazawa'),          # Aozora Bunko 43754, en japonés
     'dracula': ('Drácula', 'Bram Stoker'),                                                              # Project Gutenberg 345
     'frankenstein': ('Frankenstein', 'Mary Shelley'),                                                   # Project Gutenberg 84
+    'alicia': ('Alicia en el país de las maravillas', 'Lewis Carroll'),                                 # Project Gutenberg 11 y 28885
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
