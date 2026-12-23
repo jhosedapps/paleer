@@ -25,13 +25,18 @@ export function openModal(html, { onClose, cls = '' } = {}) {
   const m = $('#modal'), b = $('#mbox');
   b.className = 'box ' + cls; b.innerHTML = html; m.hidden = false;
   modalClose = onClose || null;
-  setTimeout(() => (b.querySelector('[autofocus]') || b.querySelector('button,input,select,textarea'))?.focus(), 30);
+  b.scrollTop = 0;
+  setTimeout(() => { // sin saltar hasta el botón: en textos largos se abría por el final
+    const campo = b.querySelector('[autofocus]');
+    if (campo) campo.focus(); else b.querySelector('button,input,select,textarea')?.focus({ preventScroll: true });
+  }, 30);
   return b;
 }
 export function closeModal() { $('#modal').hidden = true; $('#mbox').innerHTML = ''; const f = modalClose; modalClose = null; f && f(); }
 let sheetClose = null;
 export function openSheet(html, { onClose } = {}) {
   const s = $('#sheet'), b = $('#sbox');
+  b.onclick = null; // la hoja se reutiliza: que no quede el toque del panel anterior
   b.innerHTML = `<button class="x" data-x>Cerrar</button>` + html; s.hidden = false; sheetClose = onClose || null;
   return b;
 }
