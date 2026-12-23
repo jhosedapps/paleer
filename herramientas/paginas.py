@@ -147,7 +147,7 @@ def pagina(o):
              'description': o['sinopsis'], 'inLanguage': 'es', 'genre': o['generos'], 'isAccessibleForFree': True}
     if isinstance(o['anio'], int): datos['datePublished'] = str(o['anio'])   # la Odisea dice «Siglo VIII a. C.»
     if o['autor'] != 'Anónimo': datos['author'] = {'@type': 'Person', 'name': o['autor']}
-    if o.get('traduccion'): datos['translator'] = {'@type': 'Person', 'name': o['traduccion']}
+    if o.get('traduccion'): datos['translator'] = {'@type': 'Organization', 'name': "Pa'leer"} if o['traduccion'].startswith("Pa'leer") else {'@type': 'Person', 'name': o['traduccion']}
     if o['licencia'] in CC: datos['license'] = CC[o['licencia']]
     if not comic: datos['bookFormat'] = 'https://schema.org/EBook'
     grafo = {'@context': 'https://schema.org', '@graph': [datos, migas(('Catálogo', 'catalogo/'), (o['titulo'], ruta))]}

@@ -349,19 +349,29 @@ async function asegurarObra(id) {
     closeModal(); await cargarItems(); return it;
   } catch (e) { closeModal(); if (vieja) return previo; toast('No se pudo descargar. Revisa tu conexión.'); throw e; }
 }
-/* El libro cambió en el catálogo (capítulos que entran o salen): lleva el avance, lo leído, los marcadores y las notas a su nuevo capítulo */
+/* El libro cambió en el catálogo (capítulos que entran o salen, o una traducción nueva): lleva el avance, lo leído, los marcadores y las notas a su nuevo capítulo */
 async function pasarEdicion(it, nuevos) {
   const n = nuevos.map(c => imp.palabras(c.h));
   const donde = it.caps.map(c => {
     const igual = nuevos.findIndex((x, i) => x.t === c.t && n[i] === c.n); if (igual >= 0) return igual;
     const mismos = nuevos.flatMap((x, i) => x.t === c.t ? [i] : []); return mismos.length === 1 ? mismos[0] : -1;
   });
+  // mismos capítulos con otro título: van por su orden
+  if (it.caps.length === nuevos.length) donde.forEach((d, i) => { if (d < 0 && !donde.includes(i)) donde[i] = i; });
+  // si cambió el texto del capítulo, el párrafo se busca en proporción (el 0 es el título)
+  const parrafos = h => [...new DOMParser().parseFromString(h || '', 'text/html').body.children].map(e => e.textContent);
+  const textos = await Promise.all(it.caps.map(async (c, i) => donde[i] < 0 || n[donde[i]] === c.n ? null : { de: parrafos(await DB.blob(`${it.id}:c:${i}`)).length, a: parrafos(nuevos[donde[i]].h) }));
+  const mover = (cap, p) => { const x = textos[cap]; return !x || !p ? p : Math.max(1, Math.min(x.a.length, Math.round(p * x.a.length / (x.de || x.a.length)))); };
+  const moverNota = x => {
+    const p = mover(x.cap, x.p), v = { ...x, cap: donde[x.cap], p }; if (!textos[x.cap]) return v;
+    const s = (textos[x.cap].a[p - 1] || '').indexOf(x.texto); return s >= 0 && x.texto ? { ...v, s, e: s + x.texto.length } : { ...v, s: 0, e: 0 }; // sin su frase no se pinta, pero la nota queda en la lista
+  };
   const caps = nuevos.map((c, i) => ({ t: c.t, n: n[i] }));
   it.caps.forEach((c, i) => { if (c.leido && donde[i] >= 0) caps[donde[i]].leido = true; });
   const ch = donde[it.progress?.ch] ?? -1;
-  it.progress = ch >= 0 ? { ...it.progress, ch } : { ch: 0, p: 0, started: !!it.progress?.started };
-  it.marks = (it.marks || []).flatMap(m => donde[m.ch] >= 0 ? [{ ...m, ch: donde[m.ch] }] : []);
-  for (const x of await DB.notas(it.id)) await DB.putNota(donde[x.cap] >= 0 ? { ...x, cap: donde[x.cap] } : { ...x, cap: 0, p: 0, s: 0, e: 0 });
+  it.progress = ch >= 0 ? { ...it.progress, ch, p: mover(it.progress.ch, it.progress.p) } : { ch: 0, p: 0, started: !!it.progress?.started };
+  it.marks = (it.marks || []).flatMap(m => donde[m.ch] >= 0 ? [{ ...m, ch: donde[m.ch], p: mover(m.ch, m.p), ...(textos[m.ch] && m.p && { t: textos[m.ch].a[mover(m.ch, m.p) - 1].trim().slice(0, 90) }) }] : []);
+  for (const x of await DB.notas(it.id)) await DB.putNota(donde[x.cap] >= 0 ? moverNota(x) : { ...x, cap: 0, p: 0, s: 0, e: 0 });
   it.caps = caps;
 }
 async function leerObra(id, ch) {
@@ -737,7 +747,7 @@ function vPerfil() {
 }
 function creditos() {
   openModal(`<h2>Créditos y licencias</h2><div class="help">
-    <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg, Wikisource e Internet Archive, adaptados para leer en pantalla.</p>
+    <p><b>Clásicos:</b> textos de dominio público tomados de Project Gutenberg, Wikisource e Internet Archive, adaptados para leer en pantalla. El extraño caso del doctor Jekyll y el señor Hyde está en traducción de Pa'leer, hecha con ayuda de IA a partir del original en inglés.</p>
     <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Little Nemo, de Winsor McCay (1905), y Krazy Kat, de George Herriman (1922), dominio público, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Wuffle, de Piti Yindee, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" target="_blank" rel="noopener">CC0 1.0</a>, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Imágenes adaptadas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons y Project Gutenberg. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
