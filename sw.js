@@ -1,9 +1,9 @@
 /* Service worker: la app abre sin conexión y los libros ya descargados se leen offline. */
-const VERSION = 'paleer-v57';
+const VERSION = 'paleer-v58';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/util.js', 'js/db.js', 'js/ajustes.js', 'js/stats.js', 'js/importar.js', 'js/foliate.js',
-  'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'js/tts-nativo.js', 'js/traducir.js', 'js/ocr.js', 'js/nube.js', 'js/comentarios.js', 'js/iconos.js', 'js/traducir-web.js', 'js/antibloqueo.js', 'js/buscar.js', 'js/venta.js', 'js/copia.js', 'js/fundadores.js', 'js/cielo.js', 'js/figuras.js', 'js/pandilla.js', 'js/kids.js', 'data/kids.json', 'data/pandilla/leechuza.svg', 'data/pandilla/leechuza-dormida.svg', 'data/pandilla/leechuza-parpado.svg', 'data/pandilla/anteojo.svg', 'data/pandilla/tucuento.svg', 'data/pandilla/topoema.svg', 'data/pandilla/anonimono.svg', 'data/mundo.json', 'data/fundadores.json', 'data/catalogo.json', 'fonts/outfit-latin-wght-normal.woff2', 'fonts/literata-latin-opsz-normal.woff2'
+  'js/manga.js', 'js/libro.js', 'js/dicc.js', 'js/ads.js', 'js/tts-nativo.js', 'js/traducir.js', 'js/ocr.js', 'js/nube.js', 'js/comentarios.js', 'js/iconos.js', 'js/traducir-web.js', 'js/antibloqueo.js', 'js/buscar.js', 'js/venta.js', 'js/copia.js', 'js/fundadores.js', 'js/cielo.js', 'js/figuras.js', 'js/pandilla.js', 'js/kids.js', 'data/kids.json', 'data/cuentos/gafas.json', 'data/cuentos/gafas.svg', 'data/pandilla/leechuza.svg', 'data/pandilla/leechuza-dormida.svg', 'data/pandilla/leechuza-parpado.svg', 'data/pandilla/anteojo.svg', 'data/pandilla/tucuento.svg', 'data/pandilla/topoema.svg', 'data/pandilla/anonimono.svg', 'data/mundo.json', 'data/fundadores.json', 'data/catalogo.json', 'fonts/outfit-latin-wght-normal.woff2', 'fonts/literata-latin-opsz-normal.woff2'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   if (url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') { e.respondWith(cacheFirst(req, 'paleer-fuentes')); return; }
   if (url.origin !== location.origin) return;
   // el catálogo, los Fundadores y el código: red primero (para recibir novedades), caché si no hay conexión
-  if (/\/data\/(catalogo|fundadores|kids)\.json$/.test(url.pathname) || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req)); return; }
+  if (/\/data\/(catalogo|fundadores|kids|cuentos\/\w+)\.json$/.test(url.pathname) || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req)); return; }
   // el traductor web se guarda aparte (js/traducir-web.js), para no perderlo al actualizar la app
   if (url.pathname.includes('/vendor/bergamot/modelos/')) return;
   // los libros del catálogo se guardan en IndexedDB al abrirlos: no duplicarlos aquí

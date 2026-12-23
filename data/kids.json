@@ -1,6 +1,9 @@
 {
 "edad": "7 a 12",
 "revisado": "2026-12-23",
+"peques": [
+  {"id": "gafas", "t": "¿Dónde están mis gafas?"}
+],
 "obras": [
   {"id": "tortuga", "quien": "tucuento", "t": "La tortuga gigante", "ico": "tortuga", "obra": "cuentos-de-la-selva", "caps": [[0, "La tortuga gigante"]]},
   {"id": "abeja", "quien": "tucuento", "t": "La abeja haragana", "ico": "abeja", "obra": "cuentos-de-la-selva", "caps": [[7, "La abeja haragana"]]},
