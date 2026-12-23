@@ -9,6 +9,7 @@ import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
 import { entreCapitulos } from './ads.js';
 import * as stats from './stats.js';
+import { finCapitulo } from './pandilla.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
 const bk = $('#bk'), sc = $('#bScroll'), tx = $('#bText');
@@ -64,6 +65,7 @@ async function cargarCap(ch, p = 0) {
   const dr = stats.rachas().conHoy;
   tx.innerHTML = `<h2 class="cht" data-num="${esc(num)}">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
     <div class="chend" data-fin><h3>${ult ? '¡Terminaste el libro!' : 'Capítulo terminado'}</h3>
+    ${finCapitulo(it, ch, ult, ult)}
     <div class="chst"><span><b>${dr}</b>${dr === 1 ? 'día de racha' : 'días de racha'}</span><span><b>${Math.round((ch + 1) / it.caps.length * 100)}%</b>del libro</span></div>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
   idiomaLibro(it);
   const prim = tx.children[1];
@@ -388,6 +390,7 @@ function editarNota(n) {
   b.querySelector('[data-ok]').onclick = async () => { n.nota = b.querySelector('#nTxt').value.trim(); n.editada = Date.now(); await DB.putNota(n); recargarNotas(); closeModal(); toast('Nota guardada'); };
 }
 tx.addEventListener('click', e => {
+  if (e.target.closest('.pjcielo')) return;
   const nav = e.target.closest('[data-nav]');
   if (nav) { const a = nav.dataset.nav; if (a === 'coment') abrirComentarios(B.it.obra, B.ch, B.it.caps[B.ch].t);
     else if (a === 'next') { capLeido(); entreCapitulos(B.it).finally(() => cargarCap(B.ch + 1)); } else if (a === 'prev') cargarCap(B.ch - 1); else cerrarLibro(); return; }

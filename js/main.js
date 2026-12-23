@@ -14,7 +14,8 @@ import { buscar } from './buscar.js';
 import { botonVenta, avisoVenta } from './venta.js';
 import * as copia from './copia.js';
 import { fundador, activar, nombres } from './fundadores.js';
-import { vCielo, vCieloTodo, tarjetaCielo } from './cielo.js';
+import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
+import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder } from './pandilla.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -81,17 +82,16 @@ async function pintarPortadas(root) {
 const fila = (titulo, cards, extra = '') => cards.length ? `<section class="shelf"><div class="sh"><h2>${titulo}</h2>${extra}</div><div class="rowc">${cards.join('')}</div></section>` : '';
 
 /* ---------- Explorar ---------- */
+const dur = o => { if (o.tipo === 'comic') return ` · ${plural(o.capitulos, 'episodio')}`; const m = Math.round(o.palabras / 230); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
 let genero = 'Todo';
 async function vExplorar() {
   const obras = catalogo.obras;
-  if (!obras.length) { view.innerHTML = `<div class="wrap soon"><h1>Sin conexión</h1><p>Conéctate a internet una vez para cargar el catálogo. Mientras tanto puedes leer lo que tienes en Mi biblioteca.</p><a href="#/biblioteca"><button class="pri">Ir a Mi biblioteca</button></a></div>`; return; }
+  if (!obras.length) { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<h1>Sin conexión</h1><p>Conéctate a internet una vez para cargar el catálogo. Mientras tanto puedes leer lo que tienes en Mi biblioteca.</p><a href="#/biblioteca"><button class="pri">Ir a Mi biblioteca</button></a></div>`; return; }
   const dia = Math.floor(Date.now() / 864e5);
   const dest = obras[dia % obras.length];
   const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
   const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
   const lista = genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
-  const minutos = o => Math.round(o.palabras / 230);
-  const dur = o => { if (o.tipo === 'comic') return ` · ${plural(o.capitulos, 'episodio')}`; const m = minutos(o); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
   view.innerHTML = `
   <section class="hero"><div class="hbg" style="background-image:url('${esc(dest.portada)}')"></div>
     <div class="wrap"><div>
@@ -103,6 +103,7 @@ async function vExplorar() {
     </div><img class="hcov" src="${esc(dest.portada)}" alt=""></div></section>
   <div class="wrap">
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
+    ${fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
     ${fila('Manga y cómics libres', obras.filter(o => o.tipo === 'comic').map(o => tarjetaObra(o, ` · ${plural(o.capitulos, 'episodio')}`)))}
     ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
@@ -143,7 +144,7 @@ function vBuscar(texto) {
     const mios = buscar(propios(), t, i => ({ titulo: i.titulo, autor: i.autor }));
     const grupo = (titulo, cards) => cards.length ? `<section class="shelf"><div class="sh"><h2>${titulo}</h2><small class="meta">${plural(cards.length, 'resultado')}</small></div><div class="grid">${cards.join('')}</div></section>` : '';
     res.innerHTML = grupo('En el catálogo', obras.map(o => tarjetaObra(o))) + grupo('En tu biblioteca', mios.map(tarjetaItem))
-      || `<div class="nada"><h2>No encontramos «${esc(t)}»</h2><p class="meta">Prueba con otra palabra del título o con el apellido del autor.</p><a href="#/explorar"><button>Ver todo el catálogo</button></a></div>`;
+      || `<div class="nada">${dibujo('leechuza', { cls: 'pjg' })}<h2>No encontramos «${esc(t)}»</h2><p class="meta">Prueba con otra palabra del título o con el apellido del autor.</p><a href="#/explorar"><button>Ver todo el catálogo</button></a></div>`;
     pintarPortadas(res);
   };
   // la búsqueda queda en la dirección: al volver de una ficha siguen los mismos resultados
@@ -379,7 +380,8 @@ async function pasarEdicion(it, nuevos) {
 }
 async function leerObra(id, ch) {
   try {
-    const it = await asegurarObra(id);
+    const it = await asegurarObra(id), o = obra(id);
+    if (o) it.dueno = dueno(o); // quién habla al terminar un capítulo
     if (it.tipo === 'comic') { const p = it.progress || {}; const c = ch ?? (p.started ? p.ch : 0); abrirComic(it, c, p.started && p.ch === c ? p.page : 0, { onClose: alCerrar, onAsBook: null }); }
     else abrirLibro(it, { ch, p: ch !== undefined && ch !== it.progress?.ch ? 0 : undefined, onClose: alCerrar, onAsComic: null });
   } catch {}
@@ -396,7 +398,7 @@ async function vBiblioteca() {
       <div class="row" style="margin-top:22px"><button class="pri" data-add>Abrir mis archivos</button><a href="#/explorar"><button>Ver clásicos gratis</button></a></div>
       <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos son privados: se quedan en este dispositivo, nunca se suben a internet y no cuentan para ningún ranking.</span></div>
       ${botonPorAbrir()}
-    </div>${ilustracion()}</div></div>`;
+    </div>${dibujo('leechuza', { vivo: true, cls: 'pjxl' })}</div></div>`;
     view.querySelector('[data-add]').onclick = () => abrirImportar();
     view.querySelector('[data-falta]')?.addEventListener('click', verPorAbrir);
     return;
@@ -409,7 +411,7 @@ async function vBiblioteca() {
       <div class="cover"><img id="cImg" alt="" hidden>${placeholderCover(r.titulo)}</div>
       <div><small>Seguir leyendo</small><h1 style="font-size:clamp(26px,4vw,42px);margin:6px 0 8px">${esc(r.titulo)}</h1><p style="margin:0 0 14px">${esc(progreso(r).txt)}</p><button class="pri" data-cont>Continuar</button></div></div></section>` : ''}
     <div class="filt" id="filt"><button data-f="todo" class="${filtro === 'todo' ? 'on' : ''}">Todo · ${todos.length}</button><button data-f="comic" class="${filtro === 'comic' ? 'on' : ''}">Manga y cómic</button><button data-f="libro" class="${filtro === 'libro' ? 'on' : ''}">Libros</button></div>
-    ${lista.length ? `<div class="grid">${lista.map(tarjetaItem).join('')}</div>` : '<p class="meta">Nada por aquí todavía.</p>'}
+    ${lista.length ? `<div class="grid">${lista.map(tarjetaItem).join('')}</div>` : `<div class="nada">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<p class="meta">Nada por aquí todavía.</p></div>`}
     ${botonPorAbrir()}
     ${slot('biblioteca')}
     <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos se quedan en este dispositivo. Si borras los datos del navegador o cambias de celular, tendrás que abrirlos otra vez. Para no perder por dónde ibas, guarda una copia desde tu <a href="#/perfil">Perfil</a>.</span></div>
@@ -422,16 +424,6 @@ async function vBiblioteca() {
     const u = await portada(r); if (u) { const im = $('#cImg'); im.src = u; im.hidden = false; im.nextElementSibling?.remove(); $('#cBg').style.backgroundImage = `url("${u}")`; }
   }
   pintarPortadas(view);
-}
-function ilustracion() {
-  return `<svg viewBox="0 0 400 360" role="img" aria-label="Portadas apiladas en abanico" style="width:100%;display:block;stroke:none">
-    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a7a"/><stop offset="1" stop-color="#15121f"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5f8b"/><stop offset="1" stop-color="#101522"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#2a1d63"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#7c5cff" stop-opacity=".45"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient></defs>
-    <ellipse cx="200" cy="200" rx="190" ry="150" fill="url(#gl)"/>
-    <g transform="rotate(-14 120 210)"><rect x="50" y="90" width="140" height="210" rx="12" fill="url(#g2)"/><rect x="66" y="250" width="80" height="8" rx="4" fill="#fff" opacity=".5"/><circle cx="120" cy="160" r="34" fill="#4aa3df" opacity=".6"/></g>
-    <g transform="rotate(14 280 210)"><rect x="210" y="90" width="140" height="210" rx="12" fill="url(#g1)"/><path d="M220 230l40-60 30 40 20-24 30 44v50H220z" fill="#a28bff" opacity=".45"/><rect x="226" y="250" width="70" height="8" rx="4" fill="#fff" opacity=".5"/></g>
-    <rect x="125" y="50" width="150" height="230" rx="14" fill="url(#g3)"/><rect x="125" y="268" width="150" height="5" fill="#fff" opacity=".2"/><rect x="125" y="268" width="96" height="5" fill="#fff"/>
-    <rect x="148" y="90" width="104" height="8" rx="4" fill="#fff" opacity=".85"/><rect x="148" y="110" width="80" height="6" rx="3" fill="#fff" opacity=".5"/><rect x="148" y="124" width="94" height="6" rx="3" fill="#fff" opacity=".5"/><rect x="148" y="138" width="70" height="6" rx="3" fill="#fff" opacity=".5"/>
-    <rect x="143" y="210" width="90" height="10" rx="5" fill="#fff" opacity=".85"/><rect x="143" y="230" width="60" height="8" rx="4" fill="#fff" opacity=".5"/></svg>`;
 }
 
 /* ---------- Ficha de un archivo propio ---------- */
@@ -687,21 +679,34 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 /* Al salir del lector se avisa si se ganó una insignia */
 function avisarInsignias() {
-  const n = stats.insigniasNuevas(); if (!n.length) return;
+  const n = stats.insigniasNuevas(); if (!n.length) return false;
   toast(n.length === 1 ? `¡Nueva insignia: ${n[0].t}!` : `¡Ganaste ${n.length} insignias! Míralas en tu Perfil`);
+  return true;
 }
-addEventListener('paleer:lector', e => { if (!e.detail) setTimeout(avisarInsignias, 500); });
+/* Y si lo leído prendió estrellas, Leechuza se asoma a contarlo */
+let antes = null; // cómo estaba el cielo al abrir el lector
+addEventListener('paleer:lector', e => {
+  if (e.detail) { esconder(); antes ??= cuentaCielo(catalogo); return; }
+  const a = antes; antes = null;
+  setTimeout(() => { const hay = avisarInsignias(); if (a) setTimeout(() => avisarEstrellas(a), hay ? 3400 : 400); }, 500);
+});
+function avisarEstrellas(a) {
+  if (antes || !$('#modal').hidden || location.hash.startsWith('#/cielo')) return;
+  stats.sincronizarCielo(items);
+  const c = cuentaCielo(catalogo), n = c.estrellas - a.estrellas;
+  if (n > 0 && c.completas === a.completas) asomar(n === 1 ? 'Se prendió una estrella' : `Se prendieron ${n} estrellas`, frase('leechuza', 'asoma'), '#/cielo'); // si terminó una obra, ya lo contó en el lector
+}
 function vPerfil() {
   const r = stats.resumen(), anio = new Date().getFullYear();
   const top = r.obras.slice(0, 3);
   const ra = stats.rachas();
   const ins = stats.insignias(), ganadas = ins.filter(b => b.hecho).length;
-  const avisoRacha = !ra.racha ? 'Lee algo hoy y empieza tu racha.' : ra.leyoHoy ? 'Ya leíste hoy. Vuelve mañana para seguirla.' : 'Lee algo hoy para no perderla.';
+  const avisoRacha = ra.leyoHoy ? 'Leechuza está feliz: hoy ya leyeron juntos.' : 'Leechuza duerme. Se despierta cuando quieras leer.';
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Perfil</h1></div>
     ${tarjetaFundador()}
     <section class="racha ${ra.leyoHoy ? 'on' : ''}">
-      <div class="rtop"><span class="rfuego">${icono('llama')}</span><div><b>${plural(ra.racha, 'día')} de racha</b><span>${avisoRacha}</span></div></div>
+      <div class="rtop">${dibujo('leechuza', { pose: ra.leyoHoy ? '' : 'dormida', vivo: true })}<div><b>${plural(ra.racha, 'día')} de racha</b><span>${avisoRacha}</span></div></div>
       <div class="rsem">${ra.semana.map((d, i) => `<div class="${d.leido ? 'ok' : ''} ${d.hoy ? 'hoy' : ''}" role="img" aria-label="${DIAS[i]}${d.hoy ? ' (hoy)' : ''}: ${d.leido ? 'leíste' : d.futuro || d.hoy ? 'pendiente' : 'sin leer'}"><small>${d.l}</small><i>${d.leido ? icono('check') : ''}</i></div>`).join('')}</div>
       ${ra.mejor ? `<small class="rmejor">Tu mejor racha: ${plural(ra.mejor, 'día')}</small>` : ''}
     </section>
@@ -728,7 +733,7 @@ function vPerfil() {
       <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia"></section>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">¿Eres creador? Publica tu obra</button><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Ver la guía de bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">¿Eres creador? Publica tu obra</button><button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Repetir la bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener"><button>Política de privacidad</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   conectar($('#ajL').parentElement, 'libro');
@@ -743,7 +748,7 @@ function vPerfil() {
     if (a === 'fundador') { ponerCodigo(); return; }
     if (a === 'creador') { soyCreador(); return; }
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
-    if (a === 'ayuda') ayuda(); else if (a === 'guia') tour(); else if (a === 'creditos') creditos();
+    if (a === 'ayuda') ayuda(); else if (a === 'guia') bienvenida(); else if (a === 'creditos') creditos();
     else if (a === 'borrar') {
       const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores y estadísticas. No se puede deshacer. Si quieres conservar tu progreso, guarda antes una copia de seguridad.${fundador() ? ' También se quita tu insignia de Fundador: guarda tu código para volver a activarla.' : ''}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
       b.querySelector('[data-c]').onclick = closeModal;
@@ -801,19 +806,24 @@ function creditos() {
 }
 
 /* ---------- Guía y ayuda ---------- */
-const TOUR = [
-  { i: '<path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z"/>', h: "Bienvenido a Pa'leer", p: 'Lee manga, manhwa, cómics y libros en un solo lugar. Todo gratis, sin cobrar por capítulos.' },
-  { i: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>', h: 'Explora clásicos gratis', p: 'En Explorar hay clásicos de Latinoamérica y España listos para leer, también sin conexión.' },
-  { i: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 11l2.5 2.5"/>', h: 'Abre tus propios archivos', p: 'PDF, EPUB, TXT, MOBI, imágenes o ZIP/CBZ. Se quedan en tu dispositivo: nada se sube a internet.' },
-  { i: '<path d="M6 3h12v18l-6-4-6 4z"/>', h: 'Lee a tu manera', p: 'Toca una palabra para ver qué significa, subraya, deja notas y sigue justo donde ibas.' }
-];
-function tour(k = 0) {
-  const t = TOUR[k];
-  const b = openModal(`<div class="tour"><div class="tIco">${ico(t.i)}</div><h2>${t.h}</h2><p>${t.p}</p><div class="dots">${TOUR.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="row" style="justify-content:space-between"><button class="ghost" data-skip>Saltar</button><div class="row">${k ? '<button data-b>Atrás</button>' : ''}<button class="pri" data-n autofocus>${k === TOUR.length - 1 ? 'Empezar' : 'Siguiente'}</button></div></div></div>`, { onClose: () => store.set('tour', 1) });
-  b.querySelector('[data-skip]').onclick = closeModal;
-  b.querySelector('[data-b]')?.addEventListener('click', () => tour(k - 1));
-  b.querySelector('[data-n]').onclick = () => k < TOUR.length - 1 ? tour(k + 1) : closeModal();
+/* Bienvenida: Leechuza hace una sola pregunta y la pandilla muestra tres obras. Sale una vez; en Perfil se puede repetir. */
+function bienvenida() {
+  if (!catalogo.obras.length) { ayuda(); return; }
+  const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>Hola, soy Leechuza</h2><p>Aquí todo se lee gratis. Cuéntame, ¿qué te gusta leer?</p>
+    <div class="bvop">${IDS.map(id => `<button data-g="${id}" class="pjc-${id}">${dibujo(id)}<span>${PANDILLA[id].gusto}</span></button>`).join('')}<button data-g="">${icono('estrella')}<span>Una sorpresa</span></button></div>
+    <div class="row bvpie"><button class="ghost" data-mios>Tengo mis archivos</button><button class="ghost" data-x>Saltar</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
+  b.querySelector('[data-x]').onclick = closeModal;
+  b.querySelector('[data-mios]').onclick = () => { closeModal(); location.hash = '#/biblioteca'; };
+  b.querySelector('.bvop').onclick = e => { const g = e.target.closest('[data-g]'); if (g) tresObras(g.dataset.g); };
+}
+function tresObras(id) {
+  if (id) store.set('gusto', id);
+  const quien = id || 'leechuza', obras = id ? tresPara(id, catalogo.obras) : IDS.map(x => tresPara(x, catalogo.obras)).sort(() => Math.random() - .5).slice(0, 3).map(l => l[Math.floor(Math.random() * l.length)]);
+  const b = openModal(`<div class="bv">${dibujo(quien, { vivo: true })}<h2 tabindex="-1" autofocus>${id === 'leechuza' || !id ? 'Mira lo que te guardé' : `${PANDILLA[id].nombre} tiene tres para ti`}</h2><p>Toca la que más te llame.</p>
+    <div class="bvob">${obras.map(o => `<a href="#/obra/${esc(o.id)}"><img src="${esc(o.portada)}" alt=""><b>${esc(o.titulo)}</b><small>${dur(o).slice(3)}</small></a>`).join('')}</div>
+    <div class="row bvpie"><button class="ghost" data-otra>Elegir otra cosa</button><button data-x>Ver todo</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
+  b.querySelector('[data-otra]').onclick = bienvenida;
+  b.querySelector('[data-x]').onclick = () => { closeModal(); location.hash = '#/explorar'; if (id) render(); };
 }
 function ayuda() {
   const b = openModal(`<h2>Cómo usar Pa'leer</h2><div class="help"><ol>
@@ -840,7 +850,7 @@ function ayuda() {
 $('#helpBtn').onclick = ayuda;
 
 /* ---------- Rutas ---------- */
-function vNoExiste() { view.innerHTML = `<div class="wrap soon"><h1>No encontramos eso</h1><a href="#/explorar"><button class="pri">Ir a Explorar</button></a></div>`; }
+function vNoExiste() { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { cls: 'pjg' })}<h1>No encontramos eso</h1><a href="#/explorar"><button class="pri">Ir a Explorar</button></a></div>`; }
 let primera = true, pendiente = null;
 async function render() {
   const h = location.hash.replace(/^#\/?/, '');
@@ -875,10 +885,11 @@ addEventListener('hashchange', render);
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
     history.replaceState(null, '', propios().length ? '#/biblioteca' : '#/explorar');
   }
-  // quien llega directo a leer (desde Google) no ve la guía encima del lector: sale en la próxima visita
+  // quien llega directo a leer (desde Google) no ve la bienvenida encima del lector: sale en la próxima visita
   const directo = location.hash.startsWith('#/leer/');
   await render();
-  if (!store.get('tour') && !directo) tour();
+  // y quien ya venía leyendo tampoco la necesita
+  if (!store.get('tour') && !directo && catalogo.obras.length && !items.length && !stats.rachas().dias) bienvenida();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 setTimeout(() => revisarBloqueo(), 1500);

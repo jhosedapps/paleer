@@ -5,6 +5,7 @@ import { $$, esc, plural, toast, hoy } from './util.js';
 import * as stats from './stats.js';
 import { icono } from './iconos.js';
 import { figura, SECRETAS, azar } from './figuras.js';
+import { dibujo as personaje } from './pandilla.js';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const RAD = Math.PI / 180, quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -30,6 +31,7 @@ function reunir(cat) {
   return { obras, secretas, sueltas, completas: listas.length, estrellas: sueltas + obras.reduce((a, x) => a + x.lit, 0) };
 }
 const cuenta = d => d.obras.length ? [d.completas && plural(d.completas, 'obra completa', 'obras completas'), d.obras.length - d.completas && `${d.obras.length - d.completas} en camino`].filter(Boolean).join(', ') : 'Cada capítulo prende una luz';
+export const cuentaCielo = cat => { const { estrellas, completas } = reunir(cat); return { estrellas, completas }; };
 const lugar = x => x.secreta ? 'Constelación secreta' : `${x.pais} · ${x.ok ? 'completa' : `${x.l} de ${x.t}`}`;
 
 /* ---------- dibujos ---------- */
@@ -98,7 +100,7 @@ export async function vCielo(view, cat, elegida) {
     <header><a class="cback" href="#/perfil" aria-label="Volver a Perfil">${icono('atras')}</a><div><h1>Tu cielo</h1><p>${cuenta(d)}</p></div>
       <div class="cder">${dibujoLuna()}${d.estrellas ? `<span class="cpill">${plural(d.estrellas, 'estrella')}</span>` : ''}</div></header>
     <div class="cpags" tabindex="-1"></div>
-    ${d.obras.length ? '' : `<div class="cvacio"><h2>Aquí empieza tu cielo</h2><p>${d.sueltas ? 'Las estrellas que ves son capítulos de tus archivos. Con las obras de Explorar se forman constelaciones.' : 'Termina un capítulo y se prende tu primera estrella. Al terminar la obra, todas se unen en su figura.'}</p><a href="#/explorar"><button class="pri">Buscar qué leer</button></a></div>`}
+    ${d.obras.length ? '' : `<div class="cvacio">${personaje('leechuza', { vivo: true })}<h2>Aquí empieza tu cielo</h2><p>${d.sueltas ? 'Las estrellas que ves son capítulos de tus archivos. Con las obras de Explorar se forman constelaciones.' : 'Termina un capítulo y se prende tu primera estrella. Al terminar la obra, todas se unen en su figura.'}</p><a href="#/explorar"><button class="pri">Buscar qué leer</button></a></div>`}
     <div class="cgiro" aria-hidden="true"></div>
     <nav class="cnav" aria-label="Moverse por tu cielo" ${d.obras.length ? '' : 'hidden'}><button data-ir="-1" aria-label="Anteriores">${icono('atras')}</button><span aria-live="polite"></span><button data-ir="1" aria-label="Siguientes">${icono('siguiente')}</button><a href="#/cielo/todo">Ver todo</a></nav>
     <div class="csello" role="dialog" aria-label="Sello" tabindex="-1" hidden></div>
@@ -309,7 +311,7 @@ export function vCieloTodo(view, cat) {
   const d = reunir(cat), xs = [...d.obras].sort((a, b) => b.ok - a.ok || b.lit / b.n - a.lit / a.n || a.titulo.localeCompare(b.titulo));
   const una = x => `<a class="cmini" href="#/cielo/${esc(x.id)}">${dibujo(x, 100, 84, { r: 5 })}<b>${esc(x.titulo)}</b><small>${esc(x.secreta ? 'Secreta' : lugar(x))}</small></a>`;
   view.innerHTML = `${DEFS}<section class="wrap ctodo"><header><a class="cback" href="#/cielo" aria-label="Volver a Tu cielo">${icono('atras')}</a><div><h1>Todo tu cielo</h1><p>${cuenta(d)}</p></div></header>
-    ${xs.length ? `<div class="cgrid">${[...xs, ...d.secretas].map(una).join('')}</div>` : '<p class="meta">Todavía no hay constelaciones. Termina un capítulo de una obra de Explorar y aparece la primera.</p>'}
+    ${xs.length ? `<div class="cgrid">${[...xs, ...d.secretas].map(una).join('')}</div>` : personaje('leechuza', { pose: 'dormida', cls: 'pjg' }) + '<p class="meta" style="text-align:center">Todavía no hay constelaciones. Termina un capítulo de una obra de Explorar y aparece la primera.</p>'}
     ${d.sueltas ? `<p class="meta">Además tienes ${plural(d.sueltas, 'estrella suelta', 'estrellas sueltas')}: son los capítulos de tus propios archivos.</p>` : ''}</section>`;
 }
 
