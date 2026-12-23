@@ -675,6 +675,19 @@ button.opinar small{color:var(--mute);font-weight:400}
 .pjreco small{display:block;color:#b3aec6;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pjreco:hover{box-shadow:0 0 0 2px var(--acc)}
 
+/* ¿Qué leemos hoy? (js/queleer.js) */
+.ql{margin:34px 0 8px;padding:18px clamp(16px,2.4vw,26px) 22px;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 0 0,rgba(124,92,255,.32),transparent 55%),var(--card)}
+.qlh{display:flex;align-items:center;gap:14px}.qlh .pj{flex:none;width:76px}
+.qlh h2{font-size:clamp(22px,2.8vw,28px)}.qlh p{margin:4px 0 0;color:#c4c0d4;font-size:15px;line-height:1.35}
+.ql h3{margin:16px 0 8px;font-size:15px;font-weight:600;letter-spacing:0;color:#cfc8e6}
+.qlt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px}.qla{display:flex;flex-wrap:wrap;gap:8px}
+.qlt button,.qla button{padding:0 16px;background:rgba(255,255,255,.09)}.qlt button{padding:0 6px}
+.qlt button:hover,.qla button:hover{background:rgba(255,255,255,.16)}
+.ql button[aria-pressed=true]{background:var(--acc);color:#fff}
+.qlr .rowc{--b:clamp(16px,2.4vw,26px);padding-top:12px;margin:10px calc(-1*var(--b)) 0;padding-inline:var(--b);scroll-padding-inline:var(--b)}
+.qlr>button{display:flex;align-items:center;gap:8px}.qlr>button .ico{width:18px;height:18px}
+.qlr>p{margin:18px 0 0;color:#c4c0d4}
+
 /* Bienvenida */
 .bvbox{width:min(520px,100%);background:radial-gradient(circle at 50% 0,rgba(106,72,255,.38),transparent 55%),var(--card)}
 .bv{text-align:center}.bv h2{outline:none;text-wrap:balance}.bv>p{text-wrap:balance}
