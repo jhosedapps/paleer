@@ -19,6 +19,7 @@ LIBROS = {   # id: (título, autor); original usado
     'dracula': ('Drácula', 'Bram Stoker'),                                                              # Project Gutenberg 345
     'frankenstein': ('Frankenstein', 'Mary Shelley'),                                                   # Project Gutenberg 84
     'alicia': ('Alicia en el país de las maravillas', 'Lewis Carroll'),                                 # Project Gutenberg 11 y 28885
+    'carmilla': ('Carmilla', 'Sheridan Le Fanu'),                                                       # Project Gutenberg 10007
     'manual-de-vida': ('Manual de vida', 'Epicteto'),                                                   # Edición griega de Schenkl (Teubner, 1916), en archive.org: ldpd_10922736_000
 }
 for k in sys.argv[1:] or LIBROS:

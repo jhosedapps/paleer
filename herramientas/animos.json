@@ -70,5 +70,6 @@
  "dracula": {"animos": ["miedo", "misterio", "aventura"]},
  "frankenstein": {"animos": ["miedo", "pensar"]},
  "alicia": {"animos": ["sonar", "reir"]},
- "manual-de-vida": {"animos": ["pensar", "calma"], "cortos": [[0, ["pensar", "calma"], "Lo que depende de ti"], [1, ["calma", "pensar"], "Querer lo que pasa"], [3, ["pensar"], "Haz bien tu papel"]]}
+ "manual-de-vida": {"animos": ["pensar", "calma"], "cortos": [[0, ["pensar", "calma"], "Lo que depende de ti"], [1, ["calma", "pensar"], "Querer lo que pasa"], [3, ["pensar"], "Haz bien tu papel"]]},
+ "carmilla": {"animos": ["miedo", "amor", "misterio"]}
 }
