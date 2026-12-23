@@ -66,6 +66,15 @@ Quien ayuda a probar la app recibe un código. En Perfil, «Tengo un código de 
 - Para sacar a alguien en los créditos, con su permiso, agrega su nombre en `nombres`.
 - Un código no sabe cuántas personas lo usan: si alguien lo comparte, sirve también para otros.
 
+## Tu cielo
+
+En Perfil (`#/cielo`, `js/cielo.js`). Cada capítulo leído del catálogo prende estrellas sobre el país de la obra; al terminarla se unen en su figura. Los archivos propios salen como estrellas sueltas.
+
+- **Cada obra nueva lleva su constelación** en `js/figuras.js`: entre 7 y 27 puntos y sus líneas. Mientras no la tenga, sus estrellas salen sin figura.
+- El país de la obra debe estar en `lugares`, en `data/mundo.json`. Si falta, agrégalo en `herramientas/mundo.mjs` y vuelve a correrlo.
+- Lo leído se guarda aparte de la biblioteca (`stats.js`, `S.cielo`): eliminar una obra no apaga sus estrellas. Va en la copia de seguridad.
+- `SECRETAS` (en `js/figuras.js`) aparecen al terminar 5 obras de su género, sin anunciarse en la app.
+
 ## Copia de seguridad
 
 `js/copia.js` guarda el progreso en un archivo JSON y lo recupera (botones en Perfil). Recuperar junta, nunca borra. Los archivos propios no van: se guarda su avance y se aplica cuando la persona los vuelve a abrir (se reconocen por título y capítulos). **Si guardas un dato nuevo en una obra, nota o estadística, agrégalo también en `resumir` o `limpiarNota` (`js/copia.js`) o en `limpiar` y `unir` (`js/stats.js`)**: lo que no está ahí no entra en la copia. Un cambio que las versiones viejas no puedan leer sube `FORMATO`.

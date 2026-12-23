@@ -14,6 +14,7 @@ import { buscar } from './buscar.js';
 import { botonVenta, avisoVenta } from './venta.js';
 import * as copia from './copia.js';
 import { fundador, activar, nombres } from './fundadores.js';
+import { vCielo, vCieloTodo, tarjetaCielo } from './cielo.js';
 const VERSION_APP = '1.0.1';
 
 const view = $('#view');
@@ -21,7 +22,7 @@ let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
 const covers = new Map();
 
 /* ---------- datos ---------- */
-async function cargarItems() { items = await DB.items(); items.sort((a, b) => (b.updated || 0) - (a.updated || 0)); }
+async function cargarItems() { items = await DB.items(); items.sort((a, b) => (b.updated || 0) - (a.updated || 0)); stats.sincronizarCielo(items); }
 async function cargarCatalogo() {
   try { const r = await fetch('data/catalogo.json', { cache: 'no-cache' }); catalogo = await r.json(); }
   catch { try { const r = await fetch('data/catalogo.json'); catalogo = await r.json(); } catch {} }
@@ -704,6 +705,7 @@ function vPerfil() {
       <div class="rsem">${ra.semana.map((d, i) => `<div class="${d.leido ? 'ok' : ''} ${d.hoy ? 'hoy' : ''}" role="img" aria-label="${DIAS[i]}${d.hoy ? ' (hoy)' : ''}: ${d.leido ? 'leíste' : d.futuro || d.hoy ? 'pendiente' : 'sin leer'}"><small>${d.l}</small><i>${d.leido ? icono('check') : ''}</i></div>`).join('')}</div>
       ${ra.mejor ? `<small class="rmejor">Tu mejor racha: ${plural(ra.mejor, 'día')}</small>` : ''}
     </section>
+    ${tarjetaCielo(catalogo)}
     <div class="stats">
       <div class="stat"><b>${stats.fmtTiempo(r.total)}</b><span>leyendo en total</span></div>
       <div class="stat"><b>${ra.dias}</b><span>${ra.dias === 1 ? 'día de lectura' : 'días de lectura'}</span></div>
@@ -720,7 +722,7 @@ function vPerfil() {
     <div class="insh"><h2>Insignias</h2><small class="meta">${ganadas} de ${ins.length}</small></div>
     <div class="badges">${ins.map(b => `<div class="bdg ${b.hecho ? 'on' : ''}"><i>${icono(b.ico)}</i><b>${b.t}</b><small>${b.d}</small>${b.hecho ? '<em>Lograda</em>' : `<div class="pbar"><span style="width:${Math.round(b.v / b.meta * 100)}%"></span></div>${b.meta > 1 ? `<em>${b.fmt ? b.fmt(b.v) + ' de ' + b.fmt(b.meta) : b.v + ' de ' + b.meta}</em>` : ''}`}</div>`).join('')}</div>
     <section class="setsec copia"><h3>Copia de seguridad</h3>
-      <p>Guarda en un archivo tu racha, insignias, notas, marcadores y por dónde ibas. Te sirve para cambiar de celular o pasar de la web a la app.</p>
+      <p>Guarda en un archivo tu racha, insignias, tu cielo, notas, marcadores y por dónde ibas. Te sirve para cambiar de celular o pasar de la web a la app.</p>
       <p>Tus propios libros y cómics no van en la copia porque pesan mucho. Guárdalos aparte: cuando los abras en el otro celular, siguen donde ibas.</p>
       <div class="row"><button class="pri" data-copia="guardar">${icono('descargar')} Guardar copia</button><button data-copia="recuperar">${icono('subir')} Recuperar copia</button></div>
       <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia"></section>
@@ -791,7 +793,7 @@ function creditos() {
     <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Little Nemo y Pesadillas de queso (<i>Dreams of the Rarebit Fiend</i>), de Winsor McCay (1905), y Krazy Kat, de George Herriman (1922), dominio público, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Korosuke, de Sanpei Yoshimoto, dominio público, digitalizado por la Biblioteca Nacional de la Dieta de Japón, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Wuffle, de Piti Yindee, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" target="_blank" rel="noopener">CC0 1.0</a>, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Imágenes adaptadas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons y Project Gutenberg. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
-    <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License).</p>
+    <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License). El mapa de Tu cielo sale de Natural Earth (dominio público).</p>
     <p class="meta">Pa'leer no aloja ni enlaza contenido con derechos de autor sin permiso. Los archivos que abres en Mi biblioteca son tuyos y se quedan en tu dispositivo.</p></div>
     <div class="row" style="justify-content:flex-end"><button class="pri" data-ok>Cerrar</button></div>`);
   m.querySelector('[data-ok]').onclick = closeModal;
@@ -845,9 +847,10 @@ async function render() {
   const [ruta, arg] = h.split('/');
   if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
-  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil', buscar: '' }[ruta] ?? 'explorar';
+  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil', cielo: 'perfil', buscar: '' }[ruta] ?? 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
+  document.body.classList.toggle('encielo', ruta === 'cielo');
   enRuta(ruta || 'explorar');
   if (ruta === 'leer' && arg) { history.replaceState(null, '', '#/obra/' + arg); await vObra(decodeURIComponent(arg)); leerObra(decodeURIComponent(arg)); return; }
   if (ruta === 'obra') await vObra(decodeURIComponent(arg));
@@ -856,6 +859,7 @@ async function render() {
   else if (ruta === 'biblioteca') await vBiblioteca();
   else if (ruta === 'comunidad') vComunidad();
   else if (ruta === 'perfil') vPerfil();
+  else if (ruta === 'cielo') arg === 'todo' ? vCieloTodo(view, catalogo) : await vCielo(view, catalogo, decodeURIComponent(arg || ''));
   else if (ruta === 'buscar') vBuscar(decodeURIComponent(arg || ''));
   else await vExplorar();
   if (!primera) { scrollTo(0, 0); view.focus({ preventScroll: true }); }

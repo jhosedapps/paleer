@@ -28,7 +28,26 @@ export function parar() { if (actual) acumular(); clearInterval(tick); actual = 
 document.addEventListener('visibilitychange', () => { if (document.hidden) acumular(); else t0 = Date.now(); });
 
 export function capituloLeido() { S.caps++; const m = hoy().slice(0, 7); S.capsMes = S.capsMes || {}; S.capsMes[m] = (S.capsMes[m] || 0) + 1; save(); }
-export function terminado(id) { if (!S.terminados.includes(id)) { S.terminados.push(id); save(); } }
+export function terminado(id) { if (!S.terminados.includes(id)) { S.terminados.push(id); const c = enCielo(id); c.ok = 1; c.fin = hoy(); save(); } }
+
+/* Tu cielo (js/cielo.js): lo leído de cada obra, aparte de la biblioteca para que no se apague si se elimina la obra.
+   l: capítulos leídos · ok: terminada · fin: día en que se terminó (falta si fue antes de que existiera Tu cielo) · v: estrellas que la persona ya vio prenderse.
+   S.secretas: constelaciones secretas descubiertas y su fecha. */
+const enCielo = id => (S.cielo = S.cielo || {})[id] || (S.cielo[id] = { l: 0 });
+export function sincronizarCielo(items) {
+  const antes = JSON.stringify(S.cielo);
+  for (const it of items) {
+    const caps = it.tipo === 'comic' ? it.chapters : it.caps, l = (caps || []).filter(c => c.read || c.leido).length;
+    const ok = it.terminado || (l > 0 && l === caps.length);
+    if (!l && !ok) continue;
+    const c = enCielo(it.id); c.l = Math.max(c.l, l); if (ok) c.ok = 1;
+  }
+  for (const id of S.terminados) enCielo(id).ok = 1;
+  if (JSON.stringify(S.cielo) !== antes) save();
+}
+export const cielo = () => ({ obras: S.cielo || {}, secretas: S.secretas || {}, ultimo: id => S.obras[id]?.ultimo || '' });
+export function cieloVisto(id, estrellas) { const c = enCielo(id); if ((c.v || 0) < estrellas) { c.v = estrellas; save(); } }
+export function descubrir(id) { S.secretas = S.secretas || {}; if (!S.secretas[id]) { S.secretas[id] = hoy(); save(); } }
 
 /* Racha: días seguidos con lectura. Si hoy aún no se ha leído, sigue viva hasta la medianoche. */
 export function rachas() {
@@ -125,10 +144,12 @@ export function limpiar(x) {
     dias: mapa(x?.dias, DIA, v => num(v, 86400)), capsMes: mapa(x?.capsMes, MES, v => num(v, 1e6)), caps: num(x?.caps, 1e6),
     obras: mapa(x?.obras, /^.{1,120}$/, o => o && typeof o === 'object' && { id: t(o.id), titulo: t(o.titulo), autor: t(o.autor), tipo: o.tipo === 'comic' ? 'comic' : 'libro', origen: o.origen === 'catalogo' ? 'catalogo' : 'propio', seg: num(o.seg, 1e9), primero: fecha(o.primero), ultimo: fecha(o.ultimo) }),
     terminados: Array.isArray(x?.terminados) ? x.terminados.filter(i => typeof i === 'string').map(t) : [],
-    insignias: mapa(x?.insignias, /^\w{1,30}$/, fecha)
+    insignias: mapa(x?.insignias, /^\w{1,30}$/, fecha), secretas: mapa(x?.secretas, /^\w{1,30}$/, fecha),
+    cielo: mapa(x?.cielo, /^.{1,120}$/, c => c && typeof c === 'object' && { l: num(c.l, 1e5), ...(c.ok && { ok: 1 }), ...(fecha(c.fin) && { fin: c.fin }), ...(num(c.v, 27) && { v: num(c.v, 27) }) })
   };
 }
 const menor = (a, b) => a && b ? (a < b ? a : b) : a || b, mayor = (a, b) => (a || '') > (b || '') ? a : b;
+const juntarCielo = (a, b) => { const fin = menor(a?.fin, b.fin), v = Math.max(a?.v || 0, b.v || 0); return { l: Math.max(a?.l || 0, b.l), ...((a?.ok || b.ok) && { ok: 1 }), ...(fin && { fin }), ...(v && { v }) }; };
 const juntarObra = (a, b) => a ? { ...a, seg: Math.max(a.seg, b.seg), primero: menor(a.primero, b.primero), ultimo: mayor(a.ultimo, b.ultimo) } : { ...b };
 /* Junta con lo de este dispositivo. Se queda con el mayor, no suma: recuperar dos veces la misma copia no infla nada. */
 export function unir(c) {
@@ -138,11 +159,15 @@ export function unir(c) {
   S.terminados = [...new Set([...S.terminados, ...c.terminados])];
   S.insignias = S.insignias || {};
   for (const [k, f] of Object.entries(c.insignias)) S.insignias[k] = menor(S.insignias[k], f);
+  S.cielo = S.cielo || {}; S.secretas = S.secretas || {};
+  for (const [k, x] of Object.entries(c.cielo)) S.cielo[k] = juntarCielo(S.cielo[k], x);
+  for (const [k, f] of Object.entries(c.secretas)) S.secretas[k] = menor(S.secretas[k], f);
   save();
 }
 /* Un archivo propio que se volvió a abrir tiene otro id: sus estadísticas pasan al nuevo */
 export function cambiarId(de, a) {
   if (S.obras[de]) { S.obras[a] = { ...juntarObra(S.obras[a], S.obras[de]), id: a }; delete S.obras[de]; }
+  if (S.cielo?.[de]) { S.cielo[a] = juntarCielo(S.cielo[a], S.cielo[de]); delete S.cielo[de]; }
   S.terminados = [...new Set(S.terminados.map(i => i === de ? a : i))];
   save();
 }
