@@ -3,7 +3,7 @@
    Aquí están Inicio, los estantes, Mis libros, Perfil y la ayuda. La ficha, el buscador y los lectores son los de siempre:
    lo que sobra se esconde en app.css, bajo «Modo sencillo».
    Reglas: una cosa por renglón, botones con palabras (no solo íconos) y nada importante escondido en un gesto. */
-import { $$, esc, plural, openModal, closeModal } from './util.js';
+import { $$, esc, plural, openModal, closeModal, TERMINOS, PRIVACIDAD } from './util.js';
 import { icono } from './iconos.js';
 import { PANDILLA, dibujo, dueno, recomendados } from './pandilla.js';
 import { aj, guardar, cambiarLetra } from './ajustes.js';
@@ -59,7 +59,7 @@ export function vPerfil(view, c) {
     <button class="sbot" data-a="ayuda">Cómo usar Pa'leer</button>
     <button class="sbot" data-a="opinar">Enviar comentarios</button>
     <section class="scaja"><h2>¿Quién va a leer?</h2><p>Ahora está todo más grande. Si cambias a «Yo», vuelven las demás opciones: insignias, tu cielo, notas y copia de seguridad.</p><button class="sbot" data-a="quien">Cambiar</button></section>
-    <p class="lic"><a href="https://beltec.me/paleer/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a><button data-a="creditos">Créditos y licencias</button></p></div>`;
+    <p class="lic"><a href="${PRIVACIDAD}" target="_blank" rel="noopener">Política de privacidad</a><a href="${TERMINOS}" target="_blank" rel="noopener">Términos de uso</a><button data-a="creditos">Créditos y licencias</button></p></div>`;
   const m = view.querySelector('.smuestra');
   const pintar = () => { m.style.fontSize = aj.libro.tam + 'px'; m.dataset.f = aj.libro.tema; $$('[data-f]', view.querySelector('.sfondo')).forEach(b => { const si = b.dataset.f === aj.libro.tema; b.classList.toggle('on', si); b.setAttribute('aria-pressed', si); }); };
   pintar();
