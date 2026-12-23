@@ -78,7 +78,11 @@ Quien ayuda a probar la app recibe un código. En Perfil, «Tengo un código de 
 
 En Perfil (`#/cielo`, `js/cielo.js`). Cada capítulo leído del catálogo prende estrellas sobre el país de la obra; al terminarla se unen en su figura. Los archivos propios salen como estrellas sueltas.
 
-- **Cada obra nueva lleva su constelación** en `js/figuras.js`: entre 7 y 27 puntos y sus líneas. Mientras no la tenga, sus estrellas salen sin figura.
+- **Cada obra nueva lleva su constelación** en `js/figuras.js`. Mientras no la tenga, sus estrellas salen sin figura. Para sumarla:
+  1. Elige algo reconocible de la obra, que se entienda en chiquito y que no tenga ya otra. Obras hermanas pueden compartirla (las dos de Holmes usan la lupa).
+  2. Agrega una línea `'id-de-la-obra': f('x,y x,y ...', '0-1-2 2-3')` con un comentario que diga qué es: primero los puntos, en el orden en que se prenden, y después las líneas entre ellos por número. La escala da igual, y la `y` crece hacia abajo.
+  3. Los puntos van de 7 a 27 y **nunca menos que los capítulos de la obra** (tope 27). Así, quien ya la venía leyendo sin figura no pierde estrellas. Por lo mismo, al cambiar una figura no le bajes los puntos.
+  4. Corre `node herramientas/figuras.mjs figuras.svg id-de-la-obra`: revisa las reglas y dibuja la figura para mirarla. Sin el id, las dibuja todas.
 - El país de la obra debe estar en `lugares`, en `data/mundo.json`. Si falta, agrégalo en `herramientas/mundo.mjs` y vuelve a correrlo.
 - Lo leído se guarda aparte de la biblioteca (`stats.js`, `S.cielo`): eliminar una obra no apaga sus estrellas. Va en la copia de seguridad.
 - `SECRETAS` (en `js/figuras.js`) aparecen al terminar 5 obras de su género, sin anunciarse en la app.
