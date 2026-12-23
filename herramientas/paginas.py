@@ -9,6 +9,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 WEB = 'https://leer.beltec.me'
 CC = {'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/deed.es',
+      'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/deed.es',
       'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.es',
       'CC0 1.0 (dominio público)': 'https://creativecommons.org/publicdomain/zero/1.0/deed.es'}
 cat = json.loads((RAIZ / 'data/catalogo.json').read_text(encoding='utf-8'))

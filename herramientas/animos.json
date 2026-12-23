@@ -2,6 +2,7 @@
  "pepper-carrot": {"seg": 25, "animos": ["reir", "sonar", "aventura"], "cortos": [[0, ["reir"]], [6, ["reir", "sonar"]], [15, ["pensar", "reir"]]]},
  "mini-fantasy-theater": {"seg": 8, "animos": ["reir"], "cortos": [[0, ["reir"]]]},
  "superfluo": {"seg": 9, "animos": ["reir"], "cortos": [[0, ["reir"]], [1, ["reir"]]]},
+ "pickman": {"seg": 7, "animos": ["miedo", "misterio"], "cortos": [[0, ["misterio"]], [4, ["miedo"]], [6, ["miedo"]]]},
  "wuffle": {"seg": 13, "animos": ["reir", "calma"], "cortos": [[0, ["reir", "calma"]], [3, ["reir", "calma"]], [12, ["reir"]], [17, ["calma", "reir"]], [20, ["aventura", "reir"]]]},
  "little-nemo": {"seg": 8, "animos": ["sonar", "aventura"], "cortos": [[3, ["sonar"]], [7, ["sonar", "aventura"]]]},
  "rarebit-fiend": {"seg": 10, "animos": ["reir", "sonar"], "cortos": [[0, ["reir"]], [2, ["reir", "sonar"]], [10, ["reir", "aventura"]], [12, ["reir"]], [15, ["reir", "aventura"]]]},

@@ -2,6 +2,7 @@
  "pepper-carrot": {"similares": ["mini-fantasy-theater", "wuffle", "alicia"]},
  "mini-fantasy-theater": {"similares": ["pepper-carrot", "wuffle", "krazy-kat"]},
  "superfluo": {"similares": ["wuffle", "mini-fantasy-theater", "pepper-carrot"]},
+ "pickman": {"similares": ["llamada-de-cthulhu", "cuentos-poe-terror", "rarebit-fiend"]},
  "wuffle": {"similares": ["pepper-carrot", "korosuke", "mini-fantasy-theater"]},
  "little-nemo": {"similares": ["rarebit-fiend", "alicia", "pepper-carrot"]},
  "rarebit-fiend": {"similares": ["little-nemo", "krazy-kat", "la-metamorfosis"]},
