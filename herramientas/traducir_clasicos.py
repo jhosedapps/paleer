@@ -17,6 +17,7 @@ LIBROS = {   # id: (título, autor); original usado
     'liga-de-los-pelirrojos': ('Sherlock Holmes: La liga de los pelirrojos', 'Arthur Conan Doyle'),    # Project Gutenberg 1661
     'restaurante-de-los-pedidos': ('El restaurante de los muchos pedidos', 'Kenji Miyazawa'),          # Aozora Bunko 43754, en japonés
     'dracula': ('Drácula', 'Bram Stoker'),                                                              # Project Gutenberg 345
+    'frankenstein': ('Frankenstein', 'Mary Shelley'),                                                   # Project Gutenberg 84
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
