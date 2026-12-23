@@ -125,6 +125,17 @@ main{outline:none;padding-bottom:64px}
 .chs small{flex:none;color:var(--mute);font-size:13px;white-space:nowrap}
 .chs .rd span{color:var(--mute)}
 .chs .now span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-inline-end:10px}
+.chs.corta .mas{display:none}
+.chsb{margin-top:12px}
+.frase{margin:26px 0 0;max-width:65ch;padding:18px 20px 10px;border-radius:18px;background:linear-gradient(150deg,rgba(124,92,255,.2),rgba(124,92,255,.05) 75%),var(--card)}
+.frase figcaption{color:var(--acc2);font-size:14px;font-weight:600}
+.frase blockquote{margin:8px 0 6px;font:500 clamp(19px,2.4vw,23px)/1.45 'Literata',Georgia,serif;text-wrap:pretty}
+.frase button{padding:0;color:var(--acc2)}
+.fsec{margin-top:38px;max-width:900px}.fsec h2{font-size:clamp(20px,2.4vw,24px);margin-bottom:14px}
+.simil{display:grid;grid-template-columns:repeat(3,minmax(0,176px));gap:clamp(12px,1.6vw,20px)}
+.fsec .cml+button{margin-top:12px}
+.cmvacio{display:flex;align-items:center;gap:14px;max-width:560px;padding:14px 18px 14px 12px;border-radius:18px;background:var(--card)}
+.cmvacio .pj{flex:none;width:72px}.cmvacio p{margin:0;color:#c4c0d4}
 .lic{margin-top:28px;font-size:14px;color:var(--mute);max-width:70ch}
 .del{background:none;color:var(--mute);padding:0 4px}
 .del.warn{background:var(--acc);color:#fff;padding:0 20px}
@@ -467,7 +478,7 @@ a.autor:hover{color:#fff;border-color:var(--acc,#7c5cff)}
 .cmh small{color:var(--mute);flex:1}
 .cmh button{padding:4px 10px;font-size:13px}
 .cm p{margin:6px 0 2px;white-space:pre-wrap;word-break:break-word}
-.cm .spo{color:var(--acc2,#b9a8ff);cursor:pointer;font-style:italic}
+.cm .spo{padding:0;background:none;text-align:start;line-height:1.35;color:var(--acc2,#b9a8ff);font-size:16px;font-weight:400;font-style:italic}
 
 /* Votaciones */
 .votos{margin:24px 0 8px}

@@ -13,6 +13,7 @@ import { revisar as revisarBloqueo } from './antibloqueo.js';
 import { buscar } from './buscar.js';
 import { botonVenta, avisoVenta } from './venta.js';
 import * as copia from './copia.js';
+import { comentariosFicha } from './comentarios.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder } from './pandilla.js';
@@ -169,6 +170,10 @@ async function vObra(id) {
   const lista = comic
     ? o.episodios.map((e, i) => { const c = it?.chapters[i]; return `<li><button data-ch="${i}" class="${c?.read ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(e.t)}</span><small>${e.paginas.length} págs${c?.read ? ' · leído' : ''}</small></button></li>`; }).join('')
     : it ? it.caps.map((c, i) => `<li><button data-ch="${i}" class="${c.leido ? 'rd' : ''} ${pr?.started && i === pr.ch ? 'now' : ''}"><span>${esc(c.t)}</span><small>${c.leido ? 'leído' : Math.max(1, Math.round(c.n / 230)) + ' min'}</small></button></li>`).join('') : '';
+  // listas largas: solo los capítulos de donde va la persona, y el resto con un toque
+  const total = comic ? o.episodios.length : it?.caps.length || 0;
+  const desde = Math.max(0, Math.min((pr?.started ? pr.ch : 0) - 1, total - 5)), corta = total > 8;
+  const f = o.frase, similares = (o.similares || []).map(obra).filter(Boolean);
   const cp = o.creditoPortada;
   const cr = creador(o.creador);
   const apoyo = o.apoyo || cr?.apoyo;
@@ -182,13 +187,22 @@ async function vObra(id) {
       <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
-    ${lista ? `<ul class="chs">${lista}</ul>` : ''}
-    ${comic && faltan ? `<div class="row" style="margin-top:16px"><button data-todo>Descargar todo para leer sin conexión</button></div>` : ''}
+    ${f ? `<figure class="frase"><figcaption>Así empieza${f.de ? ` «${esc(f.de)}»` : ''}</figcaption><blockquote>${esc(f.t).replace(/\n/g, '<br>')}</blockquote>${pr?.started ? '' : '<button class="ghost" data-frase>Seguir leyendo desde aquí</button>'}</figure>` : ''}
+    ${lista ? `<ul class="chs${corta ? ' corta' : ''}">${lista}</ul>` : ''}
+    ${lista && (corta || comic && faltan) ? `<div class="row chsb">${corta ? `<button data-lista>Ver los ${total} ${comic ? 'episodios' : 'capítulos'}</button>` : ''}${comic && faltan ? '<button data-todo>Descargar todo para leer sin conexión</button>' : ''}</div>` : ''}
+    ${similares.length ? `<section class="fsec"><h2>Si te gustó esta, lee también</h2><div class="simil">${similares.map(x => tarjetaObra(x)).join('')}</div></section>` : ''}
+    <section class="fsec"><h2>Lo que dice la gente</h2><div id="fCom"><p class="meta">Cargando…</p></div></section>
     <p class="lic">${comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}${o.traduccion ? ', traducción de ' + esc(o.traduccion) : ''}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, ${esc(cp.fuente || 'Wikimedia Commons')}).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
+  view.querySelector('[data-frase]')?.addEventListener('click', () => leerObra(id, f.cap));
+  if (corta) $$('.chs li', view).forEach((li, i) => li.classList.toggle('mas', i < desde || i >= desde + 5));
+  view.querySelector('[data-lista]')?.addEventListener('click', e => { view.querySelector('.chs').classList.remove('corta'); e.target.remove(); });
+  comentariosFicha($('#fCom'), { obra: id, quien: dueno(o),
+    leido: c => c === 0 || !!pr?.started && c <= pr.ch || !!(comic ? it?.chapters[c]?.read : it?.caps[c]?.leido),
+    nombreCap: c => (comic ? o.episodios[c]?.t : it?.caps[c]?.t) || 'Capítulo ' + (c + 1) });
   view.querySelector('[data-todo]')?.addEventListener('click', () => bajarTodo(id));
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
 }

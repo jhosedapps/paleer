@@ -41,6 +41,9 @@ const conToken = async (ruta, o = {}) => pedir(ruta, { ...o, token: (await sesio
 /* Comentarios */
 export const comentarios = (obra, cap) =>
   pedir(`/rest/v1/comentarios?select=id,autor,apodo,texto,spoiler,creado&obra=eq.${encodeURIComponent(obra)}&cap=eq.${+cap}&order=creado.desc&limit=100`);
+/* Los últimos de toda la obra, para su ficha. Sin sesión: solo lee lo que ya es público (los ocultos no llegan). */
+export const comentariosDeObra = obra =>
+  pedir(`/rest/v1/comentarios?select=id,autor,apodo,texto,spoiler,creado,cap&obra=eq.${encodeURIComponent(obra)}&order=creado.desc&limit=40`);
 export const contar = async (obra, cap) => (await pedir(`/rest/v1/comentarios?select=id&obra=eq.${encodeURIComponent(obra)}&cap=eq.${+cap}&limit=101`)).length;
 export const comentar = (obra, cap, apodo, texto, spoiler) =>
   conToken('/rest/v1/comentarios', { metodo: 'POST', cuerpo: { obra, cap: +cap, apodo, texto, spoiler }, prefer: 'return=representation' });
