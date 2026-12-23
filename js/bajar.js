@@ -13,7 +13,7 @@ const esperar = (ms, señal) => new Promise((res, rej) => {
   if (señal.aborted) fuera(); else señal.addEventListener('abort', fuera, { once: true });
 });
 
-async function pagina(url, señal) {
+async function pagina(url, señal, headers) {
   const corte = new AbortController(), cortar = () => corte.abort();
   let mio = pulso = Date.now();
   const llego = () => { mio = pulso = Date.now(); };
@@ -21,7 +21,7 @@ async function pagina(url, señal) {
   señal.addEventListener('abort', cortar);
   try {
     if (señal.aborted) throw new Error('red');
-    const r = await fetch(url, { signal: corte.signal });
+    const r = await fetch(url, { signal: corte.signal, headers });
     if (!r.ok) throw Object.assign(new Error('red'), { definitivo: r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429 });
     llego();
     const partes = [], lector = r.body.getReader();
@@ -31,9 +31,9 @@ async function pagina(url, señal) {
 }
 
 /* Una página, con sus reintentos. alFallar() se llama antes de cada nuevo intento. */
-export async function bajarPagina(url, { señal = new AbortController().signal, alFallar } = {}) {
+export async function bajarPagina(url, { señal = new AbortController().signal, alFallar, cabeceras } = {}) {
   for (let n = 0; ; n++) {
-    try { return await pagina(url, señal); }
+    try { return await pagina(url, señal, cabeceras || undefined); }
     catch (e) {
       if (e.definitivo || n >= PAUSAS.length || señal.aborted) throw e;
       alFallar?.();
@@ -42,7 +42,7 @@ export async function bajarPagina(url, { señal = new AbortController().signal, 
   }
 }
 /* avisar(fracción, reintentando). Lanza un error solo cuando una página falló en todos los intentos. */
-export async function bajarPaginas(id, urls, avisar) {
+export async function bajarPaginas(id, urls, avisar, cabeceras) {
   const blobs = guardadas.get(id) || []; guardadas.set(id, blobs);
   const todo = new AbortController(), fallando = new Set();
   const contar = () => avisar(blobs.filter(Boolean).length / urls.length, fallando.size > 0);
@@ -50,7 +50,7 @@ export async function bajarPaginas(id, urls, avisar) {
   contar();
   const obrero = async () => {
     for (let k; (k = faltan.shift()) !== undefined;) {
-      blobs[k] = await bajarPagina(urls[k], { señal: todo.signal, alFallar: () => { fallando.add(k); contar(); } });
+      blobs[k] = await bajarPagina(urls[k], { cabeceras, señal: todo.signal, alFallar: () => { fallando.add(k); contar(); } });
       fallando.delete(k); contar();
     }
   };

@@ -49,7 +49,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
   $('#rLoad').hidden = true;
   if (R.page >= c.count) R.page = 0;
   s.progress = { ch, page: R.page, started: true }; s.updated = Date.now(); DB.put(s);
-  stats.empezar(s);
+  if (!s.prueba) stats.empezar(s);
   applyFil(); render(true); showUI(); maybeHint();
   R.precargar?.(s, ch + 1);
 }
@@ -148,7 +148,7 @@ function saveProg() { clearTimeout(saveT); saveT = setTimeout(() => { R.s.progre
 function markRead() {
   celebrar();
   const c = R.s.chapters[R.ch];
-  if (!c.read) { c.read = true; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); }
+  if (!c.read) { c.read = true; if (R.s.prueba) return; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); }
 }
 function showPage() {
   quitarTraduccion();

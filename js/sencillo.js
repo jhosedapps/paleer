@@ -28,7 +28,7 @@ export function vInicio(view, c) {
     ${otros.length ? `<h2>También empezaste</h2>${otros.slice(0, 2).map(i => filaItem(c, i)).join('')}` : ''}
     <h2>Para hoy</h2>${reco.map(r => filaObra(c, r.o)).join('')}
     <h2>Busca por tema</h2>${ESTANTES.map(id => `<a class="sfila stema pjc-${id}" href="#/estante/${id}">${dibujo(id)}<span><b>${PANDILLA[id].gusto}</b></span>${icono('siguiente')}</a>`).join('')}
-    <p class="lic">Todo aquí se lee gratis. Son obras de dominio público o con licencia libre.</p></div>`;
+    <p class="lic">Todo aquí se lee gratis. Son obras de dominio público, con licencia libre o publicadas por su propio autor.</p></div>`;
   conectar(view, c);
 }
 

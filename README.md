@@ -72,6 +72,19 @@ Si un autor vende sus cómics por su cuenta, su ficha en `catalogo.creadores` pu
 
 Los creadores van en `catalogo.creadores` (`id`, `nombre`, `pais`, `bio`, `foto`, `redes`, `apoyo`, `venta`). Una obra se enlaza con `"creador": "<id>"` y `"origen": "creador"` para salir en la fila «Creadores latinos». Si la obra no tiene `apoyo`, usa el del creador. Página: `#/creador/<id>`.
 
+## Escribir mi historia y panel de administrador
+
+Cualquiera puede escribir una novela o subir un cómic en `#/escribir`. Nada sale publicado hasta que se aprueba en `#/revisar`.
+
+- `js/escribir.js` son las pantallas del creador, `js/revisar.js` el panel, `js/historias.js` los borradores, el envío y las obras publicadas, y `js/escrito.js` convierte el texto (y los Word). La base y los permisos están en `herramientas/creadores.sql`.
+- **Borradores:** solo en el celular (IndexedDB `paleer-escribir`). Las novelas van en la copia de seguridad; de los cómics va la ficha y su clave, no las páginas.
+- **Seguridad:** esconder el panel no protege nada, porque este repositorio es público. Quien manda es la base: sin la clave, sus funciones no devuelven ni cambian nada. **Ni la clave ni su huella van aquí.** Se guarda en `privado.clave_revisor`; las instrucciones están al comienzo del SQL.
+- **Aprobar** publica solo la versión que se revisó. Si el autor cambia algo después, lo publicado sigue igual hasta la próxima aprobación.
+- **El texto de un creador nunca se inserta como HTML:** pasa siempre por `aHtml()`.
+- Las obras aprobadas se leen directo de Supabase y se suman al catálogo al abrir la app (`origen: 'creador'`, `nube`). No llevan ánimos, constelación, resúmenes ni página para Google. En Kids no se piden.
+- **Límites del plan gratis:** 1 GB guardado y 5 GB de descargas al mes. El panel muestra el espacio y borra solo las imágenes que ya nadie usa. Si se queda corto, toca mover los cómics a otro lugar.
+- `prueba: true` marca la obra de una vista previa: los lectores la abren, pero no se guarda ni cuenta para estadísticas.
+
 ## Fundadores
 
 Quien ayuda a probar la app recibe un código. En Perfil, «Tengo un código de Fundador» activa la insignia y quita los anuncios para siempre (`js/fundadores.js`). No hay cuentas ni servidor.

@@ -9,7 +9,7 @@ export const LIBRO = /\.(epub|txt|mobi|azw3?|kf8|prc|fb2|fbz|pdf)$/i;
 export const ACEPTA = '.zip,.cbz,.epub,.txt,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.pdf,image/*,application/pdf,application/epub+zip,text/plain';
 
 /* ---------- utilidades ---------- */
-async function JSZipLib() {
+export async function JSZipLib() {
   if (!window.JSZip) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/jszip.min.js'; s.onload = res; s.onerror = () => rej(new Error('No se pudo cargar el lector de ZIP')); document.head.append(s); });
   return window.JSZip;
 }
@@ -267,6 +267,25 @@ export async function esPDFdeImagenes(pdf) {
   return chars / idx.length < 25;
 }
 
+/* Las páginas de un PDF como imágenes, o el texto de un libro por capítulos, sin guardar nada en la biblioteca:
+   para que un creador suba su historia (js/escribir.js) */
+export async function paginasPDF(file, prog = () => {}) {
+  const pdf = await abrirPDF(file), pages = [];
+  for (let i = 0; i < pdf.numPages; i++) { prog(i / pdf.numPages); pages.push(await renderPagina(pdf, i, 2400)); }
+  return pages;
+}
+export async function textoDeLibro(file, prog = () => {}) {
+  const n = file.name.toLowerCase();
+  if (n.endsWith('.pdf') || file.type === 'application/pdf') {
+    const pdf = await abrirPDF(file);
+    if (await esPDFdeImagenes(pdf)) throw new Error('Ese PDF es de imágenes, no trae texto que se pueda copiar');
+    return textoPDF(pdf, prog);
+  }
+  if (n.endsWith('.txt') || file.type === 'text/plain') return (await desdeTXT(file)).caps;
+  const { makeBook } = await import('./foliate.js');
+  return (await desdeFoliate(await makeBook(file), file, prog)).caps;
+}
+
 async function importarPDF(file, prog) {
   prog(0.03, 'Abriendo el PDF…');
   const pdf = await abrirPDF(file);
@@ -295,7 +314,7 @@ export async function pdfAComic(pdf, file, prog, { reemplaza } = {}) {
   return s;
 }
 
-export async function pdfALibro(pdf, file, prog, { reemplaza } = {}) {
+async function textoPDF(pdf, prog) {
   const textos = [];
   for (let i = 0; i < pdf.numPages; i++) {
     prog(0.05 + 0.8 * i / pdf.numPages, `Leyendo página ${i + 1} de ${pdf.numPages}…`);
@@ -337,7 +356,10 @@ export async function pdfALibro(pdf, file, prog, { reemplaza } = {}) {
   cortes = cortes.filter((c, k, a) => k === 0 || c.i > a[k - 1].i);
   if (cortes.length < 2) { cortes = []; for (let i = 0; i < pdf.numPages; i += 10) cortes.push({ i, t: `Páginas ${i + 1}–${Math.min(pdf.numPages, i + 10)}` }); }
   if (cortes[0].i > 0) cortes.unshift({ i: 0, t: 'Inicio' });
-  const caps = cortes.map((c, k) => ({ t: c.t, h: textos.slice(c.i, cortes[k + 1]?.i ?? pdf.numPages).map(paginaHTML).join('') })).filter(c => c.h);
+  return cortes.map((c, k) => ({ t: c.t, h: textos.slice(c.i, cortes[k + 1]?.i ?? pdf.numPages).map(paginaHTML).join('') })).filter(c => c.h);
+}
+export async function pdfALibro(pdf, file, prog, { reemplaza } = {}) {
+  const caps = await textoPDF(pdf, prog);
   let meta = {}; try { meta = (await pdf.getMetadata()).info || {}; } catch {}
   const data = { id: uid(), titulo: reemplaza?.titulo || (meta.Title && meta.Title.length > 2 && !/^(about:|untitled|sin t[ií]tulo|microsoft word|documento\d*$)/i.test(meta.Title.trim()) ? meta.Title : limpiaTitulo(file.name)), autor: meta.Author || '', caps };
   data.cover = await renderPagina(pdf, 0, 600);
