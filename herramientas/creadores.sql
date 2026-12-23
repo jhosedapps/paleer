@@ -76,7 +76,111 @@ create table if not exists public.reportes_obra (
 alter table public.reportes_obra enable row level security;
 revoke all on public.reportes_obra from anon, authenticated;
 
+-- ---------- El acuerdo que acepta el creador antes de enviar ----------
+-- Cada versión queda guardada tal como se aceptó. Para cambiarlo se agrega una versión nueva: nunca se edita una vieja.
+create table if not exists public.acuerdos_textos (version int primary key, texto text not null, desde timestamptz not null default now());
+alter table public.acuerdos_textos enable row level security;
+drop policy if exists "ver acuerdos" on public.acuerdos_textos;
+create policy "ver acuerdos" on public.acuerdos_textos for select using (true);
+revoke all on public.acuerdos_textos from anon, authenticated;
+grant select on public.acuerdos_textos to anon, authenticated;
+insert into public.acuerdos_textos (version, texto) values (1, $acuerdo$Acuerdo para publicar en Pa'leer
+Versión 1, diciembre de 2026
+
+1. Quiénes lo hacemos
+Tú, la persona que firma, y Beltec Software, el desarrollador independiente de Colombia que hace Pa'leer («nosotros»). Nuestro correo es contacto@beltec.me.
+
+2. Tu obra sigue siendo tuya
+No nos vendes ni nos cedes tus derechos. Solo nos das un permiso, y no es exclusivo: puedes publicar tu obra donde quieras, cuando quieras.
+
+3. El permiso que nos das
+Nos dejas guardar tu obra, ajustarla para leerla en pantalla (tamaño de las imágenes, letra y páginas) y mostrarla al público en la app Pa'leer y en su página web, junto con su título, portada, resumen y el nombre con que la firmas.
+El permiso vale en todo el mundo y dura hasta que la obra se retire. No nos pagas por publicarla ni te pagamos por hacerlo, aparte de lo que dice el punto 7.
+Cualquier otro uso, como venderla o publicarla traducida, necesita otro permiso tuyo por escrito.
+
+4. Lo que aseguras
+Que tienes 18 años o más.
+Que la obra es tuya, o que tienes permiso de todas las personas que la hicieron, incluidos los dibujos y la portada.
+Que no copia otra obra. Si alguien reclama con razón porque no era así, respondes tú por ese reclamo.
+Que no tiene sexo explícito, ni a menores en situaciones románticas o sexuales con adultos, ni promueve el odio o hacerse daño.
+
+5. Revisar, quitar y retirar
+Leemos cada obra antes de publicarla. Podemos pedir cambios, no publicarla o quitarla después, por ejemplo si alguien la reclama, y te decimos por qué.
+Tú la puedes retirar cuando quieras desde la app, sin dar explicaciones. Deja de aparecer en Pa'leer y borramos la copia que nos enviaste. Puede quedar guardada en el celular de quien ya la había abierto para leer sin internet.
+
+6. Siempre gratis de leer
+No cobramos por leer tu obra ni por capítulos. Puede haber anuncios al pasar de un capítulo a otro o en otras partes de la app, nunca dentro de un capítulo.
+
+7. La plata
+Los apoyos que te den tus lectores y las ventas que hagas por tu cuenta son 100% tuyos. No pasan por nosotros.
+De los anuncios que salgan al pasar de un capítulo a otro de tu obra, la mitad es para ti y la mitad para nosotros. Los demás anuncios de Pa'leer son nuestros.
+Hoy todavía no hay anuncios que paguen. Este reparto empieza cuando los haya, y no prometemos cuánto vas a ganar.
+Google no dice cuánto ganó cada obra. Por eso se calcula así, cada mes: tomamos lo que Google de verdad nos pagó por los anuncios entre capítulos, lo dividimos por los anuncios de ese tipo que contó la app y lo multiplicamos por los que salieron en tu obra. La mitad de eso es tuya. No cuentan los anuncios que veas tú en tu propia obra.
+Un ejemplo con números inventados: en un mes Google nos paga $200.000 por 10.000 anuncios entre capítulos. En tu obra salieron 3.000, que son el 30%. A tu obra le tocan $60.000: $30.000 para ti y $30.000 para nosotros. Si hubieran salido 1.000, te tocarían $10.000, que se guardan y se suman con lo de los meses siguientes hasta llegar a $20.000.
+En la página de tu historia ves cuántos lectores, capítulos leídos y anuncios lleva. Son los mismos números que vemos nosotros.
+Te pagamos después de que Google nos pague, cuando juntes $20.000 pesos colombianos, por Nequi, Daviplata o Bre-B. Si vives fuera de Colombia, acordamos el medio contigo. Lo que no alcance se acumula. Si la obra se retira, te pagamos lo que tengas junto, aunque sea menos.
+Si hay vistas o clics falsos para ganar más, se pierde el pago de los anuncios afectados. Cada quien responde por sus propios impuestos.
+
+8. Tus datos
+Guardamos tu nombre real, tu correo, la fecha y la versión que aceptaste. Solo los vemos nosotros. Los conservamos después de que retires la obra, como constancia del permiso y para pagarte si te debemos algo.
+
+9. Lo que queda entre nosotros
+Nosotros no le decimos a nadie quién está detrás de tu seudónimo, no pasamos tu correo ni tus datos de pago, y no mostramos tu obra antes de publicarla. La única excepción es que una autoridad nos lo exija por ley.
+Tú no compartes tu espacio de creador ni su copia de seguridad con otras personas. Si por un error ves datos de otro autor, no los compartes y nos avisas.
+Este acuerdo, tus lectores y lo que ganas no son secretos: puedes contarlos si quieres.
+
+10. Si el acuerdo cambia
+Una versión nueva solo vale para ti si la aceptas. Si no, sigue valiendo esta para lo que ya está publicado, y puedes retirarlo.
+
+11. Cómo se firma
+Escribir tu nombre y tocar «Acepto» vale como tu firma, según la Ley 527 de 1999 de Colombia. Este acuerdo se rige por la ley colombiana. Puedes descargar tu copia cuando quieras, en la página de tu historia.$acuerdo$) on conflict (version) do nothing;
+
+-- Quién aceptó, cuándo y qué versión. Se conserva aunque la historia se retire: es la prueba del permiso.
+create table if not exists privado.acuerdos (
+  id bigint generated always as identity primary key,
+  historia uuid not null, autor_pub text not null, obra_titulo text not null,
+  version int not null references public.acuerdos_textos,
+  nombre text not null, firma text not null, correo text not null, llave text not null default '',
+  cuenta uuid,                               -- cuenta anónima desde la que se aceptó
+  aceptado timestamptz not null default now(),
+  terminado timestamptz                      -- cuando se retiró la obra o aceptó una versión más nueva
+);
+create index if not exists acuerdos_historia on privado.acuerdos (historia, id desc);
+
+-- ---------- Lectores de cada obra de creador ----------
+-- Una fila por lector, capítulo y mes. `lector` es una huella distinta en cada obra: sirve para contar personas,
+-- pero no dice quién es ni deja ver qué otras obras lee.
+create table if not exists privado.sal (valor text primary key);
+insert into privado.sal select gen_random_uuid()::text || gen_random_uuid()::text where not exists (select 1 from privado.sal);
+create table if not exists privado.lecturas (
+  obra text not null, mes date not null, lector text not null, cap int not null,
+  leido boolean not null default false,      -- llegó al final del capítulo
+  primary key (obra, mes, lector, cap)
+);
+
 -- ---------- Piezas internas ----------
+create or replace function privado.mes(t timestamptz) returns date language sql immutable set search_path = '' as $$ select date_trunc('month', t at time zone 'America/Bogota')::date; $$;
+create or replace function privado.acuerdo_vigente(p_id uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from privado.acuerdos where historia = p_id and terminado is null and version = (select max(version) from public.acuerdos_textos));
+$$;
+create or replace function privado.acuerdo_de(p_id uuid) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('version', version, 'nombre', nombre, 'firma', firma, 'correo', correo, 'llave', llave, 'titulo', obra_titulo, 'aceptado', aceptado, 'terminado', terminado)
+  from privado.acuerdos where historia = p_id order by id desc limit 1;
+$$;
+-- Los anuncios entre capítulos de las obras de creadores, sin los que vio su propio autor
+create or replace view privado.anuncios as
+  select i.obra, privado.mes(i.creado) mes from public.impresiones i where i.tipo = 'intersticial' and i.obra like 'c-%'
+    and not exists (select 1 from public.historias h join public.historias s on s.autor_pub = h.autor_pub where h.obra = i.obra and s.autor = i.autor);
+-- Una obra, capítulo por capítulo y mes por mes. Su autor y quien revisa ven los mismos números.
+create or replace function privado.numeros(p_obra text) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'titulos', (select coalesce(jsonb_agg(x ->> 't' order by i), '[]'::jsonb) from public.publicadas p, jsonb_array_elements(p.datos -> 'capitulos') with ordinality e(x, i) where p.obra = p_obra),
+    'caps', (select coalesce(jsonb_agg(jsonb_build_object('cap', cap, 'lectores', n, 'leidos', f) order by cap), '[]'::jsonb) from (select cap, count(distinct lector) n, count(distinct lector) filter (where leido) f from privado.lecturas where obra = p_obra group by cap) c),
+    'meses', (select coalesce(jsonb_agg(jsonb_build_object('mes', mes, 'lectores', n, 'leidos', f, 'anuncios', a) order by mes desc), '[]'::jsonb) from (
+      select mes, sum(n) n, sum(f) f, sum(a) a from (
+        select mes, count(distinct lector) n, count(*) filter (where leido) f, 0 a from privado.lecturas where obra = p_obra group by mes
+        union all select mes, 0, 0, count(*) from privado.anuncios where obra = p_obra group by mes) u group by mes) t));
+$$;
 create or replace function privado.huella(x text) returns text language sql immutable set search_path = '' as $$
   select encode(sha256(convert_to(x, 'UTF8')), 'hex');
 $$;
@@ -176,7 +280,9 @@ declare h public.historias; f jsonb;
 begin
   h := privado.mia(p_id, p_clave); f := privado.faltan(h);
   if jsonb_array_length(f) = 0 and h.estado = 'subiendo' then
+    if not privado.acuerdo_vigente(p_id) then raise exception 'Falta aceptar el acuerdo. Si no lo ves, cierra y abre Pa''leer para actualizarla' using errcode = 'P0003'; end if;
     update public.historias set estado = 'pendiente', enviada = now(), nota = '' where id = p_id returning * into h;
+    delete from privado.lecturas where mes < now() - interval '24 months'; delete from public.impresiones where creado < now() - interval '24 months'; -- lo que promete la política de privacidad
   end if;
   return jsonb_build_object('estado', h.estado, 'version', h.version, 'faltan', f);
 end $$;
@@ -191,6 +297,7 @@ declare h public.historias;
 begin
   h := privado.mia(p_id, p_clave);
   delete from public.publicadas where historia = p_id;
+  update privado.acuerdos set terminado = now() where historia = p_id and terminado is null;
   update public.historias set estado = 'retirada', datos = jsonb_build_object('titulo', h.datos ->> 'titulo', 'tipo', h.datos ->> 'tipo', 'nombre', h.datos ->> 'nombre'), capitulos = '[]'::jsonb, nota = '', cambiada = now(), version = version + 1 where id = p_id;
   return (select coalesce(jsonb_agg(name), '[]'::jsonb) from storage.objects where bucket_id = 'historias' and name like p_id::text || '/%');
 end $$;
@@ -199,6 +306,40 @@ begin
   if auth.uid() is null then raise exception 'Sin sesión' using errcode = '42501'; end if;
   insert into public.reportes_obra (obra, motivo, texto, autor) values (p_obra, p_motivo, left(btrim(coalesce(p_texto, '')), 1000), auth.uid())
     on conflict (obra, autor) do update set motivo = excluded.motivo, texto = excluded.texto, creado = now();
+end $$;
+
+-- El creador firma con su nombre real. Vale para esta historia, hasta que la retire o haya una versión nueva.
+create or replace function public.aceptar_acuerdo(p_id uuid, p_clave text, p_version int, p_nombre text) returns void language plpgsql security definer set search_path = '' as $$
+declare h public.historias; n text := regexp_replace(btrim(left(coalesce(p_nombre, ''), 120)), '\s+', ' ', 'g');
+begin
+  h := privado.mia(p_id, p_clave);
+  if p_version is distinct from (select max(version) from public.acuerdos_textos) then raise exception 'El acuerdo cambió. Ábrelo otra vez para leerlo'; end if;
+  if n !~ '^\S{2,}( \S+)+$' then raise exception 'Escribe tu nombre y tu apellido'; end if;
+  if privado.acuerdo_vigente(p_id) then return; end if;
+  update privado.acuerdos set terminado = now() where historia = p_id and terminado is null;
+  insert into privado.acuerdos (historia, autor_pub, obra_titulo, version, nombre, firma, correo, llave, cuenta)
+    values (p_id, h.autor_pub, h.datos ->> 'titulo', p_version, n, h.datos ->> 'nombre', h.datos ->> 'contacto', coalesce(h.datos ->> 'llave', ''), auth.uid());
+end $$;
+-- La copia del creador: el texto exacto que aceptó
+create or replace function public.mi_acuerdo(p_id uuid, p_clave text) returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  perform privado.mia(p_id, p_clave);
+  return privado.acuerdo_de(p_id) || jsonb_build_object('texto', (select t.texto from public.acuerdos_textos t join privado.acuerdos a using (version) where a.historia = p_id order by a.id desc limit 1));
+end $$;
+create or replace function public.mis_numeros(p_id uuid, p_clave text) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare h public.historias;
+begin h := privado.mia(p_id, p_clave); return privado.numeros(h.obra); end $$;
+-- La app avisa cuando alguien lleva un rato en un capítulo, y otra vez al terminarlo. No cuentan el autor ni quien revisa.
+create or replace function public.anotar_lectura(p_obra text, p_cap int, p_leido boolean) returns void language plpgsql security definer set search_path = '' as $$
+declare p public.publicadas;
+begin
+  if auth.uid() is null then raise exception 'Sin sesión' using errcode = '42501'; end if;
+  select * into p from public.publicadas where obra = p_obra;
+  if p.obra is null or p_cap is null or p_cap < 0 or p_cap >= jsonb_array_length(p.datos -> 'capitulos') then return; end if;
+  if privado.es_revisor() or exists (select 1 from public.historias where autor = auth.uid() and autor_pub = p.autor_pub) then return; end if;
+  insert into privado.lecturas as l (obra, mes, lector, cap, leido)
+    values (p_obra, privado.mes(now()), privado.huella(auth.uid()::text || p_obra || (select valor from privado.sal)), p_cap, coalesce(p_leido, false))
+    on conflict (obra, mes, lector, cap) do update set leido = l.leido or excluded.leido;
 end $$;
 
 -- ---------- Lo que usa quien revisa ----------
@@ -223,7 +364,7 @@ end $$;
 create or replace function public.rev_historia(p_id uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 begin
   perform privado.solo_revisor();
-  return (select jsonb_build_object('id', id, 'estado', estado, 'version', version, 'datos', datos, 'capitulos', capitulos, 'nota', nota, 'obra', obra, 'enviada', enviada) from public.historias where id = p_id);
+  return (select jsonb_build_object('id', id, 'estado', estado, 'version', version, 'datos', datos, 'capitulos', capitulos, 'nota', nota, 'obra', obra, 'enviada', enviada, 'acuerdo', privado.acuerdo_de(id)) from public.historias where id = p_id);
 end $$;
 -- Aprobar exige la misma versión que se revisó: si el creador la cambió mientras tanto, no sale.
 create or replace function public.rev_decidir(p_id uuid, p_version int, p_estado text, p_nota text, p_portada text default null) returns text language plpgsql security definer set search_path = '' as $$
@@ -234,6 +375,7 @@ begin
   if h.id is null then raise exception 'No existe'; end if;
   if p_estado = 'retirada' then
     delete from public.publicadas where historia = p_id;
+    update privado.acuerdos set terminado = now() where historia = p_id and terminado is null;
     update public.historias set estado = 'retirada', nota = left(coalesce(p_nota, ''), 1000), revisada = now() where id = p_id;
     return h.obra;
   end if;
@@ -272,6 +414,23 @@ begin
       where o.bucket_id = 'portadas' and o.created_at < now() - interval '1 hour' and not exists (select 1 from public.publicadas p where p.datos ->> 'portada' = o.name)));
 end $$;
 
+-- Lectores, capítulos y anuncios de cada obra: los del mes pedido y los de siempre. Son conteos, no estimaciones.
+create or replace function public.rev_numeros(p_mes date default null) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare v_mes date := coalesce(p_mes, privado.mes(now()));
+begin
+  perform privado.solo_revisor();
+  return jsonb_build_object('mes', v_mes,
+    'meses', (select jsonb_agg(x order by x desc) from (select mes x from privado.lecturas union select mes from privado.anuncios union select privado.mes(now())) t),
+    'obras', (select coalesce(jsonb_agg(jsonb_build_object('obra', h.obra, 'historia', h.id, 'titulo', h.datos ->> 'titulo', 'autor', h.datos ->> 'nombre', 'publicada', exists (select 1 from public.publicadas where historia = h.id),
+        'lectores', l.m, 'lectoresTotal', l.t, 'leidos', l.cm, 'leidosTotal', l.ct, 'anuncios', a.m, 'anunciosTotal', a.t) order by l.m desc, l.t desc, h.obra), '[]'::jsonb)
+      from public.historias h
+      cross join lateral (select count(distinct lector) filter (where mes = v_mes) m, count(distinct lector) t, count(*) filter (where leido and mes = v_mes) cm, count(*) filter (where leido) ct from privado.lecturas where obra = h.obra) l
+      cross join lateral (select count(*) filter (where mes = v_mes) m, count(*) t from privado.anuncios where obra = h.obra) a
+      where h.obra is not null));
+end $$;
+create or replace function public.rev_obra(p_obra text) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin perform privado.solo_revisor(); return privado.numeros(p_obra); end $$;
+
 -- ---------- Imágenes ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('historias', 'historias', false, 2097152, array['image/webp', 'image/jpeg']),
@@ -308,8 +467,10 @@ create policy "portadas: borrar" on storage.objects for delete to authenticated 
 revoke execute on all functions in schema privado from public, anon, authenticated;
 revoke execute on function public.guardar_envio(uuid, text, text, jsonb, jsonb), public.enviar_historia(uuid, text), public.mis_historias(jsonb), public.retirar_historia(uuid, text), public.reportar_obra(text, text, text),
   public.entrar_revisor(text), public.salir_revisor(), public.soy_revisor(), public.rev_lista(), public.rev_historia(uuid), public.rev_decidir(uuid, int, text, text, text), public.rev_cerrar_reporte(bigint), public.rev_sobrantes(),
+  public.aceptar_acuerdo(uuid, text, int, text), public.mi_acuerdo(uuid, text), public.mis_numeros(uuid, text), public.anotar_lectura(text, int, boolean), public.rev_numeros(date), public.rev_obra(text),
   public.img_subir(text), public.img_ver(text), public.img_borrar(text) from public, anon;
 grant execute on function public.guardar_envio(uuid, text, text, jsonb, jsonb), public.enviar_historia(uuid, text), public.mis_historias(jsonb), public.retirar_historia(uuid, text), public.reportar_obra(text, text, text),
   public.entrar_revisor(text), public.salir_revisor(), public.soy_revisor(), public.rev_lista(), public.rev_historia(uuid), public.rev_decidir(uuid, int, text, text, text), public.rev_cerrar_reporte(bigint), public.rev_sobrantes(),
+  public.aceptar_acuerdo(uuid, text, int, text), public.mi_acuerdo(uuid, text), public.mis_numeros(uuid, text), public.anotar_lectura(text, int, boolean), public.rev_numeros(date), public.rev_obra(text),
   public.img_subir(text), public.img_borrar(text) to authenticated;
 grant execute on function public.img_ver(text) to anon, authenticated;

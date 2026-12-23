@@ -8,6 +8,7 @@ import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
 import { entreCapitulos } from './ads.js';
+import * as lecturas from './lecturas.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
 import { hayRecuerdo, tocaRecordar, abrirRecuerdo } from './recuerdo.js';
@@ -42,7 +43,7 @@ export async function abrirLibro(it, { ch, p, ultima, onClose, onAsComic } = {})
 
 export function cerrarLibro() {
   if (bk.hidden) return;
-  salirLector(); voz.parar();
+  salirLector(); voz.parar(); lecturas.cerro();
   guardarPos(true); stats.parar();
   bk.hidden = true; document.body.style.overflow = ''; tx.innerHTML = ''; ocultarSel(); liberar();
   B.onClose && B.onClose();
@@ -61,7 +62,7 @@ async function idiomaLibro(it) {
   if (l && B.it === it) { it.idioma = l; DB.put(it); poner(); }
 }
 async function cargarCap(ch, p = 0) {
-  const it = B.it; B.ch = ch; liberar();
+  const it = B.it; B.ch = ch; liberar(); lecturas.abrio(it, ch);
   const html = await DB.blob(`${it.id}:c:${ch}`);
   const c = it.caps[ch];
   const ult = ch >= it.caps.length - 1;
@@ -278,7 +279,7 @@ function guardarPos(ya) {
   if (ya) f(); else saveT = setTimeout(f, 600);
 }
 function capLeido() {
-  celebrar();
+  celebrar(); lecturas.termino(B.it, B.ch);
   const c = B.it.caps[B.ch];
   if (!c.leido) { c.leido = true; if (B.it.prueba) return; stats.capituloLeido(); if (B.ch === B.it.caps.length - 1) { B.it.terminado = true; stats.terminado(B.it.id); } DB.put(B.it); }
 }

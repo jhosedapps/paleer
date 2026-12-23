@@ -44,7 +44,7 @@ export async function crear(tipo) {
   await guardar(h); persistir(); return h;
 }
 export const capNuevo = h => ({ id: azar(8), t: 'Capítulo ' + (h.caps.length + 1), ...(esComic(h) ? { paginas: [] } : { texto: '' }) });
-export const autor = () => { let a = store.get('autor', null); if (!a?.clave) store.set('autor', a = { nombre: '', pais: '', bio: '', enlace: '', llave: '', contacto: '', ...a, clave: azar(32) }); return a; };
+export const autor = () => { let a = store.get('autor', null); if (!a?.clave) store.set('autor', a = { nombre: '', pais: '', bio: '', enlace: '', llave: '', contacto: '', real: '', ...a, clave: azar(32) }); return a; };
 export const ponerAutor = a => store.set('autor', { ...autor(), ...a });
 
 /* ---------- imágenes ----------
@@ -134,13 +134,20 @@ export function revisar(h) {
   else if (vacio >= 0) f.push(`«${h.caps[vacio].t || 'Capítulo ' + (vacio + 1)}» está vacío`);
   return f;
 }
-export async function enviar(h, prog = () => {}) {
+/* El acuerdo se firma una vez por historia. Vuelve a salir si hay una versión nueva o si la había retirado. */
+export const faltaAcuerdo = (h, version) => h.envio?.acuerdo !== version || h.envio.estado === 'retirada';
+export const acuerdo = nube.acuerdo;
+export const misNumeros = h => nube.rpc('mis_numeros', { p_id: h.id, p_clave: h.clave });
+export const miAcuerdo = h => nube.rpc('mi_acuerdo', { p_id: h.id, p_clave: h.clave });
+/* firma: { version, nombre } si acaba de aceptar el acuerdo */
+export async function enviar(h, prog = () => {}, firma = null) {
   await portadaAuto(h);
   const a = autor(), datos = { titulo: h.titulo, sinopsis: h.sinopsis, tipo: h.tipo, clase: h.clase, dir: h.dir, publico: h.publico, generos: h.generos, portada: h.portada, nombre: a.nombre, pais: a.pais, bio: a.bio, enlace: a.enlace, llave: a.llave, contacto: a.contacto };
   const cuando = h.updated, capitulos = h.caps.map((c, i) => ({ t: c.t.trim() || 'Capítulo ' + (i + 1), ...(esComic(h) ? { paginas: c.paginas } : { texto: c.texto }) }));
   prog(.03);
   let { faltan } = await nube.rpc('guardar_envio', { p_id: h.id, p_clave: h.clave, p_autor: a.clave, p_datos: datos, p_capitulos: capitulos }), r;
-  h.envio = { ...h.envio, estado: 'subiendo' }; await poner(h);
+  if (firma) await nube.rpc('aceptar_acuerdo', { p_id: h.id, p_clave: h.clave, p_version: firma.version, p_nombre: firma.nombre });
+  h.envio = { ...h.envio, estado: 'subiendo', ...(firma && { acuerdo: firma.version }) }; await poner(h);
   const total = faltan.length; let van = 0;
   const cola = [...faltan], obrero = async () => {
     for (let n; (n = cola.shift());) {
@@ -150,7 +157,8 @@ export async function enviar(h, prog = () => {}) {
     }
   };
   await Promise.all([obrero(), obrero(), obrero()]);
-  r = await nube.rpc('enviar_historia', { p_id: h.id, p_clave: h.clave });
+  try { r = await nube.rpc('enviar_historia', { p_id: h.id, p_clave: h.clave }); }
+  catch (e) { if (/acuerdo/.test(e.message)) { h.envio.acuerdo = null; await poner(h); throw new Error('El acuerdo cambió. Toca «Enviar a revisión» otra vez para leerlo'); } throw e; }
   if (r.estado !== 'pendiente') throw new Error('No llegaron todas las imágenes. Intenta de nuevo');
   h.envio = { ...h.envio, estado: 'pendiente', version: r.version, nota: '', cuando }; await poner(h); prog(1);
 }
@@ -198,7 +206,7 @@ export async function paraCopia() {
 export async function deCopia(c) {
   if (!c || typeof c !== 'object') return;
   const t = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', a = c.autor;
-  if (a && /^[a-z0-9]{32}$/.test(a.clave) && !store.get('autor', null)?.nombre) store.set('autor', Object.fromEntries(['clave', 'nombre', 'pais', 'bio', 'enlace', 'llave', 'contacto'].map(k => [k, t(a[k], 400)])));
+  if (a && /^[a-z0-9]{32}$/.test(a.clave) && !store.get('autor', null)?.nombre) store.set('autor', Object.fromEntries(['clave', 'nombre', 'pais', 'bio', 'enlace', 'llave', 'contacto', 'real'].map(k => [k, t(a[k], 400)])));
   const ya = new Set((await lista()).map(h => h.id));
   for (const h of Array.isArray(c.historias) ? c.historias : []) {
     if (!/^[0-9a-f-]{36}$/.test(h?.id) || !/^[a-z0-9]{32}$/.test(h.clave) || ya.has(h.id) || !Array.isArray(h.caps)) continue;
@@ -206,6 +214,6 @@ export async function deCopia(c) {
     await poner({ id: h.id, clave: h.clave, tipo: comic ? 'comic' : 'libro', clase: comic ? (['Manga', 'Manhwa'].includes(h.clase) ? h.clase : 'Cómic') : 'Novela', dir: h.dir === 'rtl' ? 'rtl' : 'ltr', titulo: t(h.titulo, 120), sinopsis: t(h.sinopsis, 1200),
       generos: (Array.isArray(h.generos) ? h.generos : []).filter(g => GENEROS.includes(g)).slice(0, 3), publico: h.publico === '13' ? '13' : 'todos', portada: null, creada: +h.creada || Date.now(), updated: +h.updated || Date.now(),
       caps: h.caps.slice(0, 300).map(x => ({ id: azar(8), t: t(x?.t, 120), ...(comic ? { paginas: [] } : { texto: t(x?.texto, 2e6) }) })),
-      ...(e && typeof e === 'object' && { envio: { estado: t(e.estado, 20), nota: t(e.nota, 1000), obra: t(e.obra, 60) || null, publicada: !!e.publicada, cuando: +e.cuando || 0 } }) });
+      ...(e && typeof e === 'object' && { envio: { estado: t(e.estado, 20), nota: t(e.nota, 1000), obra: t(e.obra, 60) || null, publicada: !!e.publicada, cuando: +e.cuando || 0, acuerdo: +e.acuerdo || null } }) });
   }
 }

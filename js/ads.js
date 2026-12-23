@@ -132,4 +132,4 @@ export const verAnuncioTraducir = sigue => recompensa(() => store.set('trHasta',
 
 /* Impresiones por obra y creador: base para repartir ganancias con los creadores.
    Solo obras del catálogo; nunca se envía nada de archivos propios. */
-function registrar(obra, creador, tipo) { nube.impresion(obra, creador || null, tipo).catch(() => {}); }
+function registrar(obra, creador, tipo) { if (PRUEBA) return; /* los de prueba no pagan: no cuentan */ nube.impresion(obra, creador || null, tipo).catch(() => {}); }

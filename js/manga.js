@@ -4,6 +4,7 @@ import * as ocr from './ocr.js';
 import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
+import * as lecturas from './lecturas.js';
 import { entreCapitulos, pideAnuncioTraducir, primeraTraduccionUsada, verAnuncioTraducir } from './ads.js';
 import { finVenta } from './venta.js';
 import { DB } from './db.js';
@@ -29,7 +30,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
   R.s = s; R.ch = ch; R.page = page || 0; R.end = false; R.mode = modoEfectivo(s); R.dir = s.dir;
   freeUrls();
   const c = s.chapters[ch];
-  entrarLector(cerrarComic);
+  entrarLector(cerrarComic); lecturas.abrio(s, ch);
   const rd = $('#rd'); rd.hidden = false; document.body.style.overflow = 'hidden';
   $('#rTitle').textContent = s.titulo; $('#rCh').textContent = c.name;
   // ya en español (obra del catálogo o detectado al traducir antes): no hay nada que traducir
@@ -101,7 +102,7 @@ async function conReintento(normal, tarea) {
 export function cerrarComic() {
   quitarTraduccion();
   if ($('#rd').hidden) return;
-  salirLector();
+  salirLector(); lecturas.cerro();
   stats.parar();
   freeUrls(); $('#rd').hidden = true; $('#hint').hidden = true; document.body.style.overflow = ''; $('#vs').innerHTML = ''; $('#pg').innerHTML = '';
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
@@ -146,7 +147,7 @@ function render(restore) {
 function updSlider() { const n = R.s.chapters[R.ch].count; $('#sAnt').disabled = !R.end && R.page === 0; $('#sSig').disabled = R.end; $('#rSl').value = R.page; $('#rNum').textContent = R.end ? 'Fin' : `${R.page + 1} / ${n}`; }
 function saveProg() { clearTimeout(saveT); saveT = setTimeout(() => { R.s.progress = { ch: R.ch, page: R.page, started: true }; R.s.updated = Date.now(); DB.put(R.s); }, 500); }
 function markRead() {
-  celebrar();
+  celebrar(); lecturas.termino(R.s, R.ch);
   const c = R.s.chapters[R.ch];
   if (!c.read) { c.read = true; if (R.s.prueba) return; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); }
 }
