@@ -23,6 +23,7 @@ import { saludar, tarjetaCompanero, precargar as precargarGestos } from './compa
 import { seccionQueLeer, conectarQueLeer } from './queleer.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { mandar as mandarLecturas } from './lecturas.js';
+import * as misterio from './misterio.js';
 import * as personaje from './personaje.js';
 import { compartirEnlace } from './compartir.js';
 import { enKids, entrarKids, guardia, vKids } from './kids.js';
@@ -699,6 +700,7 @@ async function pintarVotos() {
 function tarjetaJuegos() {
   const yo = personaje.miPersonaje();
   return `<section class="juegos"><h2>Juegos</h2>
+    <a href="#/misterio"><i>${icono('lupa')}</i><span><b>El libro misterioso</b><small>${misterio.estado()}</small></span>${icono('siguiente')}</a>
     <a href="#/personaje"><i>${icono('mascara')}</i><span><b>¿Qué personaje eres?</b><small>${yo ? `Eres ${esc(yo.n)}` : 'Cuatro preguntas y un libro para ti'}</small></span>${icono('siguiente')}</a></section>`;
 }
 function vComunidad() {
@@ -1064,7 +1066,7 @@ async function render() {
   const [, arg, ...mas] = location.hash.replace(/^#\/?/, '').split('/');
   if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
-  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', personaje: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
+  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', personaje: 'comunidad', misterio: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
   document.body.classList.toggle('encielo', ruta === 'cielo');
@@ -1078,6 +1080,7 @@ async function render() {
   else if (ruta === 'item') await vItem(leerUrl(arg));
   else if (ruta === 'biblioteca') await vBiblioteca();
   else if (ruta === 'comunidad') vComunidad();
+  else if (ruta === 'misterio' && catalogo.obras.length) await misterio.vMisterio(view, catalogo, { arg, avisar: avisarInsignias });
   else if (ruta === 'personaje' && catalogo.obras.length) personaje.vPersonaje(view, catalogo);
   else if (ruta === 'perfil') vPerfil();
   else if (ruta === 'cielo') arg === 'todo' ? vCieloTodo(view, catalogo) : await vCielo(view, catalogo, leerUrl(arg));
@@ -1116,7 +1119,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
     history.replaceState(null, '', propios().length && !sencillo() ? '#/biblioteca' : '#/explorar');
   }
   // quien llega directo a leer (desde Google) o a jugar (con el enlace de alguien) no ve la bienvenida encima: sale en la próxima visita
-  const directo = /^#\/(leer|personaje)(\/|$)/.test(location.hash);
+  const directo = /^#\/(leer|personaje|misterio)(\/|$)/.test(location.hash);
   await render();
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);

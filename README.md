@@ -31,6 +31,7 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 
 En una sola tarjeta, arriba en Comunidad. No salen en Kids ni en el modo sencillo.
 
+- **El libro misterioso** (`js/misterio.js`, `#/misterio`): un libro por día, el mismo para todos, con seis pistas. Se pueden jugar los seis días anteriores, pero no suman racha. Las palabras se escogen a mano en `herramientas/misterio.json` y `python3 herramientas/misterio.py` arma `data/misterio.json`. **Al sumar un libro, agrégale sus cinco palabras**: que no delaten el final.
 - **¿Qué personaje eres?** (`js/personaje.js`, `#/personaje`): cuatro preguntas y uno de doce personajes de los clásicos, con su libro. También es la pregunta de la bienvenida. Los textos no dicen si quien juega es hombre o mujer ni cuentan qué pasa en el libro. Si cambias una respuesta, revisa que los doce sigan saliendo.
 
 ## Guardar, compartir y quitar

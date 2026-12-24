@@ -12,7 +12,7 @@ const anotar = e => { const t = String(e?.message || e || '').replace(/[«"'][^�
 addEventListener('error', e => { if (e.message) anotar(e.message); });
 addEventListener('unhandledrejection', e => anotar(e.reason));
 
-const PANTALLA = { explorar: 'Explorar', catalogo: 'Catálogo completo', obra: 'Ficha de una obra', creador: 'Página de un autor', item: 'Ficha de un archivo propio', biblioteca: 'Mi biblioteca', comunidad: 'Comunidad', personaje: '¿Qué personaje eres?', perfil: 'Perfil', cielo: 'Tu cielo', estante: 'Un estante', escribir: 'Escribir mi historia', revisar: 'Panel', buscar: 'Buscador' };
+const PANTALLA = { explorar: 'Explorar', catalogo: 'Catálogo completo', obra: 'Ficha de una obra', creador: 'Página de un autor', item: 'Ficha de un archivo propio', biblioteca: 'Mi biblioteca', comunidad: 'Comunidad', misterio: 'El libro misterioso', personaje: '¿Qué personaje eres?', perfil: 'Perfil', cielo: 'Tu cielo', estante: 'Un estante', escribir: 'Escribir mi historia', revisar: 'Panel', buscar: 'Buscador' };
 function pantalla() { // sin lo que la persona buscó ni el nombre de sus archivos
   const [r, id] = location.hash.replace(/^#\/?/, '').split('/');
   return (PANTALLA[r] || 'Explorar') + (r === 'obra' && id ? ': ' + id.slice(0, 60) : '');
