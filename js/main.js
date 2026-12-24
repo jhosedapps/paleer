@@ -67,7 +67,7 @@ async function pedirCreadas() {
   if (pedidas || enKids() || !propias.obras.length) return; pedidas = true;
   const antes = catalogo; await historias.traerPublicadas(sumarCreadas); await cargarItems();
   // la pantalla se repinta solo si las muestra y nadie está leyendo ni respondiendo algo
-  if (catalogo !== antes && /^#\/(explorar|obra|creador)/.test(location.hash) && $('#modal').hidden && $('#rd').hidden && $('#bk').hidden && scrollY < 200) { primera = true; render(); }
+  if (catalogo !== antes && /^#\/(explorar|catalogo|obra|creador)/.test(location.hash) && $('#modal').hidden && $('#rd').hidden && $('#bk').hidden && scrollY < 200) { primera = true; render(); }
 }
 addEventListener('paleer:publicadas', () => { pedidas = false; pedirCreadas(); });
 const propios = () => items.filter(i => i.origen === 'propio');
@@ -129,7 +129,29 @@ const paraSencillo = () => ({ catalogo, items, propios: propios(), progreso, dur
 
 /* ---------- Explorar ---------- */
 const dur = o => { if (o.tipo === 'comic') return ` · ${plural(o.capitulos, 'episodio')}`; const m = Math.max(1, Math.round(o.palabras / 230)); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
-let genero = 'Todo';
+/* Las filas de Explorar. Allí sale una muestra que cambia cada día y no repite obras entre filas; «Ver todas» abre la
+   fila completa en #/catalogo/<clave>. #/catalogo es todo el catálogo. */
+const MUESTRA = 10;
+const FILAS = [
+  { id: 'comics', t: 'Manga y cómics libres', va: o => o.tipo === 'comic' && o.origen !== 'creador', extra: o => ` · ${plural(o.capitulos, 'episodio')}` },
+  { id: 'latinoamerica', t: 'Clásicos latinoamericanos', va: o => o.region === 'latam' && o.tipo === 'libro' && o.origen !== 'creador', extra: o => ` · ${esc(o.pais)}` },
+  { id: 'espana', t: 'Clásicos de España', va: o => o.region === 'espana', extra: () => '' },
+  { id: 'mundo', t: 'Clásicos del mundo', va: o => o.region === 'mundo' && o.tipo === 'libro', extra: o => ` · ${esc(o.pais)}` },
+  { id: 'un-rato', t: 'Para leer en un rato', va: o => o.tipo !== 'comic' && o.origen !== 'creador' && o.palabras < 60000, orden: (a, b) => a.palabras - b.palabras, extra: dur },
+  { id: 'creadores', t: 'Historias de creadores', va: o => o.origen === 'creador', extra: o => ` · ${esc(o.pais)}` }
+];
+const deFila = f => { const l = catalogo.obras.filter(f.va); return f.orden ? l.sort(f.orden) : l; };
+function filasCortas(dia) {
+  const vistas = new Set();
+  return FILAS.map(f => {
+    const todas = deFila(f), n = todas.length, nuevas = todas.filter(o => !vistas.has(o.id));
+    const giro = n > MUESTRA ? dia * 7 % nuevas.length || 0 : 0; // las filas que caben enteras no cambian de orden
+    const l = [...nuevas.slice(giro), ...nuevas.slice(0, giro)].slice(0, MUESTRA); if (f.orden) l.sort(f.orden);
+    l.forEach(o => vistas.add(o.id));
+    return fila(f.t, l.map(o => tarjetaObra(o, f.extra(o))), n > l.length ? `<a class="vertodas" href="#/catalogo/${f.id}" aria-label="Ver todas: ${f.t}">Ver todas · ${n}</a>` : '');
+  }).join('');
+}
+let genero = 'Todo', generoDe = '';
 // 0 sin abrir, 1 empezada, 2 leída; con capítulo, solo si ya leyó ese
 function leidoDe(o, c) {
   const it = items.find(i => i.id === 'cat-' + o.id); if (!it) return 0;
@@ -143,8 +165,6 @@ async function vExplorar() {
   const dia = Math.floor(Date.now() / 864e5);
   const dest = obras[dia % obras.length];
   const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
-  const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
-  const lista = () => genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
   view.innerHTML = `
   <section class="hero"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
     <div class="wrap"><div>
@@ -155,37 +175,43 @@ async function vExplorar() {
       <div class="row"><a href="#/leer/${esc(dest.id)}"><button class="pri">Leer gratis</button></a><a href="#/obra/${esc(dest.id)}"><button>Más información</button></a></div>
     </div><img class="hcov" loading="lazy" src="${esc(dest.portada)}" alt=""></div></section>
   <div class="wrap">
-    <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics de 3 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
+    <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics de 3 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
     ${seccionQueLeer(obras)}
     ${callados() ? '' : fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
-    ${fila('Manga y cómics libres', obras.filter(o => o.tipo === 'comic' && o.origen !== 'creador').map(o => tarjetaObra(o, ` · ${plural(o.capitulos, 'episodio')}`)))}
-    ${fila('Clásicos latinoamericanos', obras.filter(o => o.region === 'latam').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
-    ${fila('Clásicos de España', obras.filter(o => o.region === 'espana').map(o => tarjetaObra(o)))}
-    ${fila('Clásicos del mundo', obras.filter(o => o.region === 'mundo' && o.tipo === 'libro').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
-    ${fila('Para leer en un rato', obras.filter(o => o.tipo !== 'comic' && o.origen !== 'creador' && o.palabras < 60000).sort((a, b) => a.palabras - b.palabras).map(o => tarjetaObra(o, dur(o))))}
-    ${fila('Historias de creadores', obras.filter(o => o.origen === 'creador').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
+    ${filasCortas(dia)}
+    <a class="verlista" href="#/catalogo">${icono('biblioteca')}<span><b>Ver todo el catálogo</b><small>${plural(obras.length, 'obra')}, por género. Gratis y legales.</small></span>${icono('siguiente')}</a>
     <section class="shelf"><div class="promo"><div><h3>¿Tienes una historia?</h3><p>Escribe tu novela o sube tu cómic, manga o manhwa. Gratis para leer, y con un botón para que tus lectores te apoyen.</p><a href="#/escribir"><button class="pri" style="margin-top:14px">Escribir mi historia</button></a></div></div></section>
     ${slot('explorar')}
-    <section class="shelf"><div class="sh"><h2>Todo el catálogo</h2><small class="meta" id="genN"></small></div>
-      <div class="genres" id="gen">${generos.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
-      <div class="grid" id="genL" style="margin-top:18px"></div>
-    </section>
     <p class="lic">Todo el catálogo es de dominio público, tiene licencia libre, lo publica su propio autor o es nuestro. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
   </div>`;
   view.querySelector('[data-kids]').onclick = entrarKids;
   conectarQueLeer(obras, leidoDe);
-  $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; pintarGenero(); } };
-  // al cambiar de género solo cambia la lista: lo demás de la pantalla no se mueve
-  const pintarGenero = () => {
-    const l = lista();
-    $$('#gen button').forEach(b => b.classList.toggle('on', b.dataset.g === genero));
-    $('#genN').textContent = `${plural(l.length, 'obra')} · gratis y legales`;
-    $('#genL').innerHTML = l.map(o => tarjetaObra(o)).join('');
-  };
-  pintarGenero();
   pintarPortadas(view);
+}
+
+/* ---------- El catálogo completo, o una fila entera ---------- */
+function vCatalogo(clave) {
+  const f = FILAS.find(x => x.id === clave), obras = f ? deFila(f) : catalogo.obras;
+  if (!obras.length) { if (catalogo.obras.length) vNoExiste(); else vExplorar(); return; }
+  const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
+  if (generoDe !== (f?.id || '') || !generos.includes(genero)) { genero = 'Todo'; generoDe = f?.id || ''; }
+  view.innerHTML = `<div class="wrap vcat">
+    <button class="back" data-back>← Volver</button>
+    <div class="sh"><h1>${f ? f.t : 'Todo el catálogo'}</h1><small class="meta" id="genN" role="status"></small></div>
+    <div class="genres" id="gen" role="group" aria-label="Género">${generos.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+    <div class="grid" id="genL"></div></div>`;
+  view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
+  // al cambiar de género solo cambia la lista: lo demás de la pantalla no se mueve
+  const pintar = () => {
+    const l = genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
+    $$('#gen button').forEach(b => { b.classList.toggle('on', b.dataset.g === genero); b.setAttribute('aria-pressed', b.dataset.g === genero); });
+    $('#genN').textContent = plural(l.length, 'obra');
+    $('#genL').innerHTML = l.map(o => tarjetaObra(o, f ? f.extra(o) : '')).join('');
+  };
+  $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; pintar(); } };
+  pintar();
 }
 
 /* ---------- Buscar ---------- */
@@ -208,7 +234,7 @@ function vBuscar(texto) {
     const mios = buscar(propios(), t, i => ({ titulo: i.titulo, autor: i.autor }));
     const grupo = (titulo, cards) => cards.length ? `<section class="shelf"><div class="sh"><h2>${titulo}</h2><small class="meta">${plural(cards.length, 'resultado')}</small></div><div class="grid">${cards.join('')}</div></section>` : '';
     res.innerHTML = grupo('En el catálogo', obras.map(o => tarjetaObra(o))) + grupo('En tu biblioteca', mios.map(tarjetaItem))
-      || `<div class="nada">${dibujo('leechuza', { cls: 'pjg' })}<h2>No encontramos «${esc(t)}»</h2><p class="meta">Prueba con otra palabra del título o con el apellido del autor.</p><a href="#/explorar"><button>Ver todo el catálogo</button></a></div>`;
+      || `<div class="nada">${dibujo('leechuza', { cls: 'pjg' })}<h2>No encontramos «${esc(t)}»</h2><p class="meta">Prueba con otra palabra del título o con el apellido del autor.</p><a href="#/catalogo"><button>Ver todo el catálogo</button></a></div>`;
     pintarPortadas(res);
   };
   // la búsqueda queda en la dirección: al volver de una ficha siguen los mismos resultados
@@ -1040,7 +1066,7 @@ async function render() {
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
   document.body.classList.toggle('encielo', ruta === 'cielo');
-  enRuta(ruta || 'explorar');
+  enRuta(ruta === 'catalogo' ? 'explorar' : ruta || 'explorar'); // el catálogo completo es parte de Explorar
   if (ruta === 'leer' && arg) { // #/leer/<obra> sigue donde iba; #/leer/<obra>/<n> abre ese capítulo
     const id = leerUrl(arg), o = obra(id), ch = /^\d+$/.test(mas[0]) && +mas[0] < (o?.episodios?.length ?? o?.capitulos) ? +mas[0] : undefined;
     history.replaceState(null, '', '#/obra/' + arg); await vObra(id); leerObra(id, ch); return;
@@ -1056,6 +1082,7 @@ async function render() {
   else if (ruta === 'estante' && catalogo.obras.length) sen.vEstante(view, paraSencillo(), arg);
   else if (ruta === 'escribir') await escribir.vEscribir(view, [arg, ...mas]);
   else if (ruta === 'revisar') await revisar.vRevisar(view, [arg]);
+  else if (ruta === 'catalogo') vCatalogo(leerUrl(arg));
   else if (ruta === 'buscar') vBuscar(leerUrl(arg));
   else await vExplorar();
   if (!primera) { volverAlLugar(); view.focus({ preventScroll: true }); }
