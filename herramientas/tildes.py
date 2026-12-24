@@ -36,7 +36,7 @@ def modernizar(h, saber=None):
             if v and v != b and n[v] >= 3 and n[b] <= n[v] * .05 and v[-1] not in 'éó': q = v   # «apago» y «apagó» son palabras distintas
         if q is None and saber and len(b) > 5:   # formas regulares que no estén en otros libros: «olvideis», «opcion»
             verbo = re.match(r'(.+[aei]r)ia(s|n|mos|is)?$', b)
-            q = re.sub(r'([ae])is$', lambda x: {'a': 'áis', 'e': 'éis'}[x[1]], re.sub(r'([cs])ion$', r'\1ión', b)) if b == sin(b) else None
+            q = re.sub(r'([ae])is$', lambda x: {'a': 'áis', 'e': 'éis'}[x[1]], re.sub(r'([cs])ion$', r'\1ión', b)) if b == sin(b) and not re.search(r'\w{3}[ai]steis$|[ij]eseis$', b) else None   # «empeñasteis» y «dijeseis» no llevan
             if verbo and saber[0][verbo[1]] and not saber[0][b]: q = verbo[1] + 'ía' + (verbo[2] or '')
         if not q or q == b: return p
         cambios[f'{b}>{q}'] += 1
