@@ -88,5 +88,6 @@
  "mago-de-oz": {"frase": {"t": "Dorothy vivía en medio de las grandes praderas de Kansas con el tío Henry, que era granjero, y con la tía Em, que era la esposa del granjero.", "cap": 1}, "similares": ["alicia", "restaurante-de-los-pedidos", "candido"]},
  "pinocho": {"frase": {"t": "No era una madera de lujo, sino un simple leño, de esos que en invierno se meten en las estufas y en las chimeneas para encender el fuego y calentar las habitaciones.", "cap": 1}, "similares": ["mago-de-oz", "alicia", "cuentos-perrault"]},
  "pinocho": {"frase": {"t": "No era una madera de lujo, sino un simple leño, de esos que en invierno se meten en las estufas y en las chimeneas para encender el fuego y calentar las habitaciones.", "cap": 0}, "similares": ["mago-de-oz", "alicia", "cuentos-perrault"]},
- "pinocho": {"frase": {"t": "No era una madera de lujo, sino un simple leño, de esos que en invierno se meten en las estufas y en las chimeneas para encender el fuego y calentar las habitaciones.", "cap": 0}, "similares": ["mago-de-oz", "alicia", "cuentos-perrault"]}
+ "pinocho": {"frase": {"t": "No era una madera de lujo, sino un simple leño, de esos que en invierno se meten en las estufas y en las chimeneas para encender el fuego y calentar las habitaciones.", "cap": 0}, "similares": ["mago-de-oz", "alicia", "cuentos-perrault"]},
+ "libro-de-la-selva": {"frase": {"t": "No hay nada más difícil en el mundo que asustar a una mangosta, porque se la come la curiosidad de la nariz a la cola.", "cap": 4}, "similares": ["cuentos-de-la-selva", "pinocho", "isla-del-tesoro"]}
 }

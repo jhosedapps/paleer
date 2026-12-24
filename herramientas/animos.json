@@ -88,5 +88,6 @@
  "mago-de-oz": {"animos": ["aventura", "sonar", "reir"]},
  "pinocho": {"animos": ["aventura", "reir", "sonar"]},
  "pinocho": {"animos": ["aventura", "reir", "sonar"]},
- "pinocho": {"animos": ["aventura", "reir", "sonar"]}
+ "pinocho": {"animos": ["aventura", "reir", "sonar"]},
+ "libro-de-la-selva": {"animos": ["aventura", "sonar", "miedo"]}
 }
