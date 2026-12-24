@@ -16,6 +16,7 @@ const ajustar = (seg = .4) => { if (vol) { vol.gain.cancelScheduledValues(ctx.cu
 function callar() {
   const f = fuente; fuente = null; suena = ''; turno++;
   if (f) { ajustar(.6); f.ganancia.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { try { f.stop(); } catch {} if (!suena) ctx.suspend(); }, 900); }
+  else ctx?.suspend(); // cerró mientras se bajaba
 }
 async function poner(id) {
   callar(); const yo = turno;
