@@ -27,6 +27,12 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 - Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
 - Cada comentario ajeno tiene «Reportar» y «Bloquear». Bloquear (`js/bloqueados.js`) esconde todo lo de esa cuenta en este dispositivo; la lista no sale de él, salvo en la copia de seguridad, y se deshace en Perfil → «Personas bloqueadas».
 
+## Juegos
+
+En una sola tarjeta, arriba en Comunidad. No salen en Kids ni en el modo sencillo.
+
+- **¿Qué personaje eres?** (`js/personaje.js`, `#/personaje`): cuatro preguntas y uno de doce personajes de los clásicos, con su libro. También es la pregunta de la bienvenida. Los textos no dicen si quien juega es hombre o mujer ni cuentan qué pasa en el libro. Si cambias una respuesta, revisa que los doce sigan saliendo.
+
 ## Guardar, compartir y quitar
 
 En la ficha de cada obra. No salen en el modo sencillo ni en Kids.
