@@ -214,6 +214,14 @@ main{outline:none;padding-bottom:64px}
 .copia button{display:inline-flex;align-items:center;gap:8px}
 .copia .ico{width:18px;height:18px}
 .falta{margin:16px 0 0;background:var(--card);border-radius:14px;height:auto;padding:12px 16px;text-align:left;white-space:normal}
+.setsec details{margin-top:14px}.setsec details p{margin:10px 0 0}.setsec summary{color:var(--mute);font-size:15px}
+.plega>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;list-style:none;color:inherit}.plega>summary::-webkit-details-marker{display:none}
+.plega h3{margin:0}.plega>summary small{grid-row:2;color:var(--mute)}
+.plega>summary::after{content:'';grid-area:1/2/3/3;align-self:center;width:9px;height:9px;margin-inline-end:4px;border:solid var(--acc2);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.plega[open]>summary::after{transform:rotate(225deg)}
+.plega h4{margin:22px 0 10px;font-size:17px}
+.badges.corta .mas{display:none}.todas{width:100%;background:var(--card)}
+.legal{display:flex;flex-wrap:wrap;gap:0 18px;margin:14px 0 0}.legal a,.legal button{padding:0;min-height:44px;line-height:44px;font-size:15px;font-weight:400;color:var(--mute);background:none;text-decoration:underline}
+.links .del{padding:0 20px}
 .links{display:grid;gap:8px;margin:14px 0}
 .links button{justify-content:flex-start;display:flex;background:var(--card);border-radius:14px}
 

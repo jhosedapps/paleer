@@ -719,6 +719,16 @@ function vComunidad() {
   pintarVotos();
 }
 
+/* «Escríbenos», en Perfil: lleva a contar un problema (llega al panel) o a enviar comentarios (abre el correo) */
+function escribenos() {
+  const m = openModal(`<h2>Escríbenos</h2>
+    <button class="opinar" data-problema>${icono('aviso')}<span><b>Contar un problema</b><small>¿Algo falló o se ve raro? Avísanos en un minuto</small></span></button>
+    <button class="opinar" data-opinar>${icono('comentario')}<span><b>Enviar comentarios</b><small>Cuéntanos qué te gusta o qué quieres que agreguemos</small></span></button>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" data-c>Cerrar</button></div>`);
+  m.querySelector('[data-c]').onclick = closeModal;
+  m.querySelector('[data-problema]').onclick = () => { closeModal(); contarProblema(); };
+  m.querySelector('[data-opinar]').onclick = () => { closeModal(); enviarOpinion(); };
+}
 /* ---------- Enviar comentarios: abre un correo a contacto@beltec.me (no se guarda nada en servidores) ---------- */
 function enviarOpinion() {
   let estrellas = 0, tipo = 'idea';
@@ -828,6 +838,9 @@ function vPerfil() {
   const top = r.obras.slice(0, 3);
   const ra = stats.rachas();
   const ins = stats.insignias(), ganadas = ins.filter(b => b.hecho).length;
+  // a la vista: las dos últimas que ganó y las que tiene más cerca; las demás, con «Ver las 16 insignias»
+  const ultimas = ins.filter(b => b.hecho).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).slice(0, 2);
+  const cerca = new Set([...ultimas, ...ins.filter(b => !b.hecho).sort((a, b) => b.v / b.meta - a.v / a.meta), ...ins.filter(b => b.hecho)].slice(0, 4));
   const avisoRacha = ra.leyoHoy ? 'Leechuza está feliz: hoy ya leyeron juntos.' : 'Leechuza duerme. Se despierta cuando quieras leer.';
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Perfil</h1></div>
@@ -846,8 +859,6 @@ function vPerfil() {
       <div class="stat"><b>${r.caps}</b><span>capítulos terminados</span></div>
       <div class="stat"><b>${r.terminados}</b><span>obras terminadas</span></div>
     </div>
-    <button class="opinar" data-problema>${icono('aviso')}<span><b>Contar un problema</b><small>¿Algo falló o se ve raro? Avísanos en un minuto</small></span></button>
-    <button class="opinar" data-a="opinar">${icono('comentario')}<span><b>Enviar comentarios</b><small>Cuéntanos qué te gusta o qué quieres que agreguemos</small></span></button>
     <section class="wrapped">
       <small style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Tu ${anio} en Pa'leer</small>
       ${r.seg >= 600 ? `<h2 style="margin:10px 0 6px">Leíste</h2><div class="big">${stats.fmtTiempo(r.seg)}</div><p>En ${plural(r.diasLeidos, 'día')} distintos${r.mejorMes >= 0 ? `, y tu mejor mes fue ${MESES[r.mejorMes]}` : ''}.</p>
@@ -855,15 +866,21 @@ function vPerfil() {
       : `<h2 style="margin:10px 0 10px">Tu resumen del año se arma solo</h2><p>Mientras más leas, más completo queda: tus horas de lectura, tus obras favoritas y tu mejor mes. Se queda en tu dispositivo.</p><a href="#/explorar"><button class="pri" style="background:#fff;color:#2a1d63">Empezar a leer</button></a>`}
     </section>
     <div class="insh"><h2>Insignias</h2><small class="meta">${ganadas} de ${ins.length}</small></div>
-    <div class="badges">${ins.map(b => `<div class="bdg ${b.hecho ? 'on' : ''}"><i>${icono(b.ico)}</i><b>${b.t}</b><small>${b.d}</small>${b.hecho ? '<em>Lograda</em>' : `<div class="pbar"><span style="width:${Math.round(b.v / b.meta * 100)}%"></span></div>${b.meta > 1 ? `<em>${b.fmt ? b.fmt(b.v) + ' de ' + b.fmt(b.meta) : b.v + ' de ' + b.meta}</em>` : ''}`}</div>`).join('')}</div>
+    <div class="badges corta">${ins.map(b => `<div class="bdg ${b.hecho ? 'on' : ''}${cerca.has(b) ? '' : ' mas'}"><i>${icono(b.ico)}</i><b>${b.t}</b><small>${b.d}</small>${b.hecho ? '<em>Lograda</em>' : `<div class="pbar"><span style="width:${Math.round(b.v / b.meta * 100)}%"></span></div>${b.meta > 1 ? `<em>${b.fmt ? b.fmt(b.v) + ' de ' + b.fmt(b.meta) : b.v + ' de ' + b.meta}</em>` : ''}`}</div>`).join('')}</div>
+    <button data-insignias class="todas">Ver las ${ins.length} insignias</button>
+    <button class="opinar" data-escribenos>${icono('comentario')}<span><b>Escríbenos</b><small>Cuéntanos si algo falló, o qué te gusta y qué quieres que agreguemos</small></span></button>
     <section class="setsec copia"><h3>Copia de seguridad</h3>
-      <p>Guarda en un archivo tu racha, insignias, tu cielo, notas, marcadores, por dónde ibas y las novelas que estés escribiendo. Te sirve para cambiar de celular o pasar de la web a la app.</p>
-      <p>Tus propios libros y cómics no van en la copia porque pesan mucho. Guárdalos aparte: cuando los abras en el otro celular, siguen donde ibas.</p>
+      <p>Guarda tu progreso en un archivo, para cambiar de celular o pasar de la web a la app.</p>
       <div class="row"><button class="pri" data-copia="guardar">${icono('descargar')} Guardar copia</button><button data-copia="recuperar">${icono('subir')} Recuperar copia</button></div>
-      <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia"></section>
-    <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
-    <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">Escribir mi historia</button>${revisar.revisa() ? '<button data-a="revisar">Panel de administrador <em id="nRev"></em></button>' : ''}${bloqueados().length ? `<button data-a="bloqueados">Personas bloqueadas (${bloqueados().length})</button>` : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Repetir la bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="${PRIVACIDAD}" target="_blank" rel="noopener"><button>Política de privacidad</button></a><a href="${TERMINOS}" target="_blank" rel="noopener"><button>Términos de uso</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+      <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia">
+      <details><summary>Qué lleva la copia</summary>
+        <p>Tu racha, insignias, tu cielo, notas, marcadores, por dónde ibas, las obras guardadas para después y las novelas que estés escribiendo.</p>
+        <p>Tus propios libros y cómics no van porque pesan mucho. Guárdalos aparte: cuando los abras en el otro celular, siguen donde ibas.</p></details></section>
+    <details class="setsec plega"><summary><h3>Ajustes de lectura</h3><small>Letra, fondo y forma de pasar las páginas</small></summary>
+      <section><h4>Para libros</h4><div data-aj id="ajL">${htmlLibro()}</div></section>
+      <section><h4>Para manga y cómic</h4><div data-aj id="ajC">${htmlComic()}</div></section></details>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">Escribir mi historia</button>${revisar.revisa() ? '<button data-a="revisar">Panel de administrador <em id="nRev"></em></button>' : ''}${bloqueados().length ? `<button data-a="bloqueados">Personas bloqueadas (${bloqueados().length})</button>` : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Repetir la bienvenida</button><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <p class="legal"><a href="${PRIVACIDAD}" target="_blank" rel="noopener">Política de privacidad</a><a href="${TERMINOS}" target="_blank" rel="noopener">Términos de uso</a><button data-creditos>Créditos y licencias</button></p>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   if (revisar.revisa()) revisar.porRevisar().then(n => { const e = $('#nRev'); if (e && n) e.textContent = n; });
@@ -873,17 +890,17 @@ function vPerfil() {
   view.querySelector('[data-copia="recuperar"]').onclick = () => $('#copiaF').click();
   $('#copiaF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) recuperarCopia(f); };
   view.querySelector('[data-quien]').onclick = () => quienLee();
-  view.querySelector('[data-problema]').onclick = () => contarProblema();
-  view.querySelector('[data-a="opinar"]').onclick = enviarOpinion;
+  view.querySelector('[data-escribenos]').onclick = escribenos;
+  view.querySelector('[data-creditos]').onclick = () => creditos();
+  view.querySelector('[data-insignias]').onclick = e => { view.querySelector('.badges').classList.remove('corta'); e.currentTarget.remove(); };
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
-    if (a === 'opinar') { enviarOpinion(); return; }
     if (a === 'fundador') { ponerCodigo(); return; }
     if (a === 'creador') { location.hash = '#/escribir'; return; }
     if (a === 'bloqueados') { verBloqueados(); return; }
     if (a === 'revisar') { location.hash = '#/revisar'; return; }
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
-    if (a === 'ayuda') ayuda(); else if (a === 'guia') quienLee(true); else if (a === 'creditos') creditos();
+    if (a === 'ayuda') ayuda(); else if (a === 'guia') quienLee(true);
     else if (a === 'borrar') {
       const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores, estadísticas y las historias que estés escribiendo. No se puede deshacer. Si quieres conservar tu progreso, guarda antes una copia de seguridad.${fundador() ? ' También se quita tu insignia de Fundador: guarda tu código para volver a activarla.' : ''}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
       b.querySelector('[data-c]').onclick = closeModal;
