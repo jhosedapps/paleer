@@ -5,7 +5,7 @@ import { store, toast, openSheet } from './util.js';
 import { icono } from './iconos.js';
 
 const MARGEN = .25; // igual que en herramientas/sonidos.py
-const SONIDOS = { lluvia: { n: 'Lluvia', dura: 37 }, bosque: { n: 'Bosque', dura: 0 }, fuego: { n: 'Fuego', dura: 35 } };
+const SONIDOS = { lluvia: { n: 'Lluvia', dura: 37 }, bosque: { n: 'Bosque', dura: 43 }, fuego: { n: 'Fuego', dura: 35 } };
 const BAJO = .35; // mientras suena la voz
 let ctx = null, vol = null, fuente = null, suena = '', turno = 0, conVoz = false;
 const listos = {};
