@@ -1089,5 +1089,307 @@
    "XI. El problema práctico",
    "Conclusión. Don Quijote en la tragicomedia europea contemporánea"
   ]
+ },
+ {
+  "id": "ariel",
+  "titulo": "Ariel",
+  "autor": "José Enrique Rodó",
+  "src": "22899/22899.html",
+  "split": [
+   "h2"
+  ],
+  "desde_texto": "^Aquella tarde",
+  "quitar_css": ".foot, sup",
+  "minlen": 1,
+  "titulos": [
+   "Próspero y sus discípulos",
+   "I. La juventud y el entusiasmo",
+   "II. No ser de una sola cosa",
+   "III. El sentimiento de lo bello",
+   "IV. Utilidad y democracia",
+   "V. El ejemplo de los Estados Unidos",
+   "VI. Lo que deja un gran pueblo",
+   "Final. La noche y las estrellas"
+  ],
+  "corte_css": ".top1:not(h1)"
+ },
+ {
+  "id": "el-criterio",
+  "titulo": "El criterio",
+  "autor": "Jaime Balmes",
+  "src": "28929/28929.html",
+  "split": [
+   "h2"
+  ],
+  "desde": "^CAPÍTULO PRIMERO",
+  "hasta": "^NOTAS",
+  "sin_notas": true,
+  "tildes": "todo",
+  "minlen": 1,
+  "quitar_p": "^§ ?[IVXL]+\\.?$|^[A-ZÁÉÍÓÚÑÜ ,.;:]{6,}$",
+  "pat": "^(El orgullo\\.|La pereza\\.|La moral es la mejor gu[ií]a del entendimiento|Hipocres[ií]a del hombre consigo mismo|Los sentimientos por s[ií] solos)",
+  "titulos": [
+   "I. Consideraciones preliminares",
+   "II. La atención",
+   "III. Elección de carrera",
+   "IV. Cuestiones de posibilidad",
+   "V. Lo que nos dicen los sentidos",
+   "VI. Lo que sabemos sin haberlo visto",
+   "VII. La lógica de acuerdo con la caridad",
+   "VIII. La autoridad humana en general",
+   "IX. Los periódicos",
+   "X. Relaciones de viajes",
+   "XI. Historia",
+   "XII. Cómo conocer la naturaleza de los seres",
+   "XIII. La buena percepción",
+   "XIV. El juicio",
+   "XV. El raciocinio",
+   "XVI. No todo lo hace el discurso",
+   "XVII. La enseñanza",
+   "XVIII. La invención",
+   "XIX. El entendimiento, el corazón y la imaginación",
+   "XX. Filosofía de la historia",
+   "XXI. Religión",
+   "XXII. El entendimiento práctico: acertar en el fin",
+   "XXII. El orgullo y la vanidad",
+   "XXII. La pereza y la inconstancia",
+   "XXII. La moral es la mejor guía",
+   "XXII. Conocerse a uno mismo",
+   "XXII. Sentimiento, ciencia y voluntad"
+  ],
+  "cambios": [
+   [
+    "hé (aquí|ahí)",
+    "he \\1"
+   ],
+   [
+    "hélo",
+    "helo"
+   ],
+   [
+    "héos",
+    "heos"
+   ],
+   [
+    "([cC])omunmente",
+    "\\1omúnmente"
+   ],
+   [
+    "prohibe",
+    "prohíbe"
+   ],
+   [
+    "([lL])ijer",
+    "\\1iger"
+   ],
+   [
+    "([sS])ugeto",
+    "\\1ujeto"
+   ],
+   [
+    "([dD])ispert",
+    "\\1espert"
+   ],
+   [
+    "\\bdesplega\\b",
+    "despliega"
+   ],
+   [
+    "egolatria",
+    "egolatría"
+   ],
+   [
+    "inmóbil",
+    "inmóvil"
+   ],
+   [
+    "ignoble",
+    "innoble"
+   ],
+   [
+    "([zZ])éfiro",
+    "céfiro"
+   ],
+   [
+    "\\bmanifesta\\b",
+    "manifiesta"
+   ],
+   [
+    "obsorber",
+    "absorber"
+   ],
+   [
+    "extravie(n?)\\b",
+    "extravíe\\1"
+   ],
+   [
+    "dispondria",
+    "dispondría"
+   ],
+   [
+    "sabrias",
+    "sabrías"
+   ],
+   [
+    "pondrias",
+    "pondrías"
+   ],
+   [
+    "acontecian",
+    "acontecían"
+   ],
+   [
+    "\\bMacedon\\b",
+    "Macedón"
+   ],
+   [
+    "\\bEscipion\\b",
+    "Escipión"
+   ],
+   [
+    "\\bRubicon\\b",
+    "Rubicón"
+   ],
+   [
+    "aquilon\\b",
+    "aquilón"
+   ],
+   [
+    "\\bexpia\\b",
+    "expía"
+   ],
+   [
+    "fechoria",
+    "fechoría"
+   ],
+   [
+    "algebráicos",
+    "algebraicos"
+   ],
+   [
+    "desoir",
+    "desoír"
+   ],
+   [
+    "Quintin\\b",
+    "Quintín"
+   ],
+   [
+    "Melendez",
+    "Meléndez"
+   ],
+   [
+    "crucifixion\\b",
+    "crucifixión"
+   ],
+   [
+    "volundad",
+    "voluntad"
+   ],
+   [
+    "encomedarnos",
+    "encomendarnos"
+   ],
+   [
+    "anécdoctas",
+    "anécdotas"
+   ],
+   [
+    "truvieréis",
+    "tuviereis"
+   ],
+   [
+    "intolereble",
+    "intolerable"
+   ],
+   [
+    "\\btentido\\b",
+    "tendido"
+   ],
+   [
+    "quiesese",
+    "quisiese"
+   ],
+   [
+    "auándo",
+    "cuándo"
+   ],
+   [
+    "enbargo",
+    "embargo"
+   ],
+   [
+    "achacaséis",
+    "achacaseis"
+   ],
+   [
+    "sabriáis",
+    "sabríais"
+   ],
+   [
+    "habriáis",
+    "habríais"
+   ],
+   [
+    "encontrabáis",
+    "encontrabais"
+   ],
+   [
+    "intentabáis",
+    "intentabais"
+   ],
+   [
+    "por si (solo|mism)",
+    "por sí \\1"
+   ],
+   [
+    "!\\.{4}",
+    "!..."
+   ],
+   [
+    "(?<=[,;:.!?»] )([Mm])as(?= (?:o menos|bien (?:debiera|que)|allá|patente|recto|vale|provechosos|necesarios|hondo|perspicaz|certero|sagaz|espirituales|grave|calculada|poderosos|todavía)\\b|\\.\\.)",
+    "\\1ás"
+   ],
+   [
+    "(?<=[^\\W\\d]) mas\\b",
+    " más"
+   ],
+   [
+    "(?<=</em>) mas\\b",
+    " más"
+   ],
+   [
+    "\\.{4,}",
+    "..."
+   ],
+   [
+    "^<p>La inspiración\\.</p>",
+    "<h3>La inspiración.</h3>"
+   ]
+  ]
+ },
+ {
+  "id": "naturaleza-de-las-cosas",
+  "titulo": "De la naturaleza de las cosas",
+  "autor": "Lucrecio",
+  "src": "62711/62711.html",
+  "split": [
+   "h2"
+  ],
+  "desde": "^LIBRO PRIMERO",
+  "hasta": "^(FIN DE LA OBRA|ÍNDICE)",
+  "sin_notas": true,
+  "quitar_css": ".verslat",
+  "tildes": "signos",
+  "minlen": 1,
+  "titulos": [
+   "Libro I. Nada nace de la nada",
+   "Libro II. La danza de los átomos",
+   "Libro III. El alma y el miedo a la muerte",
+   "Libro IV. Los sentidos y el amor",
+   "Libro V. Cómo nació el mundo",
+   "Libro VI. Tormentas, volcanes y pestes"
+  ],
+  "quitar_p": "^(ERRATAS?|En la línea|Errata)|debe decir"
  }
 ]
