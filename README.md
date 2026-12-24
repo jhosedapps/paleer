@@ -113,7 +113,7 @@ Cualquiera puede escribir una novela o subir un cómic en `#/escribir`. Nada sal
 
 ## Contar un problema
 
-El botón está en Perfil, en la ayuda, en el menú del lector de libros y en los controles del lector de cómics (`js/problema.js`). El aviso llega al panel, en `#/revisar/problemas`. La base está en `herramientas/problemas.sql`.
+El botón está en Perfil (dentro de «Escríbenos»), en la ayuda, en el menú del lector de libros y en los controles del lector de cómics (`js/problema.js`). El aviso llega al panel, en `#/revisar/problemas`. La base está en `herramientas/problemas.sql`.
 
 - Antes de enviar, «Qué más se envía» muestra todos los datos que van. **Si agregas uno, tiene que salir ahí y en la política de privacidad.**
 - De los archivos propios nunca va el título. En Kids no existe el botón.
