@@ -92,5 +92,6 @@
  "pinocho": {"animos": ["aventura", "reir", "sonar"]},
  "libro-de-la-selva": {"animos": ["aventura", "sonar", "miedo"]},
  "arsene-lupin": {"animos": ["misterio", "aventura", "reir"]},
- "sabueso-baskerville": {"animos": ["misterio", "miedo", "aventura"]}
+ "sabueso-baskerville": {"animos": ["misterio", "miedo", "aventura"]},
+ "viaje-al-centro-de-la-tierra": {"animos": ["aventura", "sonar", "misterio"]}
 }

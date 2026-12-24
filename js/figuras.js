@@ -188,7 +188,9 @@ export const FIGURAS = {
   // sombrero de copa y monóculo con cordón
   'arsene-lupin': f('30,8 70,8 72,36 72,46 90,50 50,57 10,50 28,46 28,36 62,64 72,73 62,82 52,73 84,100', '0-1-2-3-4-5-6-7-8-0 8-2 9-10-11-12-9 10-13'),
   // cabeza de sabueso de perfil, con la boca abierta
-  'sabueso-baskerville': f('14,92 12,62 22,38 26,10 38,28 54,28 66,40 90,44 92,54 78,60 60,60 80,74 74,80 54,74 46,92 54,42', '0-1-2-3-4-5-6-7-8-9-10-11-12-13-14')
+  'sabueso-baskerville': f('14,92 12,62 22,38 26,10 38,28 54,28 66,40 90,44 92,54 78,60 60,60 80,74 74,80 54,74 46,92 54,42', '0-1-2-3-4-5-6-7-8-9-10-11-12-13-14'),
+  // plesiosaurio de cuello largo entre las olas
+  'viaje-al-centro-de-la-tierra': f('90,22 85,13 76,9 66,13 60,23 58,35 52,43 42,43 30,45 18,51 5,59 20,61 32,65 25,79 41,68 53,66 61,80 63,62 69,50 68,36 70,26 76,20 83,25 78,68 93,64 5,78 93,79', '0-1-2-3-4-5-6-7-8-9-10-11-12-13-14-15-16-17-18-19-20-21-22-0')
 };
 
 /* Constelaciones secretas: aparecen al terminar 5 obras de su género. No se anuncian en ninguna parte.
