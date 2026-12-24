@@ -37,6 +37,8 @@ LIBROS = {   # id: (título, autor); original usado
     'libro-de-la-selva': ('El libro de la selva', 'Rudyard Kipling'),
     # Project Gutenberg 32854, en francés (sin el prefacio de Jules Claretie).
     'arsene-lupin': ('Arsène Lupin, caballero ladrón', 'Maurice Leblanc'),
+    # Project Gutenberg 2852, en inglés (sin la dedicatoria).
+    'sabueso-baskerville': ('El sabueso de los Baskerville', 'Arthur Conan Doyle'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
