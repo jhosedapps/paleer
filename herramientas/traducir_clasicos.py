@@ -1,6 +1,6 @@
 """Arma data/libros/<id>.json con las traducciones propias de herramientas/traducciones/<id>.txt.
 Son traducciones de Pa'leer hechas con IA directamente del original, sin usar otras traducciones. En el texto,
-«# » abre capítulo, cada línea es un párrafo del original y « ¶ » lo divide en español.
+«# » abre capítulo, cada línea es un párrafo del original y « ¶ » lo divide en español; un «<h3>» queda como subtítulo.
 Si se corrige algo ya publicado, subir `edicion` en clasicos.json.
 Uso: python3 herramientas/traducir_clasicos.py [id ...]   (desde la raíz del repo; sin id los arma todos)"""
 import json, sys
@@ -24,12 +24,14 @@ LIBROS = {   # id: (título, autor); original usado
     # Suavizado a propósito: la adolescencia de Oswald (parte II, 4) se cuenta sin alusiones físicas y el «cadet» del escándalo (I, 6) es «otro militar».
     'imre': ('Imre: un memorando', 'Edward Prime-Stevenson'),
     'manual-de-vida': ('Manual de vida', 'Epicteto'),                                                   # Edición griega de Schenkl (Teubner, 1916), en archive.org: ldpd_10922736_000
+    'arte-de-la-guerra': ('El arte de la guerra', 'Sun Tzu'),                                          # Project Gutenberg 23864, en chino
+    'tao-te-ching': ('Tao Te Ching', 'Lao Tse'),                                                       # Project Gutenberg 7337, en chino
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
     for linea in open(f'herramientas/traducciones/{k}.txt', encoding='utf-8').read().split('\n'):
         if linea.startswith('# '): caps.append({'t': linea[2:], 'h': ''})
-        elif linea: caps[-1]['h'] += ''.join(f'<p>{p}</p>' for p in linea.split(' ¶ '))
+        elif linea: caps[-1]['h'] += ''.join(p if p.startswith('<h3>') else f'<p>{p}</p>' for p in linea.split(' ¶ '))
     libro = {'id': k, 'titulo': LIBROS[k][0], 'autor': LIBROS[k][1], 'capitulos': caps}
     json.dump(libro, open(f'data/libros/{k}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(k, len(caps), 'capítulos')
