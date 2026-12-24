@@ -84,5 +84,6 @@
  "candido": {"animos": ["reir", "aventura", "pensar"]},
  "ariel": {"animos": ["pensar"]},
  "el-criterio": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "La atención"], [8, ["pensar"], "Los periódicos"]]},
- "naturaleza-de-las-cosas": {"animos": ["pensar", "sonar"]}
+ "naturaleza-de-las-cosas": {"animos": ["pensar", "sonar"]},
+ "mago-de-oz": {"animos": ["aventura", "sonar", "reir"]}
 }
