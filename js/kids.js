@@ -90,7 +90,8 @@ export async function vKids(view, catalogo, [pag, id, num]) {
   else view.innerHTML = marco(inicio());
   conectar(view);
 }
-const botonSalir = () => `<button class="kbtn ksale" data-k="salir" aria-label="Salir a la página principal">${icono('puerta')}<b>Salir</b></button>`;
+/* Dice «Volver a Pa'leer» y no «Salir», que sonaba a cerrar la app. */
+const botonSalir = () => `<button class="kbtn ksale" data-k="salir">${icono('casa')}<b>Volver a <span>Pa'leer</span></b></button>`;
 const marco = (html, { titulo = '', atras = '' } = {}) => `<div class="kd">
   <header class="kbar">${atras ? `<a class="kbtn" href="${atras}" aria-label="Volver">${icono('atras')}</a>` : ''}
     <${titulo ? 'h1' : 'b'} class="kt">${titulo ? esc(titulo) : "Pa'leer Kids"}</${titulo ? 'h1' : 'b'}>
@@ -134,7 +135,7 @@ async function vCuento(view, o, mio) {
     if (k < 0 || k > n + 1) return;
     voz.parar();
     if (k <= n) { dib.innerHTML = k ? c.paginas[k - 1].d : c.portada; dib.className = 'kqd ' + (k < i ? 'vuelve' : 'pasa'); void dib.offsetWidth; dib.classList.add('ya'); }
-    i = k; kd.classList.toggle('leyendo', i > 0 && i <= n); // «Salir» se esconde entre pantallas: ahí un toque sin querer cortaría el cuento
+    i = k; kd.classList.toggle('leyendo', i > 0 && i <= n); // «Volver a Pa'leer» se esconde entre pantallas: ahí un toque sin querer cortaría el cuento
     if (!i) pie.innerHTML = `<h1>${esc(c.titulo)}</h1>${voz.ok ? `<button class="kleer pjc-tucuento" data-k="oir">${dibujo('tucuento')}<span>${icono('voz')}<b>Léemelo</b></span></button>` : ''}
       <button class="kgr suave" data-k="ver">${voz.ok ? 'Leer sin voz' : 'Empezar'}</button>`;
     else if (i > n) {
@@ -257,7 +258,7 @@ const esAdulto = edad => edad > 18; // quien cumple 18 este año quizá aún no 
 function preguntarAnio(listo) {
   const b = openModal(`<form class="ksal"><h2 id="ksT">¿En qué año naciste?</h2>
     <input inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="ksT" autofocus>
-    <p role="alert"></p><div class="row"><button type="button" data-c>Volver</button><button class="pri">Listo</button></div></form>`, { cls: 'kbox' });
+    <p role="alert"></p><div class="row"><button type="button" data-c>Cancelar</button><button class="pri">Listo</button></div></form>`, { cls: 'kbox' });
   const campo = b.querySelector('input'), msg = b.querySelector('p');
   campo.oninput = () => { campo.value = campo.value.replace(/\D/g, ''); msg.textContent = ''; };
   b.querySelector('[data-c]').onclick = closeModal;
@@ -277,7 +278,7 @@ function salir() {
     const esp = store.get('kidsEspera', { hasta: 0, n: 0 });
     if (esp.hasta > Date.now() || !esAdulto(edad)) {
       if (esp.hasta <= Date.now()) store.set('kidsEspera', { hasta: Date.now() + Math.min(600, 30 * 2 ** esp.n) * 1000, n: esp.n + 1 });
-      msg.textContent = 'Ahora no se puede salir. Prueba más tarde.'; return;
+      msg.textContent = 'Ahora no se puede volver. Prueba más tarde.'; return;
     }
     store.set('kidsEspera', { hasta: 0, n: 0 });
     closeModal(); fuera();
