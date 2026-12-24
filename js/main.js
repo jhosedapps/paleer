@@ -14,6 +14,7 @@ import { buscar } from './buscar.js';
 import { botonVenta, avisoVenta } from './venta.js';
 import * as copia from './copia.js';
 import { comentariosFicha } from './comentarios.js';
+import { bloqueados, desbloquear } from './bloqueados.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder, conocer, callados } from './pandilla.js';
@@ -778,7 +779,7 @@ function vPerfil() {
       <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia"></section>
     <section class="setsec"><h3>Ajustes para libros</h3><div data-aj id="ajL">${htmlLibro()}</div></section>
     <section class="setsec"><h3>Ajustes para manga y cómic</h3><div data-aj id="ajC">${htmlComic()}</div></section>
-    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">Escribir mi historia</button>${revisar.revisa() ? '<button data-a="revisar">Panel de administrador <em id="nRev"></em></button>' : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Repetir la bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="${PRIVACIDAD}" target="_blank" rel="noopener"><button>Política de privacidad</button></a><a href="${TERMINOS}" target="_blank" rel="noopener"><button>Términos de uso</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
+    <div class="links">${hayBonificado() ? `<button data-a="premio">${store.get('sinBanner', 0) > Date.now() ? icono('check') + ' Hoy no ves banners' : icono('regalo') + ' Un día sin banners: mira un anuncio corto (opcional)'}</button>` : ''}${fundador() ? '' : `<button data-a="fundador">Tengo un código de Fundador</button>`}<button data-a="creador">Escribir mi historia</button>${revisar.revisa() ? '<button data-a="revisar">Panel de administrador <em id="nRev"></em></button>' : ''}${bloqueados().length ? `<button data-a="bloqueados">Personas bloqueadas (${bloqueados().length})</button>` : ''}<button data-a="ayuda">Cómo usar Pa'leer</button><button data-a="guia">Repetir la bienvenida</button><button data-a="creditos">Créditos y licencias</button><a href="${PRIVACIDAD}" target="_blank" rel="noopener"><button>Política de privacidad</button></a><a href="${TERMINOS}" target="_blank" rel="noopener"><button>Términos de uso</button></a><button data-a="borrar" class="del" style="justify-content:flex-start">Borrar todos mis datos de este dispositivo</button></div>
     <p class="lic">Pa'leer es de Beltec Software. Leer es gratis y siempre lo será: nunca cobramos por capítulos.</p>
   </div>`;
   if (revisar.revisa()) revisar.porRevisar().then(n => { const e = $('#nRev'); if (e && n) e.textContent = n; });
@@ -794,6 +795,7 @@ function vPerfil() {
     if (a === 'opinar') { enviarOpinion(); return; }
     if (a === 'fundador') { ponerCodigo(); return; }
     if (a === 'creador') { location.hash = '#/escribir'; return; }
+    if (a === 'bloqueados') { verBloqueados(); return; }
     if (a === 'revisar') { location.hash = '#/revisar'; return; }
     if (a === 'premio') { if (!(store.get('sinBanner', 0) > Date.now())) verBonificado().then(ok => { toast(ok ? '¡Listo! Hoy no verás banners' : 'No se pudo cargar el anuncio. Intenta más tarde'); vPerfil(); }); return; }
     if (a === 'ayuda') ayuda(); else if (a === 'guia') quienLee(true); else if (a === 'creditos') creditos();
@@ -802,6 +804,18 @@ function vPerfil() {
       b.querySelector('[data-c]').onclick = closeModal;
       b.querySelector('[data-ok]').onclick = async () => { await DB.borrarTodo(); await historias.borrarTodo(); try { Object.keys(localStorage).filter(k => k.startsWith('paleer-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
     }
+  };
+}
+/* ---------- Personas bloqueadas en los comentarios (js/bloqueados.js) ---------- */
+function verBloqueados() {
+  const m = openModal(`<h2>Personas bloqueadas</h2><p class="meta">No ves sus comentarios en ninguna obra. Ellas no saben que las bloqueaste.</p>
+    <div class="bloqs">${bloqueados().map(b => `<div><b>${esc(b.apodo || 'Sin apodo')}</b><button data-des="${esc(b.autor)}">Desbloquear</button></div>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="pri" data-ok>Listo</button></div>`, { onClose: () => { if (location.hash === '#/perfil') { const y = scrollY; vPerfil(); scrollTo(0, y); } } });
+  m.querySelector('[data-ok]').onclick = closeModal;
+  m.querySelector('.bloqs').onclick = e => {
+    const b = e.target.closest('[data-des]'); if (!b) return;
+    desbloquear(b.dataset.des); b.parentElement.remove();
+    if (!bloqueados().length) closeModal();
   };
 }
 /* ---------- Fundadores (js/fundadores.js) ---------- */
