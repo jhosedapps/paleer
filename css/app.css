@@ -2,6 +2,10 @@
 @font-face{font-family:'Outfit';font-style:normal;font-display:swap;font-weight:100 900;src:url(../fonts/outfit-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Literata';font-style:normal;font-display:swap;font-weight:200 900;src:url(../fonts/literata-latin-opsz-normal.woff2) format('woff2')}
 @font-face{font-family:'Literata';font-style:italic;font-display:swap;font-weight:200 900;src:url(../fonts/literata-latin-opsz-italic.woff2) format('woff2')}
+/* solo se baja si alguien escoge esa letra */
+@font-face{font-family:'Paleer Dislexia';font-style:normal;font-display:swap;font-weight:400;src:url(../fonts/dislexia-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Paleer Dislexia';font-style:italic;font-display:swap;font-weight:400;src:url(../fonts/dislexia-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Paleer Dislexia';font-style:normal;font-display:swap;font-weight:700;src:url(../fonts/dislexia-700-normal.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#0a0a0f;--ink:#f3f3f7;--mute:#9b9bab;--card:#15151d;--card2:#20202b;--line:#2a2a36;--acc:#7c5cff;--acc2:#a995ff;--ok:#2fb8a0;--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -552,7 +556,17 @@ body.con-banner #view{padding-bottom:70px}
 .bmenu .ico{width:22px;height:22px}
 .bmenu small{margin-inline-start:auto}
 /* Fin de capítulo */
-.chend{margin:2.5em auto 0;max-width:420px;padding:28px 20px;border-radius:20px;background:color-mix(in srgb,var(--rink) 6%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+/* Regla de lectura (js/regla.js): el final del capítulo queda por encima, sin apagar */
+.regla{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.regla i{position:absolute;inset-inline:0;background:color-mix(in srgb,var(--rbg) 74%,transparent)}
+.regla i:first-child{top:0;height:var(--ry)}.regla i:last-child{top:calc(var(--ry) + var(--rh));bottom:0}
+.regla b{position:absolute;inset-inline:0;top:var(--ry);height:var(--rh);border-block:1px solid color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.reglab{position:absolute;z-index:4;right:clamp(12px,4vw,28px);bottom:calc(64px + var(--safe-b));display:grid;gap:8px}
+.breader .reglab button{display:grid;place-items:center;width:52px;height:52px;padding:0;border-radius:50%;background:color-mix(in srgb,var(--rink) 14%,var(--rbg));color:var(--rink)}
+.breader .reglab button.pri{background:var(--acc);color:#fff}.reglab .ico{width:24px;height:24px}
+.breader.paginas.conregla .btext{height:calc(100% - 184px)}.breader.paginas.conregla .reglab{grid-auto-flow:column;gap:14px;bottom:calc(56px + var(--safe-b))}
+.regla[hidden],.reglab[hidden]{display:none}
+.chend{position:relative;z-index:1;margin:2.5em auto 0;max-width:420px;padding:28px 20px;border-radius:20px;background:color-mix(in srgb,var(--rink) 6%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
 .chend h3{margin:0;font-size:22px;color:var(--rink)}
 .chend .chst{display:flex;gap:22px;justify-content:center;color:var(--rmute);font-size:14px}
 .chend .chst b{display:block;font-size:22px;color:var(--rink)}

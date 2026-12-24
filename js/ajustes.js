@@ -2,7 +2,7 @@
 import { store, esc } from './util.js';
 
 export const DEF = {
-  libro: { tam: matchMedia('(max-width:600px)').matches ? 18 : 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', margen: 'normal', justificar: false, vel: 1, voz: '', modo: 'scroll', elegido: false },
+  libro: { tam: matchMedia('(max-width:600px)').matches ? 18 : 20, fuente: 'serif', inter: 1.7, tema: 'oscuro', margen: 'normal', justificar: false, regla: false, vel: 1, voz: '', modo: 'scroll', elegido: false },
   comic: { filtro: 'normal', modoManga: 'paged', modoManhwa: 'vertical', sentido: 'rtl' }
 };
 /* Ajustes guardados antes de que existiera «Márgenes»: el ancho pasa a su margen equivalente.
@@ -37,7 +37,7 @@ export function cambiarLetra(d) { // modo sencillo; devuelve false si ya no da m
   aj.libro.tam = t; guardar('libro'); return true;
 }
 
-const FUENTES = { serif: "'Literata',Georgia,serif", sans: "'Outfit',system-ui,sans-serif", sistema: 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif' };
+const FUENTES = { dislexia: "'Paleer Dislexia','Outfit',sans-serif", serif: "'Literata',Georgia,serif", sans: "'Outfit',system-ui,sans-serif", sistema: 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif' };
 // margen: espacio a cada lado en celular; ancho: lo que puede medir el texto en pantallas grandes
 const MARGENES = { angosto: [22, 860], normal: [36, 680], amplio: [52, 560] };
 export function aplicarLibro(el) {
@@ -51,6 +51,7 @@ export function aplicarLibro(el) {
   el.classList.add('t-' + a.tema);
   el.querySelector('.btext')?.classList.toggle('just', a.justificar);
   el.classList.toggle('paginas', a.modo !== 'scroll');
+  el.classList.toggle('conregla', a.regla); // por páginas, el texto deja sitio para los botones de la regla
 }
 
 const opt = (k, v, label, cur) => `<button data-k="${k}" data-v="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${label}</button>`;
@@ -60,7 +61,7 @@ export function htmlLibro() {
   return `
   <div class="setrow"><span>Cómo leer</span><div class="row">${opt('modo', 'scroll', 'Deslizar hacia abajo', a.modo)}${opt('modo', 'paginas', 'Pasar página', a.modo)}${opt('modo', 'hoja', 'Hoja de libro', a.modo)}</div></div>
   <div class="setrow"><span>Tamaño</span><div class="row"><button data-step="tam:-1" aria-label="Letra más pequeña">A−</button><b style="min-width:44px;text-align:center">${a.tam}</b><button data-step="tam:1" aria-label="Letra más grande">A+</button></div></div>
-  <div class="setrow"><span>Letra</span><div class="row">${opt('fuente', 'serif', 'Clásica', a.fuente)}${opt('fuente', 'sans', 'Moderna', a.fuente)}${opt('fuente', 'sistema', 'Del sistema', a.fuente)}</div></div>
+  <div class="setrow"><span>Letra</span><div class="row">${opt('fuente', 'serif', 'Clásica', a.fuente)}${opt('fuente', 'sans', 'Moderna', a.fuente)}${opt('fuente', 'sistema', 'Del sistema', a.fuente)}${opt('fuente', 'dislexia', 'Para dislexia', a.fuente)}</div></div>
   <div class="setrow"><span>Fondo</span><div class="row themes">
     <button data-k="tema" data-v="oscuro" class="${a.tema === 'oscuro' ? 'on' : ''}" style="background:#15120f;color:#ebe3d6" aria-label="Noche">Aa</button>
     <button data-k="tema" data-v="negro" class="${a.tema === 'negro' ? 'on' : ''}" style="background:#000;color:#d8d6e0" aria-label="Negro">Aa</button>
@@ -68,7 +69,8 @@ export function htmlLibro() {
     <button data-k="tema" data-v="claro" class="${a.tema === 'claro' ? 'on' : ''}" style="background:#f8f3e8;color:#2a251e" aria-label="Papel">Aa</button></div></div>
   <div class="setrow"><span>Interlineado</span><div class="row">${opt('inter', 1.45, 'Junto', a.inter)}${opt('inter', 1.7, 'Normal', a.inter)}${opt('inter', 2, 'Amplio', a.inter)}</div></div>
   <div class="setrow"><span>Márgenes</span><div class="row">${opt('margen', 'angosto', 'Angosto', a.margen)}${opt('margen', 'normal', 'Normal', a.margen)}${opt('margen', 'amplio', 'Amplio', a.margen)}</div></div>
-  <div class="setrow"><span>Alinear</span><div class="row">${opt('justificar', false, 'Izquierda', a.justificar)}${opt('justificar', true, 'Justificado', a.justificar)}</div></div>`;
+  <div class="setrow"><span>Alinear</span><div class="row">${opt('justificar', false, 'Izquierda', a.justificar)}${opt('justificar', true, 'Justificado', a.justificar)}</div></div>
+  <div class="setrow"><span>Regla</span><div class="row">${opt('regla', false, 'No', a.regla)}${opt('regla', true, 'Resaltar la línea que lees', a.regla)}</div></div>`;
 }
 export function htmlComic() {
   const a = aj.comic;

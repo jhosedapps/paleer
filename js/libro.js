@@ -13,11 +13,13 @@ import * as lecturas from './lecturas.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
 import { compartible, compartirFrase, textoDeRango } from './compartir.js';
+import { crearRegla } from './regla.js';
 import { hayRecuerdo, tocaRecordar, abrirRecuerdo } from './recuerdo.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
 const bk = $('#bk'), sc = $('#bScroll'), tx = $('#bText');
 let saveT, lastY = 0, raf = 0;
+const regla = crearRegla({ bk, sc, tx, pag: () => pag(), pasar: d => pasar(d), callada: () => voz.activo || sencillo() });
 
 const totalPal = it => it.caps.reduce((a, c) => a + (c.n || 1), 0);
 
@@ -88,7 +90,7 @@ async function cargarCap(ch, p = 0) {
   if (pag()) { prepararPaginas(); sc.scrollLeft = 0; if (el) irABloque(el, false); }
   else { sc.scrollLeft = 0; sc.scrollTop = el ? el.offsetTop - 80 : 0; }
   lastY = sc.scrollTop;
-  actualizarPos();
+  actualizarPos(); regla.desdeCero(); regla.pintar();
 }
 
 /* ---------- modo pasar página (columnas) ---------- */
@@ -113,7 +115,7 @@ function pasar(d) {
   const n = paginaActual() + d;
   if (n < 0 || n >= paginas()) return;
   ocultarSel();
-  if (aj.libro.modo === 'hoja' && !matchMedia('(prefers-reduced-motion: reduce)').matches) hojaVuelta(paginaActual(), n);
+  if (aj.libro.modo === 'hoja' && !regla.activa() && !matchMedia('(prefers-reduced-motion: reduce)').matches) hojaVuelta(paginaActual(), n);
   else irAPagina(n);
 }
 
@@ -216,7 +218,7 @@ sc.addEventListener('touchstart', e => {
   toque = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
 }, { passive: true });
 sc.addEventListener('touchmove', e => {
-  if (!toque || aj.libro.modo !== 'hoja' || (girando && !arrastre) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!toque || aj.libro.modo !== 'hoja' || regla.activa() || (girando && !arrastre) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const t = e.touches[0], dx = t.clientX - toque.x, dy = t.clientY - toque.y;
   if (!arrastre) {
     if (Math.abs(dx) < 12 || Math.abs(dy) > Math.abs(dx) || !getSelection().isCollapsed) return;
@@ -249,6 +251,7 @@ addEventListener('resize', () => {
   const b = bloqueActual(); prepararPaginas();
   const el = tx.querySelector(`[data-i="${b}"]`); if (el) irABloque(el, false);
 });
+addEventListener('resize', () => { if (!bk.hidden) regla.luego(); });
 
 /* ---------- posición y progreso ---------- */
 function bloqueActual() {
@@ -305,6 +308,7 @@ function capLeido() {
   if (!c.leido) { c.leido = true; if (B.it.prueba) return; stats.capituloLeido(); if (B.ch === B.it.caps.length - 1) { B.it.terminado = true; stats.terminado(B.it.id); } DB.put(B.it); }
 }
 sc.addEventListener('scroll', () => {
+  regla.luego();
   if (raf) return;
   raf = requestAnimationFrame(() => {
     raf = 0;
@@ -433,7 +437,7 @@ tx.addEventListener('click', e => {
     if (x < 0.28) { pasar(-1); return; }
     if (x > 0.72) { pasar(1); return; }
   }
-  if (!toque?.swipe) bk.classList.toggle('hide');
+  if (!toque?.swipe && !regla.tocar(e)) bk.classList.toggle('hide');
 });
 hlBar.addEventListener('click', async e => {
   const b = e.target.closest('[data-hl]'); if (!b || !hlSel) return;
@@ -557,6 +561,7 @@ $('#bAsComic').onclick = () => { const it = B.it, f = B.onAsComic; cerrarLibro()
 document.addEventListener('keydown', e => {
   if (bk.hidden || !$('#modal').hidden || !$('#sheet').hidden) return;
   if (e.key === 'Escape') cerrarLibro();
+  else if (regla.activa() && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); regla.mover(e.key === 'ArrowDown' ? 1 : -1); }
   else if (pag() && (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ')) { e.preventDefault(); pasar(1); }
   else if (pag() && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); pasar(-1); }
 });
@@ -655,6 +660,7 @@ const voz = {
 };
 $('#bOir').onclick = () => { voz.activo ? voz.parar() : voz.empezar(); };
 function pintarOir() { // el botón de la barra y el del modo sencillo
+  regla.luego(); if (voz.activo) regla.pintar();
   const b = $('#bOir'), t = voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta';
   b.classList.toggle('on', voz.activo); b.title = t; b.setAttribute('aria-label', t);
   $('#bSen [data-s="oir"]').innerHTML = `${icono(voz.activo ? 'pausa' : 'voz')} ${voz.activo ? 'Parar' : 'Escuchar'}`;
