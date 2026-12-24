@@ -37,6 +37,20 @@ LIBROS = {   # id: (título, autor); original usado
     'libro-de-la-selva': ('El libro de la selva', 'Rudyard Kipling'),
     # Project Gutenberg 32854, en francés (sin el prefacio de Jules Claretie).
     'arsene-lupin': ('Arsène Lupin, caballero ladrón', 'Maurice Leblanc'),
+    # Project Gutenberg 2852, en inglés (sin la dedicatoria).
+    'sabueso-baskerville': ('El sabueso de los Baskerville', 'Arthur Conan Doyle'),
+    # Project Gutenberg 4791, en francés.
+    'viaje-al-centro-de-la-tierra': ('Viaje al centro de la Tierra', 'Julio Verne'),
+    # Project Gutenberg 910, en inglés.
+    'colmillo-blanco': ('Colmillo Blanco', 'Jack London'),
+    # Project Gutenberg 174, en inglés.
+    'dorian-gray': ('El retrato de Dorian Gray', 'Oscar Wilde'),
+    # Project Gutenberg 7205, en alemán.
+    'zaratustra': ('Así habló Zaratustra', 'Friedrich Nietzsche'),
+    # Project Gutenberg 62215, en francés.
+    'fantasma-de-la-opera': ('El fantasma de la ópera', 'Gaston Leroux'),
+    # Project Gutenberg 205, en inglés, sin «Civil Disobedience».
+    'walden': ('Walden', 'Henry David Thoreau'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
