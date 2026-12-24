@@ -99,6 +99,10 @@ main{outline:none;padding-bottom:64px}
 .promo h3{font-size:clamp(20px,2.6vw,28px);margin-bottom:6px}
 .promo p{margin:0;color:var(--mute);max-width:60ch}
 @media(max-width:620px){.promo{grid-template-columns:1fr}.promo .chip{justify-self:start}}
+.vertodas{flex:none;color:var(--acc2);font-size:15px;font-weight:600;padding:10px 0;margin:-10px 0}
+.verlista{display:flex;align-items:center;gap:14px;margin:30px 0 0;padding:16px 18px;border-radius:16px;background:var(--card)}
+.verlista>.ico{width:24px;height:24px;flex:none;color:var(--acc2)}.verlista span{flex:1;display:grid;gap:2px}.verlista small{color:var(--mute);font-size:15px}
+.vcat{padding-top:20px}.vcat .sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;margin-bottom:16px}.vcat h1{font-size:clamp(28px,4vw,44px)}.vcat .grid{margin-top:20px}
 .genres{display:flex;flex-wrap:wrap;gap:8px}
 .genres button{background:var(--card);min-height:40px}
 .genres button.on{background:var(--acc);color:#fff}

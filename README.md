@@ -44,6 +44,10 @@ Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como 
 - Las frases dicen quién tradujo, también cuando fue Pa'leer con ayuda de IA.
 - No sale en Kids ni en el modo sencillo.
 
+## Filas de Explorar
+
+`FILAS`, en `js/main.js`. Cada una muestra 10 obras que cambian cada día y ninguna obra sale en dos filas el mismo día. «Ver todas» abre la fila completa (`#/catalogo/<clave>`) y `#/catalogo` es la lista entera por género. Una obra nueva entra sola en su fila por su región y su tipo.
+
 ## ¿Qué leemos hoy?
 
 En Explorar (`js/queleer.js`), la persona elige cuánto tiempo tiene y qué quiere sentir. Con «10 minutos» salen cuentos y episodios sueltos, que abren directo en el lector (`#/leer/<obra>/<capítulo>`).
