@@ -97,5 +97,6 @@
  "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]},
  "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]},
  "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]},
- "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]}
+ "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]},
+ "zaratustra": {"animos": ["pensar", "sonar"]}
 }

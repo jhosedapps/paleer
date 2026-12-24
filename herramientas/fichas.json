@@ -97,5 +97,6 @@
  "colmillo-blanco": {"frase": {"t": "Era el principio del fin para Colmillo Blanco: el fin de la vieja vida y del reino del odio. Amanecía una vida nueva, incomprensiblemente más hermosa.", "cap": 19}, "similares": ["libro-de-la-selva", "anaconda", "isla-del-tesoro"]},
  "colmillo-blanco": {"frase": {"t": "Era el principio del fin para Colmillo Blanco: el fin de la vieja vida y del reino del odio. Amanecía una vida nueva, incomprensiblemente más hermosa.", "cap": 19}, "similares": ["libro-de-la-selva", "anaconda", "isla-del-tesoro"]},
  "dorian-gray": {"frase": {"t": "—No, Harry. El alma es una realidad terrible. Se la puede comprar, y vender, y cambiar. Se la puede envenenar, o hacer perfecta.", "cap": 19}, "similares": ["doctor-jekyll", "carmilla", "frankenstein"]},
- "dorian-gray": {"frase": {"t": "—No, Harry. El alma es una realidad terrible. Se la puede comprar, y vender, y cambiar. Se la puede envenenar, o hacer perfecta.", "cap": 19}, "similares": ["doctor-jekyll", "carmilla", "frankenstein"]}
+ "dorian-gray": {"frase": {"t": "—No, Harry. El alma es una realidad terrible. Se la puede comprar, y vender, y cambiar. Se la puede envenenar, o hacer perfecta.", "cap": 19}, "similares": ["doctor-jekyll", "carmilla", "frankenstein"]},
+ "zaratustra": {"frase": {"t": "Yo les digo: hay que tener todavía caos dentro de uno para poder dar a luz una estrella que baile.", "cap": 0}, "similares": ["tao-te-ching", "el-hombre-mediocre", "manual-de-vida"]}
 }
