@@ -135,6 +135,12 @@ Una versión nueva solo vale para ti si la aceptas. Si no, sigue valiendo esta p
 
 11. Cómo se firma
 Escribir tu nombre y tocar «Acepto» vale como tu firma, según la Ley 527 de 1999 de Colombia. Este acuerdo se rige por la ley colombiana. Puedes descargar tu copia cuando quieras, en la página de tu historia.$acuerdo$) on conflict (version) do nothing;
+-- Versión 2: igual a la 1, pero dice quién es Beltec Software. La 1 no se toca: es lo que aceptaron quienes ya firmaron.
+insert into public.acuerdos_textos (version, texto)
+  select 2, replace(replace(texto, 'Versión 1, diciembre de 2026', 'Versión 2, diciembre de 2026'),
+    'Beltec Software, el desarrollador independiente de Colombia que hace Pa''leer («nosotros»)',
+    'Jhosed Stiven Beltran Beltran, desarrollador independiente de Cumaral, Meta, Colombia, que hace Pa''leer con el nombre de Beltec Software («nosotros»)')
+  from public.acuerdos_textos where version = 1 on conflict (version) do nothing;
 
 -- Quién aceptó, cuándo y qué versión. Se conserva aunque la historia se retire: es la prueba del permiso.
 create table if not exists privado.acuerdos (

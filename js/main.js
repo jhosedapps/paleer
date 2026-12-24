@@ -896,6 +896,9 @@ function creditos() {
 /* ---------- Guía y ayuda ---------- */
 /* «¿Quién va a leer?»: acomoda la app para un niño (Kids), para uno mismo o con todo más grande (js/sencillo.js).
    `inicio`: es la bienvenida, y a quien lee normal le sigue la pregunta de qué le gusta. En Perfil solo cambia el modo. */
+/* Versión de los términos y la privacidad. Al subirla, quien ya usaba la app ve un aviso corto una sola vez.
+   2: quién es el responsable y lo que guarda «Contar un problema». */
+const TEXTOS = 2;
 function quienLee(inicio) {
   const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
     <div class="bvq">
@@ -903,7 +906,7 @@ function quienLee(inicio) {
       <button data-q="normal" class="pjc-leechuza${!inicio && !sencillo() ? ' on' : ''}">${dibujo('anonimono')}<span><b>Yo</b><small>Con todas las opciones</small></span></button>
       <button data-q="sencillo" class="pjc-anteojo${!inicio && sencillo() ? ' on' : ''}">${dibujo('anteojo')}<span><b>Alguien que prefiere todo más grande</b><small>Letra grande y pocos botones</small></span></button></div>
     <p class="bvnota">${inicio ? `Se puede cambiar después en Perfil. Al continuar aceptas los <a href="${TERMINOS}" target="_blank" rel="noopener">Términos</a> y la <a href="${PRIVACIDAD}" target="_blank" rel="noopener">Política de privacidad</a>.` : ''}</p>
-    <div class="row bvpie"><button class="ghost" data-x>${inicio ? 'Saltar' : 'Cerrar'}</button></div></div>`, { cls: 'bvbox', onClose: () => { store.set('tour', 1); if (inicio) store.set('terminos', 1); } });
+    <div class="row bvpie"><button class="ghost" data-x>${inicio ? 'Saltar' : 'Cerrar'}</button></div></div>`, { cls: 'bvbox', onClose: () => { store.set('tour', 1); if (inicio) store.set('terminos', TEXTOS); } });
   b.querySelector('[data-x]').onclick = closeModal;
   b.querySelector('.bvq').onclick = e => {
     const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return;
@@ -1048,8 +1051,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);
   pedirCreadas();
-  // a quien ya usaba la app, un aviso corto y una sola vez; subir el número cuando los términos o la privacidad cambien en algo importante
-  if (yaLee() && !directo && !enKids() && store.get('terminos', 0) < 1) { store.set('terminos', 1); toast('Hay términos y privacidad nuevos. Míralos en Perfil'); }
+  if (yaLee() && !directo && !enKids() && store.get('terminos', 0) < TEXTOS) { store.set('terminos', TEXTOS); toast('Actualizamos los términos y la privacidad. Míralos en Perfil'); }
   porSaludar = yaLee(); saludo(); setTimeout(precargarGestos, 2500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
