@@ -1026,7 +1026,7 @@ function ayuda() {
     <li><b>Buscar</b><span>Toca la lupa de arriba y escribe un título, un autor o un género. No importan las tildes.</span></li>
     <li><b>Abrir tus archivos</b><span>En Mi biblioteca toca «+ Abrir archivos» y elige tus PDF, EPUB, TXT, MOBI, AZW3, FB2, imágenes, carpetas o ZIP/CBZ.</span></li>
     <li><b>Manga y cómic</b><span>Toca los bordes o desliza para pasar página. Toca el centro para ver los controles. El manhwa se lee bajando.</span></li>
-    <li><b>Libros</b><span>Mantén presionada una palabra para ver qué significa, subrayarla o dejar una nota. El ícono de marcador guarda dónde vas.</span></li>
+    <li><b>Libros</b><span>Mantén presionada una palabra para ver qué significa, subrayarla o dejar una nota. Los audífonos te lo leen en voz alta y el ícono de marcador guarda dónde vas.</span></li>
     <li><b>Cambiar de celular</b><span>En Perfil toca «Guardar copia» y pasa ese archivo al otro celular. Allá toca «Recuperar copia».</span></li>
     <li><b>PDF</b><span>Si el PDF es de dibujos se abre como manga. Si quieres leerlo como texto, toca «Abrir como libro».</span></li>
   </ol>
