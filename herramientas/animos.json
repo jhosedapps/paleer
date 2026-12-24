@@ -98,5 +98,6 @@
  "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]},
  "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]},
  "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]},
- "zaratustra": {"animos": ["pensar", "sonar"]}
+ "zaratustra": {"animos": ["pensar", "sonar"]},
+ "fantasma-de-la-opera": {"animos": ["misterio", "miedo", "amor"]}
 }
