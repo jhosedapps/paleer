@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://leer.beltec.me/</loc></url>
 <url><loc>https://leer.beltec.me/catalogo/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/ladron-de-finales/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/pepper-carrot/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/mini-fantasy-theater/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/wuffle/</loc><lastmod>2026-12-24</lastmod></url>
@@ -39,7 +40,7 @@
 <url><loc>https://leer.beltec.me/obra/romancero-gitano/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/navidad-en-las-montanas/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/raton-perez/</loc><lastmod>2026-12-23</lastmod></url>
-<url><loc>https://leer.beltec.me/obra/novela-en-el-tranvia/</loc><lastmod>2026-12-23</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/novela-en-el-tranvia/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/cuentos-populares-chile/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/vuelta-martin-fierro/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/el-buscon/</loc><lastmod>2026-12-24</lastmod></url>
@@ -64,13 +65,13 @@
 <url><loc>https://leer.beltec.me/obra/mercader-de-venecia/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/hamlet/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/cuentos-poe-terror/</loc><lastmod>2026-12-23</lastmod></url>
-<url><loc>https://leer.beltec.me/obra/banda-de-lunares/</loc><lastmod>2026-12-23</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/banda-de-lunares/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/rashomon/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/llamada-de-cthulhu/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/la-metamorfosis/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/casa-usher/</loc><lastmod>2026-12-23</lastmod></url>
-<url><loc>https://leer.beltec.me/obra/liga-de-los-pelirrojos/</loc><lastmod>2026-12-23</lastmod></url>
-<url><loc>https://leer.beltec.me/obra/restaurante-de-los-pedidos/</loc><lastmod>2026-12-23</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/liga-de-los-pelirrojos/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/restaurante-de-los-pedidos/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/dracula/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/frankenstein/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/alicia/</loc><lastmod>2026-12-24</lastmod></url>
@@ -91,4 +92,5 @@
 <url><loc>https://leer.beltec.me/obra/mago-de-oz/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/pinocho/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/libro-de-la-selva/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/arsene-lupin/</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>

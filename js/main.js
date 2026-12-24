@@ -72,7 +72,9 @@ addEventListener('paleer:publicadas', () => { pedidas = false; pedirCreadas(); }
 const propios = () => items.filter(i => i.origen === 'propio');
 const obra = id => catalogo.obras.find(o => o.id === id);
 // las obras del catálogo pueden traer otras versiones oficiales (p. ej. Pepper&Carrot en inglés)
-const abrirComic = (it, ch, page, op) => { if (it.obra) it.versiones = obra(it.obra)?.versiones || null; return abrirComicBase(it, ch, page, { ...op, bajar: it.obra ? bajarEpisodio : null, precargar: it.obra ? precargar : null, ...ventaDe(it) }); };
+// al terminar un episodio de la historieta: el clásico que visita, o la invitación a escribir en el último
+const finalDe = e => { const o = e?.clasico && obra(e.clasico); return o ? { ir: '#/obra/' + o.id, ico: 'libro', t: `Lee ${o.titulo} completo` } : e?.final === 'escribir' ? { ir: '#/escribir', ico: 'lapiz', t: 'Escribe tu historia' } : null; };
+const abrirComic = (it, ch, page, op) => { if (it.obra) { const o = obra(it.obra); it.versiones = o?.versiones || null; } return abrirComicBase(it, ch, page, { ...op, bajar: it.obra ? bajarEpisodio : null, precargar: it.obra ? precargar : null, finalDe: c => finalDe(obra(it.obra)?.episodios?.[c]), ...ventaDe(it) }); };
 // dónde vende sus cómics el autor de una obra del catálogo (la obra puede tener su propio enlace)
 const ventaDe = it => { const o = it.obra && obra(it.obra), c = creador(o?.creador); return { venta: o?.venta || c?.venta || null, autor: c?.nombre || o?.autor }; };
 
@@ -145,7 +147,7 @@ async function vExplorar() {
   view.innerHTML = `
   <section class="hero"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
     <div class="wrap"><div>
-      <small>${dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + ' libre' : 'Clásico gratis'} · ${esc(dest.pais)}</small>
+      <small>${dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + (dest.propia ? ' original' : ' libre') : 'Clásico gratis'} · ${esc(dest.pais)}</small>
       <h1>${esc(dest.titulo)}</h1>
       <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)}${dest.tipo === 'comic' ? '' : ' de lectura'}</span></div>
       <p>${esc(dest.sinopsis)}</p>
@@ -169,7 +171,7 @@ async function vExplorar() {
       <div class="genres" id="gen">${generos.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <div class="grid" id="genL" style="margin-top:18px"></div>
     </section>
-    <p class="lic">Todo el catálogo es de dominio público, tiene licencia libre o lo publica su propio autor. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
+    <p class="lic">Todo el catálogo es de dominio público, tiene licencia libre, lo publica su propio autor o es nuestro. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
   </div>`;
   view.querySelector('[data-kids]').onclick = entrarKids;
   conectarQueLeer(obras, leidoDe);
@@ -241,7 +243,7 @@ async function vObra(id) {
   view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(mini(o.portada))}')"></div><div class="wrap">
     <button class="back" data-back>← Volver</button>
     <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
-      <span class="kind">${cr && o.nube ? esc(o.clase) : comic ? claseComic(o) + ' libre' : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
+      <span class="kind">${cr && o.nube ? esc(o.clase) : comic ? claseComic(o) + (o.propia ? ' original' : ' libre') : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${cr ? `<a class="autor" href="#/creador/${esc(cr.id)}">${esc(o.autor)} ›</a>` : esc(o.autor)}</p>
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}${o.publico === '13' ? '<span class="chip">Mayores de 13</span>' : ''}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.max(1, Math.round(horas * 60)) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
@@ -894,6 +896,9 @@ function creditos() {
 /* ---------- Guía y ayuda ---------- */
 /* «¿Quién va a leer?»: acomoda la app para un niño (Kids), para uno mismo o con todo más grande (js/sencillo.js).
    `inicio`: es la bienvenida, y a quien lee normal le sigue la pregunta de qué le gusta. En Perfil solo cambia el modo. */
+/* Versión de los términos y la privacidad. Al subirla, quien ya usaba la app ve un aviso corto una sola vez.
+   2: quién es el responsable y lo que guarda «Contar un problema». */
+const TEXTOS = 2;
 function quienLee(inicio) {
   const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
     <div class="bvq">
@@ -901,7 +906,7 @@ function quienLee(inicio) {
       <button data-q="normal" class="pjc-leechuza${!inicio && !sencillo() ? ' on' : ''}">${dibujo('anonimono')}<span><b>Yo</b><small>Con todas las opciones</small></span></button>
       <button data-q="sencillo" class="pjc-anteojo${!inicio && sencillo() ? ' on' : ''}">${dibujo('anteojo')}<span><b>Alguien que prefiere todo más grande</b><small>Letra grande y pocos botones</small></span></button></div>
     <p class="bvnota">${inicio ? `Se puede cambiar después en Perfil. Al continuar aceptas los <a href="${TERMINOS}" target="_blank" rel="noopener">Términos</a> y la <a href="${PRIVACIDAD}" target="_blank" rel="noopener">Política de privacidad</a>.` : ''}</p>
-    <div class="row bvpie"><button class="ghost" data-x>${inicio ? 'Saltar' : 'Cerrar'}</button></div></div>`, { cls: 'bvbox', onClose: () => { store.set('tour', 1); if (inicio) store.set('terminos', 1); } });
+    <div class="row bvpie"><button class="ghost" data-x>${inicio ? 'Saltar' : 'Cerrar'}</button></div></div>`, { cls: 'bvbox', onClose: () => { store.set('tour', 1); if (inicio) store.set('terminos', TEXTOS); } });
   b.querySelector('[data-x]').onclick = closeModal;
   b.querySelector('.bvq').onclick = e => {
     const q = e.target.closest('[data-q]')?.dataset.q; if (!q) return;
@@ -1046,8 +1051,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);
   pedirCreadas();
-  // a quien ya usaba la app, un aviso corto y una sola vez; subir el número cuando los términos o la privacidad cambien en algo importante
-  if (yaLee() && !directo && !enKids() && store.get('terminos', 0) < 1) { store.set('terminos', 1); toast('Hay términos y privacidad nuevos. Míralos en Perfil'); }
+  if (yaLee() && !directo && !enKids() && store.get('terminos', 0) < TEXTOS) { store.set('terminos', TEXTOS); toast('Actualizamos los términos y la privacidad. Míralos en Perfil'); }
   porSaludar = yaLee(); saludo(); setTimeout(precargarGestos, 2500);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

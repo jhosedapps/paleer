@@ -23,9 +23,9 @@ export function modoEfectivo(s) { return s.mode === 'auto' ? (s.kind === 'manhwa
 
 function freeUrls() { [...(R.urlsEs || R.urls), ...(R.urlsEn || [])].forEach(u => u && u.startsWith('blob:') && URL.revokeObjectURL(u)); R.urls = []; R.urlsEs = []; R.urlsEn = []; }
 
-export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar, venta, autor } = {}) {
+export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar, venta, autor, finalDe } = {}) {
   if (!s.chapters[ch]) return;
-  if (bajar !== undefined) { R.bajar = bajar; R.precargar = precargar; R.venta = venta; R.autor = autor; }
+  if (bajar !== undefined) { R.bajar = bajar; R.precargar = precargar; R.venta = venta; R.autor = autor; R.finalDe = finalDe; }
   if (s.chapters[ch].falta && !await traer(s, ch)) return;
   if (onClose) R.onClose = onClose;
   if (onAsBook !== undefined) R.onAsBook = onAsBook;
@@ -112,8 +112,8 @@ export function cerrarComic() {
   R.onClose && R.onClose();
 }
 function endHTML() {
-  const s = R.s, last = R.ch >= s.chapters.length - 1;
-  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p>${finCapitulo(s, R.ch, last, s.chapters.every((c, i) => c.read || i === R.ch))}<p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p><div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  const s = R.s, last = R.ch >= s.chapters.length - 1, fin = R.finalDe?.(R.ch); // botón propio del episodio
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p>${finCapitulo(s, R.ch, last, s.chapters.every((c, i) => c.read || i === R.ch))}<p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p>${fin ? `<a class="clasicof" href="${esc(fin.ir)}">${icono(fin.ico)} ${esc(fin.t)}</a>` : ''}<div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
