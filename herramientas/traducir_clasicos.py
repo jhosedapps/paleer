@@ -31,6 +31,8 @@ LIBROS = {   # id: (título, autor); original usado
     'candido': ('Cándido, o el optimismo', 'Voltaire'),
     # Project Gutenberg 55, en inglés. Sin la dedicatoria.
     'mago-de-oz': ('El maravilloso mago de Oz', 'L. Frank Baum'),
+    # Project Gutenberg 52484, en italiano.
+    'pinocho': ('Las aventuras de Pinocho', 'Carlo Collodi'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

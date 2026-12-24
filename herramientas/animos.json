@@ -85,5 +85,8 @@
  "ariel": {"animos": ["pensar"]},
  "el-criterio": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "La atención"], [8, ["pensar"], "Los periódicos"]]},
  "naturaleza-de-las-cosas": {"animos": ["pensar", "sonar"]},
- "mago-de-oz": {"animos": ["aventura", "sonar", "reir"]}
+ "mago-de-oz": {"animos": ["aventura", "sonar", "reir"]},
+ "pinocho": {"animos": ["aventura", "reir", "sonar"]},
+ "pinocho": {"animos": ["aventura", "reir", "sonar"]},
+ "pinocho": {"animos": ["aventura", "reir", "sonar"]}
 }
