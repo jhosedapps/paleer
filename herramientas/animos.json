@@ -1,4 +1,5 @@
 {
+ "ladron-de-finales": {"seg": 7, "animos": ["aventura", "misterio", "reir"], "cortos": [[0, ["misterio", "aventura", "reir"]]]},
  "pepper-carrot": {"seg": 25, "animos": ["reir", "sonar", "aventura"], "cortos": [[0, ["reir"]], [6, ["reir", "sonar"]], [15, ["pensar", "reir"]]]},
  "mini-fantasy-theater": {"seg": 8, "animos": ["reir"], "cortos": [[0, ["reir"]]]},
  "superfluo": {"seg": 9, "animos": ["reir"], "cortos": [[0, ["reir"]], [1, ["reir"]]]},

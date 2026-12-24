@@ -72,7 +72,7 @@ addEventListener('paleer:publicadas', () => { pedidas = false; pedirCreadas(); }
 const propios = () => items.filter(i => i.origen === 'propio');
 const obra = id => catalogo.obras.find(o => o.id === id);
 // las obras del catálogo pueden traer otras versiones oficiales (p. ej. Pepper&Carrot en inglés)
-const abrirComic = (it, ch, page, op) => { if (it.obra) it.versiones = obra(it.obra)?.versiones || null; return abrirComicBase(it, ch, page, { ...op, bajar: it.obra ? bajarEpisodio : null, precargar: it.obra ? precargar : null, ...ventaDe(it) }); };
+const abrirComic = (it, ch, page, op) => { if (it.obra) { const o = obra(it.obra); it.versiones = o?.versiones || null; } return abrirComicBase(it, ch, page, { ...op, bajar: it.obra ? bajarEpisodio : null, precargar: it.obra ? precargar : null, clasicoDe: c => obra(obra(it.obra)?.episodios?.[c]?.clasico), ...ventaDe(it) }); };
 // dónde vende sus cómics el autor de una obra del catálogo (la obra puede tener su propio enlace)
 const ventaDe = it => { const o = it.obra && obra(it.obra), c = creador(o?.creador); return { venta: o?.venta || c?.venta || null, autor: c?.nombre || o?.autor }; };
 
@@ -145,7 +145,7 @@ async function vExplorar() {
   view.innerHTML = `
   <section class="hero"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
     <div class="wrap"><div>
-      <small>${dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + ' libre' : 'Clásico gratis'} · ${esc(dest.pais)}</small>
+      <small>${dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + (dest.propia ? ' original' : ' libre') : 'Clásico gratis'} · ${esc(dest.pais)}</small>
       <h1>${esc(dest.titulo)}</h1>
       <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)}${dest.tipo === 'comic' ? '' : ' de lectura'}</span></div>
       <p>${esc(dest.sinopsis)}</p>
@@ -169,7 +169,7 @@ async function vExplorar() {
       <div class="genres" id="gen">${generos.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <div class="grid" id="genL" style="margin-top:18px"></div>
     </section>
-    <p class="lic">Todo el catálogo es de dominio público, tiene licencia libre o lo publica su propio autor. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
+    <p class="lic">Todo el catálogo es de dominio público, tiene licencia libre, lo publica su propio autor o es nuestro. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
   </div>`;
   view.querySelector('[data-kids]').onclick = entrarKids;
   conectarQueLeer(obras, leidoDe);
@@ -241,7 +241,7 @@ async function vObra(id) {
   view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(mini(o.portada))}')"></div><div class="wrap">
     <button class="back" data-back>← Volver</button>
     <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
-      <span class="kind">${cr && o.nube ? esc(o.clase) : comic ? claseComic(o) + ' libre' : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
+      <span class="kind">${cr && o.nube ? esc(o.clase) : comic ? claseComic(o) + (o.propia ? ' original' : ' libre') : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${cr ? `<a class="autor" href="#/creador/${esc(cr.id)}">${esc(o.autor)} ›</a>` : esc(o.autor)}</p>
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}${o.publico === '13' ? '<span class="chip">Mayores de 13</span>' : ''}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.max(1, Math.round(horas * 60)) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
