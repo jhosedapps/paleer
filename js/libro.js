@@ -509,7 +509,6 @@ $('#bMas').onclick = () => {
   const box = openSheet(`<h3>${esc(B.it.titulo)}</h3><ul class="list bmenu">
     ${hayRecuerdo(B.it, pos) ? `<li><button data-m="recuerdo">${icono('recordar')} ¿En qué iba?</button></li>` : ''}
     <li><button data-m="indice">${icono('indice')} Índice, marcadores y notas</button></li>
-    ${voz.ok ? `<li><button data-m="voz">${icono('audifonos')} ${voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta'}</button></li>` : ''}
     <li><button data-m="fondo">${fondo()}</button></li>
     <li><button data-m="problema">${icono('aviso')} Contar un problema</button></li></ul>`);
   box.onclick = e => {
@@ -517,7 +516,6 @@ $('#bMas').onclick = () => {
     if (b.dataset.m === 'indice') panel();
     else if (b.dataset.m === 'problema') { closeSheet(); contarProblema(leyendo(B.it, B.it.caps[pos.ch]?.t || `capítulo ${pos.ch + 1}`, `capítulo ${pos.ch + 1}, párrafo ${pos.p + 1}`)); }
     else if (b.dataset.m === 'recuerdo') abrirRecuerdo(B.it, { pos }).then(ok => ok || toast('Todavía no hay nada que recordar.'));
-    else if (b.dataset.m === 'voz') { closeSheet(); voz.activo ? voz.parar() : voz.empezar(); }
     else { // sigue abierto, para ver cada fondo detrás
       aj.libro.tema = TEMAS[(TEMAS.indexOf(aj.libro.tema) + 1) % TEMAS.length]; guardar('libro');
       aplicarLibro(bk); b.innerHTML = fondo();
@@ -638,8 +636,13 @@ const voz = {
     $('#ttsBar').hidden = true; $('#ttsPlay').textContent = '⏸';
   }
 };
-function pintarOir() { $('#bSen [data-s="oir"]').innerHTML = `${icono(voz.activo ? 'pausa' : 'voz')} ${voz.activo ? 'Parar' : 'Escuchar'}`; }
-pintarOir(); $('#bSen [data-s="oir"]').hidden = !voz.ok;
+$('#bOir').onclick = () => { voz.activo ? voz.parar() : voz.empezar(); };
+function pintarOir() { // el botón de la barra y el del modo sencillo
+  const b = $('#bOir'), t = voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta';
+  b.classList.toggle('on', voz.activo); b.title = t; b.setAttribute('aria-label', t);
+  $('#bSen [data-s="oir"]').innerHTML = `${icono(voz.activo ? 'pausa' : 'voz')} ${voz.activo ? 'Parar' : 'Escuchar'}`;
+}
+pintarOir(); $('#bSen [data-s="oir"]').hidden = $('#bOir').hidden = !voz.ok;
 $('#ttsVel').textContent = String(aj.libro.vel || 1).replace('.', ',') + '×';
 $('#ttsBar').addEventListener('click', e => {
   const a = e.target.closest('[data-tts]')?.dataset.tts; if (!a) return;

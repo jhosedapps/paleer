@@ -393,6 +393,8 @@ main{outline:none;padding-bottom:64px}
 .bbar.t button{display:grid;place-items:center;background:none;padding:0 10px}
 .bbar.t .rt{margin-inline:4px}
 .bbar button.on svg{fill:var(--acc);stroke:var(--acc)}
+.bbar.t #bOir[hidden]{display:none}.bbar #bOir.on svg{fill:none}
+@media(max-width:360px){.bbar.t button{min-width:40px;padding:0 8px}}
 .bbar .rt small{color:var(--rmute)}
 .bprog{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--rink) 14%,transparent);overflow:hidden}
 .bprog i{display:block;height:100%;background:var(--acc);width:0}
@@ -893,7 +895,7 @@ body.kids{color-scheme:light;background:#f1ecff}
 .sencillo #bClose,.sencillo #rClose{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 12px;font-size:20px}
 .sencillo #bClose{background:color-mix(in srgb,var(--rink) 10%,transparent)}
 .sencillo .rt b{font-size:18px}.sencillo .rt small{font-size:15px}
-.sencillo #bMark,.sencillo #bSet,.sencillo #bMas,.sencillo .bbar.b,.sencillo .ttsbar{display:none}
+.sencillo #bOir,.sencillo #bMark,.sencillo #bSet,.sencillo #bMas,.sencillo .bbar.b,.sencillo .ttsbar{display:none}
 .sencillo .bsen{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;gap:10px;padding:10px 14px calc(12px + var(--safe-b));background:var(--rbg);border-top:1px solid color-mix(in srgb,var(--rink) 12%,transparent)}
 .bsen button{flex:0 1 84px;min-height:62px;padding:0;border-radius:20px;font-size:26px;background:color-mix(in srgb,var(--rink) 11%,transparent);color:var(--rink)}
 .bsen button.pri{flex:1 1 150px;max-width:320px;font-size:22px;background:var(--acc);color:#fff}.bsen .ico{width:26px;height:26px}
