@@ -93,5 +93,7 @@
  "libro-de-la-selva": {"animos": ["aventura", "sonar", "miedo"]},
  "arsene-lupin": {"animos": ["misterio", "aventura", "reir"]},
  "sabueso-baskerville": {"animos": ["misterio", "miedo", "aventura"]},
- "viaje-al-centro-de-la-tierra": {"animos": ["aventura", "sonar", "misterio"]}
+ "viaje-al-centro-de-la-tierra": {"animos": ["aventura", "sonar", "misterio"]},
+ "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]},
+ "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]}
 }
