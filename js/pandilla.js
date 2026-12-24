@@ -58,7 +58,7 @@ export const PANDILLA = {
     amigo: [['Te tejí un pedacito de bufanda.', 'Ya sé qué silencios te gustan.', 'Tu nombre rima con algo bonito. Lo estoy buscando.'], ['Encontré la rima. Es un secreto por ahora.', 'Guardo tus lecturas donde guardo las flores.', 'La bufanda alcanza para dos.'], ['Eres mi verso favorito.', 'Cavé un túnel hasta tu estante, por si te extraño.', 'Hay amistades que son un poema largo.']]
   },
   anonimono: {
-    nombre: 'Anónimono', gusto: 'Cómics y manga', lee: 'cómics y manga', picks: ['pepper-carrot', 'korosuke', 'little-nemo'],
+    nombre: 'Anónimono', gusto: 'Cómics y manga', lee: 'cómics y manga', picks: ['pepper-carrot', 'korosuke', 'wuffle'],
     cap: ['Yo ya sé qué pasa después. Pero no diré nada.', 'Dejé una pista por ahí. ¿La viste?', 'Nadie me vio leer este capítulo. Nadie.', 'Interesante... muy interesante.', 'Mi capa y yo aprobamos este capítulo.', 'Tengo una teoría. Es secreta.', 'Yo no estuve aquí. Tú tampoco.', 'Los detalles, siempre los detalles.'],
     fin: ['Caso cerrado. Por ahora.', 'Yo sabía el final. Desde el principio.', 'Terminaste. Tu secreto está a salvo conmigo.', 'Misión cumplida. Desaparezco.'],
     reco: ['No le digas a nadie que te lo dije.', 'Fíjate bien en los detalles.', 'Encontré esto. No preguntes dónde.', 'Es un secreto a voces.'],

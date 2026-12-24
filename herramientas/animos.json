@@ -4,7 +4,6 @@
  "superfluo": {"seg": 9, "animos": ["reir"], "cortos": [[0, ["reir"]], [1, ["reir"]]]},
  "pickman": {"seg": 7, "animos": ["miedo", "misterio"], "cortos": [[0, ["misterio"]], [4, ["miedo"]], [6, ["miedo"]]]},
  "wuffle": {"seg": 13, "animos": ["reir", "calma"], "cortos": [[0, ["reir", "calma"]], [3, ["reir", "calma"]], [12, ["reir"]], [17, ["calma", "reir"]], [20, ["aventura", "reir"]]]},
- "little-nemo": {"seg": 8, "animos": ["sonar", "aventura"], "cortos": [[3, ["sonar"]], [7, ["sonar", "aventura"]]]},
  "rarebit-fiend": {"seg": 10, "animos": ["reir", "sonar"], "cortos": [[0, ["reir"]], [2, ["reir", "sonar"]], [10, ["reir", "aventura"]], [12, ["reir"]], [15, ["reir", "aventura"]]]},
  "krazy-kat": {"seg": 8, "animos": ["reir"], "cortos": [[2, ["reir"]], [3, ["reir"]], [10, ["reir"]], [13, ["reir", "calma"]]]},
  "korosuke": {"seg": 6, "animos": ["reir", "calma", "aventura"], "cortos": [[0, ["calma", "aventura"]], [2, ["aventura", "reir"]], [4, ["misterio", "reir"]]]},
@@ -81,5 +80,9 @@
  "el-hombre-mediocre": {"animos": ["pensar"]},
  "sentimiento-tragico": {"animos": ["pensar"]},
  "arte-de-la-guerra": {"animos": ["pensar"], "cortos": [[2, ["pensar"], "Vencer sin pelear"]]},
- "tao-te-ching": {"animos": ["calma", "pensar"], "cortos": [[0, ["calma", "pensar"], "El misterio"], [7, ["calma", "pensar"], "El primer paso"]]}
+ "tao-te-ching": {"animos": ["calma", "pensar"], "cortos": [[0, ["calma", "pensar"], "El misterio"], [7, ["calma", "pensar"], "El primer paso"]]},
+ "candido": {"animos": ["reir", "aventura", "pensar"]},
+ "ariel": {"animos": ["pensar"]},
+ "el-criterio": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "La atención"], [8, ["pensar"], "Los periódicos"]]},
+ "naturaleza-de-las-cosas": {"animos": ["pensar", "sonar"]}
 }

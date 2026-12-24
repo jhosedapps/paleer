@@ -169,7 +169,7 @@ def indice_general():
     cuerpo = f'<div class="wrap lista"><h1>Libros y cómics para leer gratis</h1><p class="syn">{n} obras completas o por episodios, en español, legales y sin registro. Elige una y empieza a leer en tu navegador.</p>{secciones}</div>'
     datos = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': "Catálogo de Pa'leer", 'url': f'{WEB}/catalogo/', 'inLanguage': 'es'}
     return 'catalogo/', marco("Libros y cómics para leer gratis en español | Pa'leer",
-                              f'{n} libros clásicos y cómics libres para leer gratis en español: Don Quijote, María, La vorágine, Little Nemo y más. Legal y sin registro.', 'catalogo/', cuerpo, datos)
+                              f'{n} libros clásicos y cómics libres para leer gratis en español: Don Quijote, María, La vorágine, Krazy Kat y más. Legal y sin registro.', 'catalogo/', cuerpo, datos)
 
 
 # la fecha del sitemap solo cambia si cambió la página
