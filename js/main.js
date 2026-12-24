@@ -1,4 +1,4 @@
-import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector, TERMINOS, PRIVACIDAD } from './util.js';
+import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector, mini, TERMINOS, PRIVACIDAD } from './util.js';
 import './tts-nativo.js';
 import { DB, persistir } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar, sencillo, ponerModo } from './ajustes.js';
@@ -65,7 +65,7 @@ const abrirComic = (it, ch, page, op) => { if (it.obra) it.versiones = obra(it.o
 const ventaDe = it => { const o = it.obra && obra(it.obra), c = creador(o?.creador); return { venta: o?.venta || c?.venta || null, autor: c?.nombre || o?.autor }; };
 
 async function portada(it) {
-  if (it.portada) return it.portada;
+  if (it.portada) return mini(it.portada);
   if (covers.has(it.id)) return covers.get(it.id);
   let b = null;
   if (it.tipo === 'comic') b = it.chapters[0] ? await DB.blob(it.chapters[0].id + ':0') : null;
@@ -94,7 +94,7 @@ const etiqueta = it => it.tipo === 'comic' ? (it.origen === 'catalogo' ? claseCo
 function tarjetaObra(o, extra = '') {
   const it = items.find(i => i.id === 'cat-' + o.id);
   const p = it ? progreso(it) : null;
-  return `<a class="card" href="#/obra/${esc(o.id)}"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}" loading="lazy">${p && p.pct ? `<div class="bar"><i style="width:${p.pct}%"></i></div>` : ''}</div><b>${esc(o.titulo)}</b><small>${esc(o.autor)}${extra}</small></a>`;
+  return `<a class="card" href="#/obra/${esc(o.id)}"><div class="cover"><img src="${esc(mini(o.portada))}" alt="Portada de ${esc(o.titulo)}" loading="lazy">${p && p.pct ? `<div class="bar"><i style="width:${p.pct}%"></i></div>` : ''}</div><b>${esc(o.titulo)}</b><small>${esc(o.autor)}${extra}</small></a>`;
 }
 function tarjetaItem(it) {
   const p = progreso(it);
@@ -129,16 +129,16 @@ async function vExplorar() {
   const dest = obras[dia % obras.length];
   const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
   const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
-  const lista = genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
+  const lista = () => genero === 'Todo' ? obras : obras.filter(o => o.generos.includes(genero));
   view.innerHTML = `
-  <section class="hero"><div class="hbg" style="background-image:url('${esc(dest.portada)}')"></div>
+  <section class="hero"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
     <div class="wrap"><div>
       <small>${dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + ' libre' : 'Clásico gratis'} · ${esc(dest.pais)}</small>
       <h1>${esc(dest.titulo)}</h1>
       <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)}${dest.tipo === 'comic' ? '' : ' de lectura'}</span></div>
       <p>${esc(dest.sinopsis)}</p>
       <div class="row"><a href="#/leer/${esc(dest.id)}"><button class="pri">Leer gratis</button></a><a href="#/obra/${esc(dest.id)}"><button>Más información</button></a></div>
-    </div><img class="hcov" src="${esc(dest.portada)}" alt=""></div></section>
+    </div><img class="hcov" loading="lazy" src="${esc(dest.portada)}" alt=""></div></section>
   <div class="wrap">
     <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics de 3 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
@@ -153,15 +153,23 @@ async function vExplorar() {
     ${fila('Historias de creadores', obras.filter(o => o.origen === 'creador').map(o => tarjetaObra(o, ` · ${esc(o.pais)}`)))}
     <section class="shelf"><div class="promo"><div><h3>¿Tienes una historia?</h3><p>Escribe tu novela o sube tu cómic, manga o manhwa. Gratis para leer, y con un botón para que tus lectores te apoyen.</p><a href="#/escribir"><button class="pri" style="margin-top:14px">Escribir mi historia</button></a></div></div></section>
     ${slot('explorar')}
-    <section class="shelf"><div class="sh"><h2>Todo el catálogo</h2><small class="meta">${plural(lista.length, 'obra')} · gratis y legales</small></div>
-      <div class="genres" id="gen">${generos.map(g => `<button class="${g === genero ? 'on' : ''}" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
-      <div class="grid" style="margin-top:18px">${lista.map(o => tarjetaObra(o)).join('')}</div>
+    <section class="shelf"><div class="sh"><h2>Todo el catálogo</h2><small class="meta" id="genN"></small></div>
+      <div class="genres" id="gen">${generos.map(g => `<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <div class="grid" id="genL" style="margin-top:18px"></div>
     </section>
     <p class="lic">Todo el catálogo es de dominio público, tiene licencia libre o lo publica su propio autor. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
   </div>`;
   view.querySelector('[data-kids]').onclick = entrarKids;
   conectarQueLeer(obras, leidoDe);
-  $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; vExplorar(); } };
+  $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; pintarGenero(); } };
+  // al cambiar de género solo cambia la lista: lo demás de la pantalla no se mueve
+  const pintarGenero = () => {
+    const l = lista();
+    $$('#gen button').forEach(b => b.classList.toggle('on', b.dataset.g === genero));
+    $('#genN').textContent = `${plural(l.length, 'obra')} · gratis y legales`;
+    $('#genL').innerHTML = l.map(o => tarjetaObra(o)).join('');
+  };
+  pintarGenero();
   pintarPortadas(view);
 }
 
@@ -218,14 +226,14 @@ async function vObra(id) {
   const cp = o.creditoPortada;
   const cr = creador(o.creador);
   const apoyo = o.apoyo || cr?.apoyo;
-  view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(o.portada)}')"></div><div class="wrap">
+  view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(mini(o.portada))}')"></div><div class="wrap">
     <button class="back" data-back>← Volver</button>
     <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
       <span class="kind">${cr && o.nube ? esc(o.clase) : comic ? claseComic(o) + ' libre' : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${cr ? `<a class="autor" href="#/creador/${esc(cr.id)}">${esc(o.autor)} ›</a>` : esc(o.autor)}</p>
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}${o.publico === '13' ? '<span class="chip">Mayores de 13</span>' : ''}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.max(1, Math.round(horas * 60)) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
-      <div class="row"><a href="#/leer/${esc(o.id)}"><button class="pri">${cont}</button></a>${iba ? botonRecuerdo() : ''}${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
+      <div class="row"><button class="pri" data-leer>${cont}</button>${iba ? botonRecuerdo() : ''}${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${f ? `<figure class="frase"><figcaption>Así empieza${f.de ? ` «${esc(f.de)}»` : ''}</figcaption><blockquote>${esc(f.t).replace(/\n/g, '<br>')}</blockquote>${pr?.started ? '' : '<button class="ghost" data-frase>Seguir leyendo desde aquí</button>'}</figure>` : ''}
@@ -237,6 +245,7 @@ async function vObra(id) {
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, ${esc(cp.fuente || 'Wikimedia Commons')}).` : ''}</p>
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
+  view.querySelector('[data-leer]').onclick = () => leerObra(id); // sin pasar por #/leer: dejaba la ficha repetida al volver
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
   view.querySelector('[data-iba]')?.addEventListener('click', () => { it.dueno = dueno(o); it.recuerdos = o.recuerdos; recordar(it, () => leerObra(id)); });
   view.querySelector('[data-frase]')?.addEventListener('click', () => leerObra(id, f.cap));
@@ -908,7 +917,7 @@ function tresObras(id) {
   if (id) store.set('gusto', id);
   const quien = id || 'leechuza', obras = id ? tresPara(id, catalogo.obras) : IDS.map(x => tresPara(x, catalogo.obras)).sort(() => Math.random() - .5).slice(0, 3).map(l => l[Math.floor(Math.random() * l.length)]);
   const b = openModal(`<div class="bv">${dibujo(quien, { vivo: true })}<h2 tabindex="-1" autofocus>${id === 'leechuza' || !id ? 'Mira lo que te guardé' : `${PANDILLA[id].nombre} tiene tres para ti`}</h2><p>Toca la que más te llame.</p>
-    <div class="bvob">${obras.map(o => `<a href="#/obra/${esc(o.id)}"><img src="${esc(o.portada)}" alt=""><b>${esc(o.titulo)}</b><small>${dur(o).slice(3)}</small></a>`).join('')}</div>
+    <div class="bvob">${obras.map(o => `<a href="#/obra/${esc(o.id)}"><img src="${esc(mini(o.portada))}" alt=""><b>${esc(o.titulo)}</b><small>${dur(o).slice(3)}</small></a>`).join('')}</div>
     <div class="row bvpie"><button class="ghost" data-otra>Elegir otra cosa</button><button data-x>Ver todo</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
   b.querySelector('[data-otra]').onclick = bienvenida;
   b.querySelector('[data-x]').onclick = () => { closeModal(); location.hash = '#/explorar'; if (id) render(); };
@@ -941,7 +950,26 @@ $('#helpBtn').onclick = ayuda;
 /* ---------- Rutas ---------- */
 function vNoExiste() { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { cls: 'pjg' })}<h1>No encontramos eso</h1><a href="#/explorar"><button class="pri">Ir a Explorar</button></a></div>`; }
 let primera = true, pendiente = null;
+/* Un enlace mal copiado puede traer un % suelto, que decodeURIComponent no acepta */
+const leerUrl = s => { try { return decodeURIComponent(s || ''); } catch { return s; } };
+/* Al volver a una pantalla queda donde estaba, también las filas que se deslizan de lado. Cada entrada del historial
+   lleva su número, y aquí se guarda por dónde iba. La del lector abierto no cuenta: es la misma pantalla de abajo. */
+history.scrollRestoration = 'manual';
+const lugares = new Map(), filas = () => $$('.shelf', view).map(s => [s.querySelector('h2')?.textContent, s.querySelector('.rowc')]).filter(([, r]) => r);
+let lugar = null;
+function cambiarLugar() {
+  if (lugar) lugares.set(lugar, { y: scrollY, filas: new Map(filas().map(([t, r]) => [t, r.scrollLeft])) });
+  if (history.state?.paleerLector && lugar) return;
+  lugar = history.state?.lugar;
+  if (!lugar) { lugar = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); history.replaceState({ ...history.state, lugar }, ''); }
+}
+function volverAlLugar() {
+  const l = lugares.get(lugar);
+  if (l) filas().forEach(([t, r]) => { if (l.filas.get(t)) r.scrollTo({ left: l.filas.get(t), behavior: 'instant' }); });
+  scrollTo({ top: l?.y || 0, behavior: 'instant' });
+}
 async function render() {
+  cambiarLugar();
   const [pedida] = location.hash.replace(/^#\/?/, '').split('/');
   const ruta = guardia(pedida, primera); // en Kids, cualquier otra ruta vuelve a Kids
   const [, arg, ...mas] = location.hash.replace(/^#\/?/, '').split('/');
@@ -953,23 +981,23 @@ async function render() {
   document.body.classList.toggle('encielo', ruta === 'cielo');
   enRuta(ruta || 'explorar');
   if (ruta === 'leer' && arg) { // #/leer/<obra> sigue donde iba; #/leer/<obra>/<n> abre ese capítulo
-    const id = decodeURIComponent(arg), o = obra(id), ch = /^\d+$/.test(mas[0]) && +mas[0] < (o?.episodios?.length ?? o?.capitulos) ? +mas[0] : undefined;
+    const id = leerUrl(arg), o = obra(id), ch = /^\d+$/.test(mas[0]) && +mas[0] < (o?.episodios?.length ?? o?.capitulos) ? +mas[0] : undefined;
     history.replaceState(null, '', '#/obra/' + arg); await vObra(id); leerObra(id, ch); return;
   }
-  if (ruta === 'obra') await vObra(decodeURIComponent(arg));
-  else if (ruta === 'creador') vCreador(decodeURIComponent(arg));
-  else if (ruta === 'item') await vItem(decodeURIComponent(arg));
+  if (ruta === 'obra') await vObra(leerUrl(arg));
+  else if (ruta === 'creador') vCreador(leerUrl(arg));
+  else if (ruta === 'item') await vItem(leerUrl(arg));
   else if (ruta === 'biblioteca') await vBiblioteca();
   else if (ruta === 'comunidad') vComunidad();
   else if (ruta === 'perfil') vPerfil();
-  else if (ruta === 'cielo') arg === 'todo' ? vCieloTodo(view, catalogo) : await vCielo(view, catalogo, decodeURIComponent(arg || ''));
+  else if (ruta === 'cielo') arg === 'todo' ? vCieloTodo(view, catalogo) : await vCielo(view, catalogo, leerUrl(arg));
   else if (ruta === 'kids') await vKids(view, catalogo, [arg, ...mas]);
   else if (ruta === 'estante' && catalogo.obras.length) sen.vEstante(view, paraSencillo(), arg);
   else if (ruta === 'escribir') await escribir.vEscribir(view, [arg, ...mas]);
   else if (ruta === 'revisar') await revisar.vRevisar(view, [arg]);
-  else if (ruta === 'buscar') vBuscar(decodeURIComponent(arg || ''));
+  else if (ruta === 'buscar') vBuscar(leerUrl(arg));
   else await vExplorar();
-  if (!primera) { scrollTo(0, 0); view.focus({ preventScroll: true }); }
+  if (!primera) { volverAlLugar(); view.focus({ preventScroll: true }); }
   if (ruta === 'buscar' && !arg) $('#q').focus({ preventScroll: true });
   primera = false;
   if (pendiente) { const x = pendiente; pendiente = null; abrirItem(x); }

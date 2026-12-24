@@ -5,6 +5,7 @@ import json, re, shutil
 from datetime import date
 from html import escape, unescape
 from pathlib import Path
+import miniaturas
 
 RAIZ = Path(__file__).resolve().parent.parent
 WEB = 'https://leer.beltec.me'
@@ -187,3 +188,4 @@ mapa.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://w
                 f'<url><loc>{WEB}/</loc></url>\n' + ''.join(f'<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n')
 (RAIZ / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {WEB}/sitemap.xml\n')
 print(f'{len(paginas)} páginas listas')
+miniaturas.armar()

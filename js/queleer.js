@@ -1,7 +1,7 @@
 /* «¿Qué leemos hoy?», en Explorar: la persona dice cuánto tiempo tiene y qué quiere sentir, y salen obras que cumplen.
    Con «10 minutos» salen cuentos y episodios sueltos, que abren directo en el lector. Los ánimos y los minutos vienen
    del catálogo (herramientas/animos.py). */
-import { esc } from './util.js';
+import { esc, mini } from './util.js';
 import { icono } from './iconos.js';
 import { dibujo } from './pandilla.js';
 
@@ -28,7 +28,7 @@ export function opciones(obras, { tiempo, animo }, leido, dia = Math.floor(Date.
   return l.sort((a, b) => a.visto - b.visto || a.orden - b.orden);
 }
 
-const tarjeta = ({ o, c, visto }) => `<a class="card" href="#/${c ? 'leer' : 'obra'}/${esc(o.id)}${c ? '/' + c.c : ''}"><div class="cover"><img src="${esc(o.portada)}" alt="" loading="lazy"><span class="tag">${visto === 2 ? 'Leído' : cuanto(c ? c.m : o.minutos)}</span></div><b>${esc(c ? c.t : o.titulo)}</b><small>${esc(c ? o.titulo : o.autor)}</small></a>`;
+const tarjeta = ({ o, c, visto }) => `<a class="card" href="#/${c ? 'leer' : 'obra'}/${esc(o.id)}${c ? '/' + c.c : ''}"><div class="cover"><img src="${esc(mini(o.portada))}" alt="" loading="lazy"><span class="tag">${visto === 2 ? 'Leído' : cuanto(c ? c.m : o.minutos)}</span></div><b>${esc(c ? c.t : o.titulo)}</b><small>${esc(c ? o.titulo : o.autor)}</small></a>`;
 const botones = (l, k, puesto) => l.map(([id, t]) => `<button data-${k}="${id}" aria-pressed="${id === puesto}">${t}</button>`).join('');
 
 export const seccionQueLeer = obras => obras.some(o => o.animos) ? `<section class="ql" id="ql" aria-labelledby="qlT">
