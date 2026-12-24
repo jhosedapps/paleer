@@ -1,4 +1,4 @@
-import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector, mini, TERMINOS, PRIVACIDAD } from './util.js';
+import { $, $$, esc, plural, toast, store, ico, openModal, closeModal, placeholderCover, olvidarLector, mini, TERMINOS, PRIVACIDAD, VERSION_APP } from './util.js';
 import './tts-nativo.js';
 import { DB, persistir } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar, sencillo, ponerModo } from './ajustes.js';
@@ -28,7 +28,7 @@ import * as historias from './historias.js';
 import * as escribir from './escribir.js';
 import * as revisar from './revisar.js';
 import { bajarPaginas, soltarPaginas } from './bajar.js';
-const VERSION_APP = '1.0.1';
+import { contarProblema, mandarPendientes } from './problema.js';
 
 const view = $('#view');
 let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
@@ -122,7 +122,7 @@ async function pintarPortadas(root) {
 const fila = (titulo, cards, extra = '') => cards.length ? `<section class="shelf"><div class="sh"><h2>${titulo}</h2>${extra}</div><div class="rowc">${cards.join('')}</div></section>` : '';
 
 /* Lo que las pantallas del modo sencillo (js/sencillo.js) usan de aquí */
-const paraSencillo = () => ({ catalogo, items, propios: propios(), progreso, dur, pintarPortadas, abrirItem, abrirImportar, ayuda, creditos, quienLee, enviarOpinion });
+const paraSencillo = () => ({ catalogo, items, propios: propios(), progreso, dur, pintarPortadas, abrirItem, abrirImportar, ayuda, creditos, quienLee, enviarOpinion, contarProblema });
 
 /* ---------- Explorar ---------- */
 const dur = o => { if (o.tipo === 'comic') return ` · ${plural(o.capitulos, 'episodio')}`; const m = Math.max(1, Math.round(o.palabras / 230)); return m < 60 ? ` · ${m} min` : ` · ${Math.round(m / 60)} h`; };
@@ -664,7 +664,7 @@ function enviarOpinion() {
   const m = openModal(`<h2>Enviar comentarios</h2>
     <p class="meta" style="margin-top:-4px">Lo lee directamente quien hace Pa'leer. Gracias por ayudar a mejorarla.</p>
     <div class="estrellas" role="radiogroup" aria-label="¿Qué tanto te gusta Pa'leer?">${[1, 2, 3, 4, 5].map(n => `<button data-e="${n}" aria-label="${n} de 5">★</button>`).join('')}</div>
-    <div class="filt" id="opTipo"><button data-t="idea" class="on">Idea</button><button data-t="error">Algo falla</button><button data-t="otro">Otro</button></div>
+    <div class="filt" id="opTipo"><button data-t="idea" class="on">Idea</button><button data-t="otro">Otro</button></div>
     <textarea id="opTxt" rows="5" maxlength="1500" placeholder="Escribe aquí tu comentario…" style="width:100%"></textarea>
     <p class="meta" style="font-size:12px">Se abre tu app de correo con el mensaje listo para enviarlo a contacto@beltec.me.</p>
     <div class="row" style="justify-content:flex-end"><button class="ghost" data-c>Cancelar</button><button class="pri" data-ok>Abrir correo</button></div>`, { cls: 'opbox' });
@@ -675,7 +675,7 @@ function enviarOpinion() {
   m.querySelector('[data-ok]').onclick = () => {
     const texto = m.querySelector('#opTxt').value.trim();
     if (texto.length < 3) { toast('Escribe un poco más'); return; }
-    const nombre = { idea: 'Idea', error: 'Algo falla', otro: 'Comentario' }[tipo];
+    const nombre = { idea: 'Idea', otro: 'Comentario' }[tipo];
     const plataforma = window.Capacitor?.isNativePlatform?.() ? 'Android' : 'web';
     const cuerpo = `${texto}\n\n—\n${estrellas ? 'Calificación: ' + '★'.repeat(estrellas) + '☆'.repeat(5 - estrellas) + '\n' : ''}Pa'leer ${VERSION_APP} (${plataforma})`;
     location.href = `mailto:contacto@beltec.me?subject=${encodeURIComponent(`Pa'leer: ${nombre}`)}&body=${encodeURIComponent(cuerpo)}`;
@@ -785,7 +785,8 @@ function vPerfil() {
       <div class="stat"><b>${r.caps}</b><span>capítulos terminados</span></div>
       <div class="stat"><b>${r.terminados}</b><span>obras terminadas</span></div>
     </div>
-    <button class="opinar" data-a="opinar">${icono('comentario')}<span><b>Enviar comentarios</b><small>Cuéntanos qué te gusta, qué falla o qué quieres que agreguemos</small></span></button>
+    <button class="opinar" data-problema>${icono('aviso')}<span><b>Contar un problema</b><small>¿Algo falló o se ve raro? Avísanos en un minuto</small></span></button>
+    <button class="opinar" data-a="opinar">${icono('comentario')}<span><b>Enviar comentarios</b><small>Cuéntanos qué te gusta o qué quieres que agreguemos</small></span></button>
     <section class="wrapped">
       <small style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8">Tu ${anio} en Pa'leer</small>
       ${r.seg >= 600 ? `<h2 style="margin:10px 0 6px">Leíste</h2><div class="big">${stats.fmtTiempo(r.seg)}</div><p>En ${plural(r.diasLeidos, 'día')} distintos${r.mejorMes >= 0 ? `, y tu mejor mes fue ${MESES[r.mejorMes]}` : ''}.</p>
@@ -811,6 +812,7 @@ function vPerfil() {
   view.querySelector('[data-copia="recuperar"]').onclick = () => $('#copiaF').click();
   $('#copiaF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) recuperarCopia(f); };
   view.querySelector('[data-quien]').onclick = () => quienLee();
+  view.querySelector('[data-problema]').onclick = () => contarProblema();
   view.querySelector('[data-a="opinar"]').onclick = enviarOpinion;
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
@@ -955,8 +957,9 @@ function ayuda() {
      001.jpg</pre>
   <p class="meta" style="font-size:15px;margin:0">Cada subcarpeta se vuelve un capítulo y las páginas se ordenan por nombre. Numera con ceros (001, 002…).</p>
   <div class="note"><b>Tus archivos son privados.</b> Se guardan solo en este dispositivo y nunca se suben a internet.</div></div>
-  <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="pri" data-ok>Entendido</button></div>`);
+  <div class="row" style="margin-top:18px;justify-content:space-between"><button class="ghost" data-p>Contar un problema</button><button class="pri" data-ok>Entendido</button></div>`);
   b.querySelector('[data-ok]').onclick = closeModal;
+  b.querySelector('[data-p]').onclick = () => { closeModal(); contarProblema(); };
 }
 $('#helpBtn').onclick = ayuda;
 
@@ -1015,7 +1018,7 @@ async function render() {
   primera = false;
   if (pendiente) { const x = pendiente; pendiente = null; abrirItem(x); }
 }
-addEventListener('hashchange', render); addEventListener('hashchange', pedirCreadas); if (!enKids()) mandarLecturas(); // lo que se leyó sin conexión
+addEventListener('hashchange', render); addEventListener('hashchange', pedirCreadas); if (!enKids()) { mandarLecturas(); mandarPendientes(); } // lo que se leyó sin conexión
 [escribir, revisar].forEach(m => m.usarLectores({ abrirLibro, abrirComic: abrirComicBase }));
 /* El saludo del día (js/companero.js). Quien llega por primera vez ya tiene la bienvenida. */
 let porSaludar = false;

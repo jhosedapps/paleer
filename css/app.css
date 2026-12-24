@@ -938,7 +938,8 @@ label.escp .ph{align-content:center;gap:8px;font-size:15px;color:#d9d3ff;backgro
 .escpg span{position:absolute;left:6px;bottom:6px;background:rgba(10,10,15,.85);border-radius:999px;font-size:13px;padding:2px 9px}.escpg [aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
 .crform details{border:1px solid var(--line);border-radius:12px;padding:12px}.crform summary,.setsec summary{cursor:pointer}.crform details label{margin-top:12px}.crform small{font-weight:400}
 .escen{text-align:center;padding-top:9vh;max-width:460px}.escen>.ico{width:52px;height:52px;color:var(--acc2);margin-bottom:12px}.escen form{display:grid;gap:10px;margin-top:20px}.escen input{text-align:center;min-height:54px}
-.revd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:4px 0 0;font-size:15px}.revd dt{color:var(--mute)}.revd dd{margin:0;overflow-wrap:anywhere}
+.prd,.revd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:4px 0 0;font-size:15px}.prd dt,.revd dt{color:var(--mute)}.prd dd,.revd dd{margin:0;overflow-wrap:anywhere}
+.prob p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.prob .row{margin-top:14px}.prob .prd{margin:8px 0}.crform textarea,.crform input{width:100%;font-weight:400}
 .revr+.revr{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}.escojo{color:#f0cd6a;margin:0 0 10px}
 button.enl{min-height:0;padding:0 4px;text-decoration:underline;font-weight:400}
 #nRev:not(:empty){font-style:normal;background:var(--acc);color:#fff;border-radius:999px;padding:1px 9px;margin-inline-start:8px;font-size:14px}

@@ -1,6 +1,7 @@
 /* Lector de libros: novelas, clásicos, EPUB, TXT, PDF de texto, MOBI/AZW3 y FB2.
    Diccionario al seleccionar, subrayado con notas, marcadores y posición guardada sola. */
 import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal, entrarLector, salirLector } from './util.js';
+import { contarProblema, leyendo } from './problema.js';
 import { DB } from './db.js';
 import { aj, aplicarLibro, htmlLibro, conectar, guardar, sencillo, cambiarLetra } from './ajustes.js';
 import * as dicc from './dicc.js';
@@ -509,10 +510,12 @@ $('#bMas').onclick = () => {
     ${hayRecuerdo(B.it, pos) ? `<li><button data-m="recuerdo">${icono('recordar')} ¿En qué iba?</button></li>` : ''}
     <li><button data-m="indice">${icono('indice')} Índice, marcadores y notas</button></li>
     ${voz.ok ? `<li><button data-m="voz">${icono('audifonos')} ${voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta'}</button></li>` : ''}
-    <li><button data-m="fondo">${fondo()}</button></li></ul>`);
+    <li><button data-m="fondo">${fondo()}</button></li>
+    <li><button data-m="problema">${icono('aviso')} Contar un problema</button></li></ul>`);
   box.onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'indice') panel();
+    else if (b.dataset.m === 'problema') { closeSheet(); contarProblema(leyendo(B.it, B.it.caps[pos.ch]?.t || `capítulo ${pos.ch + 1}`, `capítulo ${pos.ch + 1}, párrafo ${pos.p + 1}`)); }
     else if (b.dataset.m === 'recuerdo') abrirRecuerdo(B.it, { pos }).then(ok => ok || toast('Todavía no hay nada que recordar.'));
     else if (b.dataset.m === 'voz') { closeSheet(); voz.activo ? voz.parar() : voz.empezar(); }
     else { // sigue abierto, para ver cada fondo detrás

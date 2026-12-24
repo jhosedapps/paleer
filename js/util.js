@@ -21,6 +21,7 @@ document.addEventListener('error', e => {
   if (u && u.startsWith(MINI)) im.src = u.replace(MINI, 'data/portadas/').replace(/webp$/, 'jpg');
 }, true);
 
+export const VERSION_APP = '1.0.1'; // subirla con cada AAB
 export const TERMINOS = 'https://beltec.me/paleer/terminos.html', PRIVACIDAD = 'https://beltec.me/paleer/privacidad.html';
 
 export const store = {

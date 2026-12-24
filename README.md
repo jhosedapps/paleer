@@ -99,6 +99,15 @@ Cualquiera puede escribir una novela o subir un cómic en `#/escribir`. Nada sal
 - **Límites del plan gratis:** 1 GB guardado y 5 GB de descargas al mes. El panel muestra el espacio y borra solo las imágenes que ya nadie usa. Si se queda corto, toca mover los cómics a otro lugar.
 - `prueba: true` marca la obra de una vista previa: los lectores la abren, pero no se guarda ni cuenta para estadísticas.
 
+## Contar un problema
+
+El botón está en Perfil, en la ayuda, en el menú del lector de libros y en los controles del lector de cómics (`js/problema.js`). El aviso llega al panel, en `#/revisar/problemas`. La base está en `herramientas/problemas.sql`.
+
+- Antes de enviar, «Qué más se envía» muestra todos los datos que van. **Si agregas uno, tiene que salir ahí y en la política de privacidad.**
+- De los archivos propios nunca va el título. En Kids no existe el botón.
+- Sin internet, el aviso queda en el dispositivo y se envía solo cuando vuelve la señal.
+- Los resueltos se borran a los 90 días y todos al año.
+
 ## Fundadores
 
 Quien ayuda a probar la app recibe un código. En Perfil, «Tengo un código de Fundador» activa la insignia y quita los anuncios para siempre (`js/fundadores.js`). No hay cuentas ni servidor.
