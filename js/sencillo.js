@@ -57,6 +57,7 @@ export function vPerfil(view, c) {
       <div class="sdos"><button data-l="-2" aria-label="Letra más pequeña">A−</button><button data-l="2" aria-label="Letra más grande">A+</button></div></section>
     <section class="scaja"><h2>Fondo al leer</h2><div class="sdos sfondo"><button data-f="claro">Claro</button><button data-f="oscuro">Oscuro</button></div></section>
     <button class="sbot" data-a="ayuda">Cómo usar Pa'leer</button>
+    <button class="sbot" data-a="problema">Contar un problema</button>
     <button class="sbot" data-a="opinar">Enviar comentarios</button>
     <section class="scaja"><h2>¿Quién va a leer?</h2><p>Ahora está todo más grande. Si cambias a «Yo», vuelven las demás opciones: insignias, tu cielo, notas y copia de seguridad.</p><button class="sbot" data-a="quien">Cambiar</button></section>
     <p class="lic"><a href="${PRIVACIDAD}" target="_blank" rel="noopener">Política de privacidad</a><a href="${TERMINOS}" target="_blank" rel="noopener">Términos de uso</a><button data-a="creditos">Créditos y licencias</button></p></div>`;
@@ -67,7 +68,7 @@ export function vPerfil(view, c) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.l) { cambiarLetra(+b.dataset.l); pintar(); }
     else if (b.dataset.f) { aj.libro.tema = b.dataset.f; guardar('libro'); pintar(); }
-    else ({ ayuda, quien: () => c.quienLee(), creditos: c.creditos, opinar: c.enviarOpinion })[b.dataset.a]?.();
+    else ({ ayuda, quien: () => c.quienLee(), creditos: c.creditos, problema: () => c.contarProblema(), opinar: c.enviarOpinion })[b.dataset.a]?.();
   };
 }
 

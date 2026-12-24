@@ -11,7 +11,9 @@ import { DB } from './db.js';
 import { aj, guardar, sencillo } from './ajustes.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
+import { compartible, compartirVineta } from './compartir.js';
 import { bajarPaginas, soltarPaginas } from './bajar.js';
+import { contarProblema, leyendo } from './problema.js';
 
 const R = { s: null, ch: 0, urls: [], page: 0, mode: 'paged', dir: 'rtl', end: false, onClose: null };
 const FIL = ['normal', 'noche', 'sepia'];
@@ -21,9 +23,9 @@ export function modoEfectivo(s) { return s.mode === 'auto' ? (s.kind === 'manhwa
 
 function freeUrls() { [...(R.urlsEs || R.urls), ...(R.urlsEn || [])].forEach(u => u && u.startsWith('blob:') && URL.revokeObjectURL(u)); R.urls = []; R.urlsEs = []; R.urlsEn = []; }
 
-export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar, venta, autor, clasicoDe } = {}) {
+export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar, precargar, venta, autor, finalDe } = {}) {
   if (!s.chapters[ch]) return;
-  if (bajar !== undefined) { R.bajar = bajar; R.precargar = precargar; R.venta = venta; R.autor = autor; R.clasicoDe = clasicoDe; }
+  if (bajar !== undefined) { R.bajar = bajar; R.precargar = precargar; R.venta = venta; R.autor = autor; R.finalDe = finalDe; }
   if (s.chapters[ch].falta && !await traer(s, ch)) return;
   if (onClose) R.onClose = onClose;
   if (onAsBook !== undefined) R.onAsBook = onAsBook;
@@ -39,6 +41,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
   const otra = s.versiones?.en?.episodios?.[ch];
   if (!otra) R.lang = 'es';
   $('#rLang').hidden = !otra;
+  $('#rImg').hidden = true; compartible(s).then(o => { if (R.s === s) { R.obra = o; $('#rImg').hidden = !o; } });
   $('#rAsBook').hidden = !(s.formato === 'PDF' && s.src && R.onAsBook);
   $('#vs').hidden = true; $('#pg').hidden = true; $('#rLoad').hidden = false;
   const blobs = await Promise.all(Array.from({ length: c.count }, (_, i) => DB.blob(c.id + ':' + i)));
@@ -109,8 +112,8 @@ export function cerrarComic() {
   R.onClose && R.onClose();
 }
 function endHTML() {
-  const s = R.s, last = R.ch >= s.chapters.length - 1, cl = R.clasicoDe?.(R.ch); // el libro que visita el episodio
-  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p>${finCapitulo(s, R.ch, last, s.chapters.every((c, i) => c.read || i === R.ch))}<p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p>${cl ? `<a class="clasicof" href="#/obra/${esc(cl.id)}">${icono('libro')} Lee ${esc(cl.titulo)} completo</a>` : ''}<div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  const s = R.s, last = R.ch >= s.chapters.length - 1, fin = R.finalDe?.(R.ch); // botón propio del episodio
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p>${finCapitulo(s, R.ch, last, s.chapters.every((c, i) => c.read || i === R.ch))}<p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p>${fin ? `<a class="clasicof" href="${esc(fin.ir)}">${icono(fin.ico)} ${esc(fin.t)}</a>` : ''}<div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
@@ -214,6 +217,8 @@ $('#rMode').onclick = () => { R.mode = R.mode === 'vertical' ? 'paged' : 'vertic
 $('#rDir').onclick = () => { R.dir = R.dir === 'rtl' ? 'ltr' : 'rtl'; R.s.dir = R.dir; DB.put(R.s); render(false); showUI(); };
 $('#rFil').onclick = () => { aj.comic.filtro = FIL[(FIL.indexOf(aj.comic.filtro) + 1) % FIL.length]; guardar('comic'); applyFil(); showUI(); };
 $('#rFull').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('#rd').requestFullscreen(); } catch { toast('Pantalla completa no disponible aquí'); } };
+$('#rProb').onclick = () => contarProblema(leyendo(R.s, R.s.chapters[R.ch].name, `capítulo ${R.ch + 1}, ${R.end ? 'al final' : 'página ' + (R.page + 1)}, modo ${R.mode === 'vertical' ? 'vertical' : 'páginas'}${R.lang === 'en' ? ', en inglés' : ''}`));
+$('#rImg').onclick = () => { const im = imgActual(); compartirVineta(R.obra, R.urls, R.mode === 'vertical' && im?.dataset.i ? +im.dataset.i : R.page); };
 $('#rAsBook').onclick = () => { const s = R.s, f = R.onAsBook; cerrarComic(); f && f(s); };
 document.addEventListener('keydown', e => {
   if ($('#rd').hidden || !$('#modal').hidden || !$('#sheet').hidden) return;

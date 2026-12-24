@@ -1,6 +1,7 @@
 /* Lector de libros: novelas, clásicos, EPUB, TXT, PDF de texto, MOBI/AZW3 y FB2.
    Diccionario al seleccionar, subrayado con notas, marcadores y posición guardada sola. */
 import { $, $$, esc, uid, toast, openSheet, closeSheet, openModal, closeModal, entrarLector, salirLector } from './util.js';
+import { contarProblema, leyendo } from './problema.js';
 import { DB } from './db.js';
 import { aj, aplicarLibro, htmlLibro, conectar, guardar, sencillo, cambiarLetra } from './ajustes.js';
 import * as dicc from './dicc.js';
@@ -11,6 +12,7 @@ import { entreCapitulos } from './ads.js';
 import * as lecturas from './lecturas.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
+import { compartible, compartirFrase, textoDeRango } from './compartir.js';
 import { hayRecuerdo, tocaRecordar, abrirRecuerdo } from './recuerdo.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
@@ -31,6 +33,8 @@ export async function abrirLibro(it, { ch, p, ultima, onClose, onAsComic } = {})
   aplicarLibro(bk);
   $('#bTitle').textContent = it.titulo;
   $('#bAsComic').hidden = !(it.formato === 'PDF' && it.src && B.onAsComic);
+  B.imagen = null; // la ficha de la obra, si sus frases se pueden compartir
+  compartible(it).then(o => { if (B.it === it) { B.imagen = o; hlBar.querySelector('[data-hl="img"]').hidden = !o; } });
   B.notas = await DB.notas(it.id);
   if (!it.prueba) stats.empezar(it);
   dicc.precargar();
@@ -358,7 +362,7 @@ function leerSeleccion() {
   else e0 = blk.textContent.length;
   const texto = blk.textContent.slice(s0, e0);
   if (!texto.trim()) return null;
-  return { p: +blk.dataset.i, s: s0, e: e0, texto, rect: r.getBoundingClientRect() };
+  return { p: +blk.dataset.i, s: s0, e: e0, texto, completo: textoDeRango(r), rect: r.getBoundingClientRect() };
 }
 document.addEventListener('selectionchange', () => {
   if (bk.hidden) return;
@@ -369,6 +373,7 @@ document.addEventListener('selectionchange', () => {
     hlBar.hidden = true;
     const unaPalabra = dicc.limpiarPalabra(sel.texto).split(/\s+/).length === 1;
     selBar.querySelector('[data-sel="def"]').hidden = !unaPalabra;
+    selBar.querySelector('[data-sel="img"]').hidden = unaPalabra || !B.imagen;
     if (sencillo() && !unaPalabra) { selBar.hidden = true; return; } // ahí solo queda «¿Qué significa?»
     posicionar(selBar, sel.rect);
   }, 180);
@@ -380,6 +385,7 @@ selBar.addEventListener('click', async e => {
   if (a === 'def') { definir(s.texto); }
   else if (a === 'tr') { traducirSel(s.texto); }
   else if (a === 'copy') { try { await navigator.clipboard.writeText(s.texto); toast('Copiado'); } catch { toast('No se pudo copiar'); } }
+  else if (a === 'img') compartirFrase(B.imagen, s.completo);
   else if (a === 'hl') { await nuevaNota(s, getComputedStyle(b).getPropertyValue('--c').trim()); }
   else if (a === 'note') { const n = await nuevaNota(s, '#7c5cff'); editarNota(n); }
   getSelection().removeAllRanges(); selBar.hidden = true;
@@ -415,6 +421,10 @@ tx.addEventListener('click', e => {
 hlBar.addEventListener('click', async e => {
   const b = e.target.closest('[data-hl]'); if (!b || !hlSel) return;
   if (b.dataset.hl === 'note') editarNota(hlSel);
+  else if (b.dataset.hl === 'img') {
+    const blk = tx.querySelector(`[data-i="${hlSel.p}"]`), r = blk && rangoEnBloque(blk, hlSel.s, hlSel.e);
+    compartirFrase(B.imagen, r ? textoDeRango(r) : hlSel.texto);
+  }
   else { await DB.delNota(hlSel.id); B.notas = B.notas.filter(n => n !== hlSel); recargarNotas(); toast('Subrayado quitado'); }
   hlBar.hidden = true; hlSel = null;
 });
@@ -500,10 +510,12 @@ $('#bMas').onclick = () => {
     ${hayRecuerdo(B.it, pos) ? `<li><button data-m="recuerdo">${icono('recordar')} ¿En qué iba?</button></li>` : ''}
     <li><button data-m="indice">${icono('indice')} Índice, marcadores y notas</button></li>
     ${voz.ok ? `<li><button data-m="voz">${icono('audifonos')} ${voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta'}</button></li>` : ''}
-    <li><button data-m="fondo">${fondo()}</button></li></ul>`);
+    <li><button data-m="fondo">${fondo()}</button></li>
+    <li><button data-m="problema">${icono('aviso')} Contar un problema</button></li></ul>`);
   box.onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'indice') panel();
+    else if (b.dataset.m === 'problema') { closeSheet(); contarProblema(leyendo(B.it, B.it.caps[pos.ch]?.t || `capítulo ${pos.ch + 1}`, `capítulo ${pos.ch + 1}, párrafo ${pos.p + 1}`)); }
     else if (b.dataset.m === 'recuerdo') abrirRecuerdo(B.it, { pos }).then(ok => ok || toast('Todavía no hay nada que recordar.'));
     else if (b.dataset.m === 'voz') { closeSheet(); voz.activo ? voz.parar() : voz.empezar(); }
     else { // sigue abierto, para ver cada fondo detrás

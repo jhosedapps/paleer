@@ -82,5 +82,12 @@
  "sentimiento-tragico": {"animos": ["pensar"]},
  "arte-de-la-guerra": {"animos": ["pensar"], "cortos": [[2, ["pensar"], "Vencer sin pelear"]]},
  "tao-te-ching": {"animos": ["calma", "pensar"], "cortos": [[0, ["calma", "pensar"], "El misterio"], [7, ["calma", "pensar"], "El primer paso"]]},
- "candido": {"animos": ["reir", "aventura", "pensar"]}
+ "candido": {"animos": ["reir", "aventura", "pensar"]},
+ "ariel": {"animos": ["pensar"]},
+ "el-criterio": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "La atención"], [8, ["pensar"], "Los periódicos"]]},
+ "naturaleza-de-las-cosas": {"animos": ["pensar", "sonar"]},
+ "mago-de-oz": {"animos": ["aventura", "sonar", "reir"]},
+ "pinocho": {"animos": ["aventura", "reir", "sonar"]},
+ "pinocho": {"animos": ["aventura", "reir", "sonar"]},
+ "pinocho": {"animos": ["aventura", "reir", "sonar"]}
 }

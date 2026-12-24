@@ -8,7 +8,7 @@ import * as nube from './nube.js';
 import { previa } from './historias.js';
 import { mesDe, mil, pintarNumeros } from './lecturas.js';
 
-let view, lectores, mes = null, datos = null, filtro = 'pendiente', urls = [], vez = 0;
+let view, lectores, mes = null, datos = null, problemas = null, resueltos = false, filtro = 'pendiente', urls = [], vez = 0;
 export const usarLectores = l => { lectores = l; };
 export const revisa = () => store.get('revisor', false);
 const ESPACIO = 1e9;
@@ -23,8 +23,9 @@ export async function vRevisar(v, [id] = []) {
   view.innerHTML = `<div class="wrap esc"><p class="meta" style="padding:40px 0">Cargando…</p></div>`;
   try {
     if (id === 'lectores') { const n = await nube.rpc('rev_numeros', { p_mes: mes }); if (yo === vez) vNumeros(n); }
+    else if (id === 'problemas') { problemas = await nube.rpc('rev_problemas'); if (yo === vez) vProblemas(); }
     else if (id) { const h = await nube.rpc('rev_historia', { p_id: id }); if (yo === vez) h ? await vFicha(h, yo) : location.replace('#/revisar'); }
-    else { datos = await nube.rpc('rev_lista'); if (yo === vez) { vLista(); limpiar(); } }
+    else { [datos, problemas] = await Promise.all([nube.rpc('rev_lista'), nube.rpc('rev_problemas')]); if (yo === vez) { vLista(); limpiar(); } }
   } catch (e) {
     if (yo !== vez) return; console.error(e);
     if (e.status === 401 || e.status === 403) { store.set('revisor', false); return vEntrar(); } // la cuenta de este celular cambió
@@ -54,6 +55,7 @@ function vLista() {
   if (filtro !== 'pendiente') l.reverse();
   view.innerHTML = `<div class="wrap esc"><button class="back" data-volver>← Perfil</button><h1>Panel de administrador</h1>
     ${datos.reportes.length ? `<section class="escav cambios"><b>${plural(datos.reportes.length, 'reporte')} de lectores</b>${datos.reportes.map(r => `<div class="revr" data-r="${r.id}"><p><a href="#/obra/${esc(r.obra)}">${esc(r.titulo)}</a>: ${MOTIVO[r.motivo]}${r.texto ? `. «${esc(r.texto)}»` : ''}</p><div class="row"><button data-ver="${esc(r.historia)}">Abrir</button><button class="ghost" data-listo>Ya lo revisé</button></div></div>`).join('')}</section>` : ''}
+    <a class="escf revn" href="#/revisar/problemas">${icono('aviso')}<span><b>Problemas que contaron</b><small>${abiertos().length ? abiertos().length + ' por resolver' : 'Nada por resolver'}</small></span>${icono('siguiente')}</a>
     <a class="escf revn" href="#/revisar/lectores">${icono('ojo')}<span><b>Lectores por obra</b><small>Personas, capítulos leídos y anuncios</small></span>${icono('siguiente')}</a>
     <div class="filt" id="rf">${FILTROS.map(([k, t]) => `<button data-f="${k}" class="${k === filtro ? 'on' : ''}">${t} · ${de(k).length}</button>`).join('')}</div>
     ${l.length ? `<div class="escl">${l.map(h => { const d = h.datos; return `<a class="escf" href="#/revisar/${h.id}"><i class="cover" data-cov="${h.id}"><span class="ph">${esc((d.titulo || '?')[0])}</span></i><span><b>${esc(d.titulo)}</b><small>${esc(d.nombre || '')}${d.clase ? ' · ' + esc(d.clase) : ''}${h.caps ? ' · ' + plural(h.caps, 'capítulo') : ''}</small><small>${h.estado === 'pendiente' ? `Llegó el ${fecha(h.enviada)}${h.publicada ? ' · <em>actualización</em>' : ''}` : ESTADO[h.estado]}</small></span>${icono('siguiente')}</a>`; }).join('')}</div>`
@@ -119,6 +121,32 @@ function vNumeros(n) {
   view.querySelector('[data-volver]').onclick = () => { location.hash = '#/revisar'; };
   view.querySelector('select').onchange = e => { mes = e.target.value; vRevisar(view, ['lectores']); };
 }
+
+/* ---------- «Contar un problema» (js/problema.js) ---------- */
+const abiertos = () => (problemas || []).filter(p => !p.resuelto);
+function vProblemas() {
+  const l = resueltos ? problemas.filter(p => p.resuelto) : abiertos(), correo = c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+  view.innerHTML = `<div class="wrap esc"><button class="back" data-volver>← Panel</button><h1>Problemas que contaron</h1>
+    <div class="filt">${[[false, 'Por resolver', abiertos().length], [true, 'Resueltos', problemas.length - abiertos().length]].map(([k, t, n]) => `<button data-f="${k ? 1 : ''}" class="${k === resueltos ? 'on' : ''}">${t} · ${n}</button>`).join('')}</div>
+    ${l.length ? l.map(p => `<section class="setsec prob" data-id="${esc(p.id)}"><small class="meta">${fecha(p.creado)}</small><p>${esc(p.texto)}</p>
+        ${p.contacto ? `<p class="meta">De: ${correo(p.contacto) ? `<a href="mailto:${esc(encodeURIComponent(p.contacto))}">${esc(p.contacto)}</a>` : esc(p.contacto)}</p>` : ''}
+        <dl class="prd">${p.datos['Dónde'] ? `<dt>Dónde</dt><dd>${esc(p.datos['Dónde'])}</dd>` : ''}</dl>
+        <details><summary>Datos del celular</summary><dl class="prd">${Object.entries(p.datos).filter(([k]) => k !== 'Dónde').map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
+        <div class="row"><button class="${p.resuelto ? '' : 'pri'}" data-q="${p.resuelto ? 'abierto' : 'resuelto'}">${p.resuelto ? 'Volver a abrir' : 'Ya quedó'}</button><button class="ghost" data-q="borrar">Borrar</button></div></section>`).join('')
+      : `<div class="nada">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<p class="meta">${resueltos ? 'Aquí quedan los que marques como resueltos, durante 90 días.' : 'Nadie ha contado problemas. Todo tranquilo.'}</p></div>`}</div>`;
+  view.querySelector('[data-volver]').onclick = () => { location.hash = '#/revisar'; };
+  view.querySelector('.filt').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { resueltos = !!b.dataset.f; vProblemas(); } };
+  $$('.prob', view).forEach(s => s.querySelector('.row').onclick = async e => {
+    const b = e.target.closest('[data-q]'), id = s.dataset.id, q = b?.dataset.q; if (!b) return;
+    if (q === 'borrar' && !b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = '¿Borrar para siempre?'; return; }
+    b.disabled = true;
+    try {
+      await nube.rpc('rev_problema', { p_id: id, p_que: q });
+      problemas = q === 'borrar' ? problemas.filter(p => p.id !== id) : problemas.map(p => p.id === id ? { ...p, resuelto: q === 'resuelto' ? new Date().toISOString() : null } : p);
+      vProblemas();
+    } catch (x) { b.disabled = false; fallo(x); }
+  });
+}
 const TEXTO = {
   aprobada: ['¿Publicar esta historia?', 'Sale en Explorar de una vez, para todos.', 'Un mensaje para su autor (opcional)', 'Publicar'],
   cambios: ['¿Qué debe cambiar?', 'Tu mensaje le aparece en la app. No se publica nada.', 'Ej: el capítulo 2 está cortado al final', 'Enviar'],
@@ -146,7 +174,7 @@ function decidir(h, que, leidos) {
   };
 }
 /* Para Perfil: cuántas esperan. Solo pregunta en el celular de quien revisa. */
-export async function porRevisar() { try { const d = await nube.rpc('rev_lista'); return d.historias.filter(h => h.estado === 'pendiente').length + d.reportes.length; } catch { return 0; } }
+export async function porRevisar() { try { const [d, p] = await Promise.all([nube.rpc('rev_lista'), nube.rpc('rev_problemas')]); return d.historias.filter(h => h.estado === 'pendiente').length + d.reportes.length + p.filter(x => !x.resuelto).length; } catch { return 0; } }
 
 /* ---------- «Reportar» en la ficha de una obra de creador (lo toca cualquier lector) ---------- */
 export function reportar(o) {

@@ -403,6 +403,17 @@ main{outline:none;padding-bottom:64px}
 .selbar button{min-height:38px;padding:0 12px;background:none;color:#fff;font-size:15px}
 .selbar button:hover{background:#2c2c3a}
 .selbar .sw{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;background:var(--c);margin:0 2px}
+/* compartir como imagen (js/compartir.js) */
+.cimg{clear:both;display:grid;gap:14px;justify-items:center}
+.cprev{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.cprev img{height:min(44vh,480px);aspect-ratio:9/16;border-radius:14px;background:var(--card2);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.cprev button{width:44px;min-height:44px;padding:0;flex:none}
+.cfon{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.cfon button{display:grid;justify-items:center;gap:6px;background:none;color:var(--mute);font-size:13px;padding:4px 8px;border-radius:12px}
+.cfon i{width:38px;height:38px;border-radius:50%;border:2px solid var(--line)}
+.cfon [aria-pressed="true"]{color:var(--ink)}.cfon [aria-pressed="true"] i{border-color:var(--ink);box-shadow:0 0 0 2px var(--acc)}
+@media(max-width:400px){.selbar{gap:2px}.selbar button{padding:0 9px}#rLang{padding:0 10px}.ui.t{gap:6px}}
+.cacc{justify-content:center;width:100%}.cacc button{flex:1;max-width:240px}
 .breader button:hover:not(:disabled){background:color-mix(in srgb,var(--rink) 16%,transparent)}
 .breader button.pri:hover:not(:disabled){background:#8f74ff}
 .reader .ui button:hover:not(:disabled){background:#33333b}
@@ -499,7 +510,7 @@ body.con-banner #view{padding-bottom:70px}
 
 /* Íconos de línea */
 .ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
-#rClose .ico,#bClose .ico,#rFull .ico,[data-tts="stop"] .ico{width:20px;height:20px}
+#rClose .ico,#bClose .ico,#rFull .ico,#rImg .ico,[data-tts="stop"] .ico{width:20px;height:20px}
 /* Retos rediseñados */
 .reto{transition:border-color .3s,box-shadow .3s}
 .reto .ri{background:rgba(124,92,255,.14);color:#a993ff}
@@ -869,7 +880,7 @@ body.kids{color-scheme:light;background:#f1ecff}
 .sencillo .chend button{width:100%;min-height:62px;border-radius:20px;font-size:21px}.sencillo .chend h3{font-size:27px}.sencillo .chend .chst{font-size:17px}
 .sencillo .chend [data-nav="coment"],.sencillo .endc [data-act="coment"],.sencillo .pjcielo{display:none}
 .sencillo .pjfin p,.sencillo .pjfiesta p,.sencillo .pjdice{font-size:20px}.sencillo .pjfin b{font-size:17px}
-.sencillo .selbar button:not([data-sel="def"],[data-hl]){display:none}.sencillo .selbar button{min-height:56px;padding:0 22px;font-size:21px}
+.sencillo .selbar button:not([data-sel="def"],[data-hl]),.sencillo [data-hl="img"]{display:none}.sencillo .selbar button{min-height:56px;padding:0 22px;font-size:21px}
 /* lector de cómics */
 .sencillo .ui.t>button:not(#rClose),.sencillo .ui.b,.sencillo .ui.b>:not(.senpag){display:none}
 .sencillo .porpag .ui.b{display:block;transform:none;opacity:1;pointer-events:auto}
@@ -928,7 +939,8 @@ label.escp .ph{align-content:center;gap:8px;font-size:15px;color:#d9d3ff;backgro
 .escpg span{position:absolute;left:6px;bottom:6px;background:rgba(10,10,15,.85);border-radius:999px;font-size:13px;padding:2px 9px}.escpg [aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
 .crform details{border:1px solid var(--line);border-radius:12px;padding:12px}.crform summary,.setsec summary{cursor:pointer}.crform details label{margin-top:12px}.crform small{font-weight:400}
 .escen{text-align:center;padding-top:9vh;max-width:460px}.escen>.ico{width:52px;height:52px;color:var(--acc2);margin-bottom:12px}.escen form{display:grid;gap:10px;margin-top:20px}.escen input{text-align:center;min-height:54px}
-.revd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:4px 0 0;font-size:15px}.revd dt{color:var(--mute)}.revd dd{margin:0;overflow-wrap:anywhere}
+.prd,.revd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:4px 0 0;font-size:15px}.prd dt,.revd dt{color:var(--mute)}.prd dd,.revd dd{margin:0;overflow-wrap:anywhere}
+.prob p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.prob .row{margin-top:14px}.prob .prd{margin:8px 0}.crform textarea,.crform input{width:100%;font-weight:400}
 .revr+.revr{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}.escojo{color:#f0cd6a;margin:0 0 10px}
 button.enl{min-height:0;padding:0 4px;text-decoration:underline;font-weight:400}
 #nRev:not(:empty){font-style:normal;background:var(--acc);color:#fff;border-radius:999px;padding:1px 9px;margin-inline-start:8px;font-size:14px}

@@ -27,6 +27,15 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 - Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
 - Cada comentario ajeno tiene «Reportar» y «Bloquear». Bloquear (`js/bloqueados.js`) esconde todo lo de esa cuenta en este dispositivo; la lista no sale de él, salvo en la copia de seguridad, y se deshace en Perfil → «Personas bloqueadas».
 
+## Compartir como imagen
+
+Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como imagen vertical para historias y TikTok (`js/compartir.js`). Se dibuja en el dispositivo y no se envía nada.
+
+- Solo obras de `data/catalogo.json`. Los archivos propios pueden tener dueño, y el acuerdo de los creadores no da permiso para usar sus obras así: para sumarlas hace falta una versión nueva del acuerdo.
+- La viñeta va entera y sin retoques, sin la pandilla encima, con obra, autor, licencia y la dirección de `obra/<id>/`. Esa página tiene que llevar los créditos completos y los cambios que hicimos.
+- Las frases dicen quién tradujo, también cuando fue Pa'leer con ayuda de IA.
+- No sale en Kids ni en el modo sencillo.
+
 ## ¿Qué leemos hoy?
 
 En Explorar (`js/queleer.js`), la persona elige cuánto tiempo tiene y qué quiere sentir. Con «10 minutos» salen cuentos y episodios sueltos, que abren directo en el lector (`#/leer/<obra>/<capítulo>`).
@@ -90,6 +99,15 @@ Cualquiera puede escribir una novela o subir un cómic en `#/escribir`. Nada sal
 - **Límites del plan gratis:** 1 GB guardado y 5 GB de descargas al mes. El panel muestra el espacio y borra solo las imágenes que ya nadie usa. Si se queda corto, toca mover los cómics a otro lugar.
 - `prueba: true` marca la obra de una vista previa: los lectores la abren, pero no se guarda ni cuenta para estadísticas.
 
+## Contar un problema
+
+El botón está en Perfil, en la ayuda, en el menú del lector de libros y en los controles del lector de cómics (`js/problema.js`). El aviso llega al panel, en `#/revisar/problemas`. La base está en `herramientas/problemas.sql`.
+
+- Antes de enviar, «Qué más se envía» muestra todos los datos que van. **Si agregas uno, tiene que salir ahí y en la política de privacidad.**
+- De los archivos propios nunca va el título. En Kids no existe el botón.
+- Sin internet, el aviso queda en el dispositivo y se envía solo cuando vuelve la señal.
+- Los resueltos se borran a los 90 días y todos al año.
+
 ## Fundadores
 
 Quien ayuda a probar la app recibe un código. En Perfil, «Tengo un código de Fundador» activa la insignia y quita los anuncios para siempre (`js/fundadores.js`). No hay cuentas ni servidor.
@@ -129,9 +147,9 @@ Leechuza, Anteojo, Tucuento, Topoema y Anónimono (`js/pandilla.js`, dibujos en 
 
 Cómic propio de la pandilla (`ladron-de-finales` en el catálogo, con `propia: true`). En cada episodio entran en un clásico del catálogo a recuperar su última página.
 
-- Se dibuja con código en `herramientas/historieta/`: `personajes.mjs` (gestos de la pandilla, Drácula y Borrador, el ladrón), `lugares.mjs`, `piezas.mjs` (luz, globos y viñetas) y un archivo por episodio. `node herramientas/historieta/ep1.mjs salida` pinta las viñetas (`… salida 7,8` solo esas) y `python3 herramientas/historieta/subir.py salida 1` las pasa a WebP y anota el episodio en el catálogo. Después corre `fichas.py`, `animos.py` y `paginas.py`.
+- Se dibuja con código en `herramientas/historieta/`: `personajes.mjs` (gestos de la pandilla, Drácula y Borrador, el ladrón), `invitados.mjs` (los personajes de cada clásico), `lugares.mjs`, `utileria.mjs`, `piezas.mjs` (luz, globos y viñetas) y un archivo por episodio. `node herramientas/historieta/ep1.mjs salida` pinta las viñetas (`… salida 7,8` solo esas) y `python3 herramientas/historieta/subir.py salida 1` las pasa a WebP y anota el episodio en el catálogo. Después corre `fichas.py`, `animos.py` y `paginas.py`.
 - Los personajes de otros libros llevan diseño propio, sacado de la descripción del libro y nunca de una película.
-- **Nunca se cuenta el final real del libro.** `clasico` en el episodio pone al terminar el botón «Lee … completo»; en Kids no sale.
+- **Nunca se cuenta el final real del libro.** `clasico` en el episodio pone al terminar el botón «Lee … completo», y `final: 'escribir'` en el último pone «Escribe tu historia»; en Kids no salen.
 - Letras de los globos: Baloo 2, Bangers y Patrick Hand (OFL), en `herramientas/historieta/letras/`.
 
 ## ¿En qué iba?

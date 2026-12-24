@@ -62,6 +62,8 @@ def preparar(body, b):
         for a in body.select('a[href^="#Footnote"], a[href^="#Nota"], a[href^="#fn"]'): a.decompose()
     if b.get('quitar_css'):
         for x in body.select(b['quitar_css']): x.decompose()
+    for x in body.select(b['corte_css']) if b.get('corte_css') else []:   # capítulos sin título: empiezan en estos párrafos
+        h = BeautifulSoup('<h2>Capítulo</h2>', 'lxml').h2.extract(); x.insert_before(h)
 
 def blocks_from_html(body, split, versos=False):
     """Devuelve lista de (tipo, contenido) en orden de documento."""
@@ -249,6 +251,8 @@ def main():
         if b.get('tildes'):   # «signos»: solo á, ó, fué…; «todo»: también habia, corazon…
             saber = aprender(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/libros'), {x['id'] for x in cfg if x.get('tildes')}) if b['tildes'] == 'todo' else None
             for c in chs: c['h'], c['t'] = modernizar(c['h'], saber)[0], modernizar(c['t'], saber)[0]
+        for de, por in b.get('cambios', []):   # ortografía vieja o erratas de esa edición: [expresión, reemplazo]
+            for c in chs: c['h'] = re.sub(de, por, c['h'])
         book = {'id': b['id'], 'titulo': b['titulo'], 'autor': b['autor'], 'capitulos': chs}
         json.dump(book, open(f"{outdir}/{b['id']}.json", 'w', encoding='utf-8'), ensure_ascii=False, separators=(',',':'))
         words = sum(len(re.sub('<[^>]+>',' ',c['h']).split()) for c in chs)
