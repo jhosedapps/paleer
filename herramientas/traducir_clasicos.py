@@ -29,6 +29,8 @@ LIBROS = {   # id: (título, autor); original usado
     # Project Gutenberg 4650, en francés. Sin el prefacio ni las notas del editor (Beuchot).
     # Suavizado a propósito: el relato de la vieja (XI y XII), que entonces era muy joven, va sin detalle sexual ni descripciones racistas.
     'candido': ('Cándido, o el optimismo', 'Voltaire'),
+    # Project Gutenberg 55, en inglés. Sin la dedicatoria.
+    'mago-de-oz': ('El maravilloso mago de Oz', 'L. Frank Baum'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
