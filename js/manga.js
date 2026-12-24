@@ -12,6 +12,7 @@ import { aj, guardar, sencillo } from './ajustes.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
 import { bajarPaginas, soltarPaginas } from './bajar.js';
+import { contarProblema, leyendo } from './problema.js';
 
 const R = { s: null, ch: 0, urls: [], page: 0, mode: 'paged', dir: 'rtl', end: false, onClose: null };
 const FIL = ['normal', 'noche', 'sepia'];
@@ -214,6 +215,7 @@ $('#rMode').onclick = () => { R.mode = R.mode === 'vertical' ? 'paged' : 'vertic
 $('#rDir').onclick = () => { R.dir = R.dir === 'rtl' ? 'ltr' : 'rtl'; R.s.dir = R.dir; DB.put(R.s); render(false); showUI(); };
 $('#rFil').onclick = () => { aj.comic.filtro = FIL[(FIL.indexOf(aj.comic.filtro) + 1) % FIL.length]; guardar('comic'); applyFil(); showUI(); };
 $('#rFull').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('#rd').requestFullscreen(); } catch { toast('Pantalla completa no disponible aquí'); } };
+$('#rProb').onclick = () => contarProblema(leyendo(R.s, R.s.chapters[R.ch].name, `capítulo ${R.ch + 1}, ${R.end ? 'al final' : 'página ' + (R.page + 1)}, modo ${R.mode === 'vertical' ? 'vertical' : 'páginas'}${R.lang === 'en' ? ', en inglés' : ''}`));
 $('#rAsBook').onclick = () => { const s = R.s, f = R.onAsBook; cerrarComic(); f && f(s); };
 document.addEventListener('keydown', e => {
   if ($('#rd').hidden || !$('#modal').hidden || !$('#sheet').hidden) return;
