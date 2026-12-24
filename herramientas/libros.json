@@ -1013,5 +1013,81 @@
   "minlen": 1,
   "desde": "^ACTO PRIMERO",
   "tildes": "signos"
+ },
+ {
+  "id": "apologia-de-socrates",
+  "titulo": "Apología de Sócrates",
+  "autor": "Platón",
+  "src": "ws/apologia-de-socrates.html",
+  "split": [
+   "h2"
+  ],
+  "minlen": 1,
+  "tildes": "todo",
+  "dialogos": true
+ },
+ {
+  "id": "brevedad-de-la-vida",
+  "titulo": "De la brevedad de la vida",
+  "autor": "Séneca",
+  "src": "ws/brevedad-de-la-vida.html",
+  "split": [
+   "h2"
+  ],
+  "minlen": 1
+ },
+ {
+  "id": "arte-de-prudencia",
+  "titulo": "El arte de la prudencia",
+  "autor": "Baltasar Gracián",
+  "src": "ws/arte-de-prudencia.html",
+  "split": [
+   "h2"
+  ],
+  "minlen": 1
+ },
+ {
+  "id": "el-hombre-mediocre",
+  "titulo": "El hombre mediocre",
+  "autor": "José Ingenieros",
+  "src": "64974/64974.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^LA MORAL DE LOS IDEALISTAS",
+  "tildes": "signos",
+  "quitar_css": ".blockquot",
+  "hasta": "^BIBLIOTECA RENACIMIENTO",
+  "frase": true
+ },
+ {
+  "id": "sentimiento-tragico",
+  "titulo": "Del sentimiento trágico de la vida",
+  "autor": "Miguel de Unamuno",
+  "src": "59852/59852.html",
+  "split": [
+   "h2"
+  ],
+  "sin_notas": true,
+  "minlen": 1,
+  "desde": "^I$",
+  "hasta": "^ÍNDICE",
+  "quitar_css": ".subh2",
+  "titulos": [
+   "I. El hombre de carne y hueso",
+   "II. El punto de partida",
+   "III. El hambre de inmortalidad",
+   "IV. La esencia del catolicismo",
+   "V. La disolución racional",
+   "VI. En el fondo del abismo",
+   "VII. Amor, dolor, compasión y personalidad",
+   "VIII. De Dios a Dios",
+   "IX. Fe, esperanza y caridad",
+   "X. Religión, mitología de ultratumba y apocatástasis",
+   "XI. El problema práctico",
+   "Conclusión. Don Quijote en la tragicomedia europea contemporánea"
+  ]
  }
 ]

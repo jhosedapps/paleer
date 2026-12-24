@@ -74,5 +74,10 @@
  "alicia": {"animos": ["sonar", "reir"]},
  "manual-de-vida": {"animos": ["pensar", "calma"], "cortos": [[0, ["pensar", "calma"], "Lo que depende de ti"], [1, ["calma", "pensar"], "Querer lo que pasa"], [3, ["pensar"], "Haz bien tu papel"]]},
  "carmilla": {"animos": ["miedo", "amor", "misterio"]},
- "imre": {"animos": ["amor", "pensar"]}
+ "imre": {"animos": ["amor", "pensar"]},
+ "apologia-de-socrates": {"animos": ["pensar"]},
+ "brevedad-de-la-vida": {"animos": ["pensar", "calma"], "cortos": [[0, ["pensar"], "La vida no es corta"], [7, ["pensar"], "El tiempo que regalas"], [27, ["calma", "pensar"], "Un buen amigo"]]},
+ "arte-de-prudencia": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "Los primeros 25 consejos"]]},
+ "el-hombre-mediocre": {"animos": ["pensar"]},
+ "sentimiento-tragico": {"animos": ["pensar"]}
 }
