@@ -43,6 +43,7 @@
 <link rel="modulepreload" href="js/bajar.js">
 <link rel="modulepreload" href="js/libro.js">
 <link rel="modulepreload" href="js/dicc.js">
+<link rel="modulepreload" href="js/compartir.js">
 <link rel="modulepreload" href="js/recuerdo.js">
 <link rel="modulepreload" href="js/antibloqueo.js">
 <link rel="modulepreload" href="js/buscar.js">
@@ -86,6 +87,7 @@
     <div class="rt"><b id="rTitle"></b><small id="rCh"></small></div>
     <button id="rTr" aria-label="Traducir esta página">Traducir</button>
     <button id="rLang" hidden>English</button>
+    <button id="rImg" aria-label="Compartir viñeta como imagen" title="Compartir viñeta" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/> <circle cx="6" cy="12" r="3"/> <circle cx="18" cy="19" r="3"/> <path d="m8.59 13.51 6.83 3.98"/> <path d="m15.41 6.51-6.82 3.98"/></svg></button>
     <button id="rFull" aria-label="Pantalla completa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
   </div>
   <div class="ui b">
@@ -127,8 +129,9 @@
     <button data-sel="tr">Traducir</button>
     <button data-sel="note">Nota</button>
     <button data-sel="copy">Copiar</button>
+    <button data-sel="img" hidden>Compartir</button>
   </div>
-  <div id="hlBar" class="selbar" hidden role="toolbar"><button data-hl="note">Nota</button><button data-hl="del">Quitar subrayado</button></div>
+  <div id="hlBar" class="selbar" hidden role="toolbar"><button data-hl="note">Nota</button><button data-hl="img" hidden>Compartir</button><button data-hl="del">Quitar subrayado</button></div>
 </div>
 
 <!-- Paneles y diálogos -->

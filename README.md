@@ -27,6 +27,15 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 - Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
 - Cada comentario ajeno tiene «Reportar» y «Bloquear». Bloquear (`js/bloqueados.js`) esconde todo lo de esa cuenta en este dispositivo; la lista no sale de él, salvo en la copia de seguridad, y se deshace en Perfil → «Personas bloqueadas».
 
+## Compartir como imagen
+
+Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como imagen vertical para historias y TikTok (`js/compartir.js`). Se dibuja en el dispositivo y no se envía nada.
+
+- Solo obras de `data/catalogo.json`. Los archivos propios pueden tener dueño, y el acuerdo de los creadores no da permiso para usar sus obras así: para sumarlas hace falta una versión nueva del acuerdo.
+- La viñeta va entera y sin retoques, sin la pandilla encima, con obra, autor, licencia y la dirección de `obra/<id>/`. Esa página tiene que llevar los créditos completos y los cambios que hicimos.
+- Las frases dicen quién tradujo, también cuando fue Pa'leer con ayuda de IA.
+- No sale en Kids ni en el modo sencillo.
+
 ## ¿Qué leemos hoy?
 
 En Explorar (`js/queleer.js`), la persona elige cuánto tiempo tiene y qué quiere sentir. Con «10 minutos» salen cuentos y episodios sueltos, que abren directo en el lector (`#/leer/<obra>/<capítulo>`).

@@ -11,6 +11,7 @@ import { DB } from './db.js';
 import { aj, guardar, sencillo } from './ajustes.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
+import { compartible, compartirVineta } from './compartir.js';
 import { bajarPaginas, soltarPaginas } from './bajar.js';
 import { contarProblema, leyendo } from './problema.js';
 
@@ -40,6 +41,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
   const otra = s.versiones?.en?.episodios?.[ch];
   if (!otra) R.lang = 'es';
   $('#rLang').hidden = !otra;
+  $('#rImg').hidden = true; compartible(s).then(o => { if (R.s === s) { R.obra = o; $('#rImg').hidden = !o; } });
   $('#rAsBook').hidden = !(s.formato === 'PDF' && s.src && R.onAsBook);
   $('#vs').hidden = true; $('#pg').hidden = true; $('#rLoad').hidden = false;
   const blobs = await Promise.all(Array.from({ length: c.count }, (_, i) => DB.blob(c.id + ':' + i)));
@@ -216,6 +218,7 @@ $('#rDir').onclick = () => { R.dir = R.dir === 'rtl' ? 'ltr' : 'rtl'; R.s.dir = 
 $('#rFil').onclick = () => { aj.comic.filtro = FIL[(FIL.indexOf(aj.comic.filtro) + 1) % FIL.length]; guardar('comic'); applyFil(); showUI(); };
 $('#rFull').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('#rd').requestFullscreen(); } catch { toast('Pantalla completa no disponible aquí'); } };
 $('#rProb').onclick = () => contarProblema(leyendo(R.s, R.s.chapters[R.ch].name, `capítulo ${R.ch + 1}, ${R.end ? 'al final' : 'página ' + (R.page + 1)}, modo ${R.mode === 'vertical' ? 'vertical' : 'páginas'}${R.lang === 'en' ? ', en inglés' : ''}`));
+$('#rImg').onclick = () => { const im = imgActual(); compartirVineta(R.obra, R.urls, R.mode === 'vertical' && im?.dataset.i ? +im.dataset.i : R.page); };
 $('#rAsBook').onclick = () => { const s = R.s, f = R.onAsBook; cerrarComic(); f && f(s); };
 document.addEventListener('keydown', e => {
   if ($('#rd').hidden || !$('#modal').hidden || !$('#sheet').hidden) return;
