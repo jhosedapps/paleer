@@ -897,8 +897,9 @@ function creditos() {
 /* «¿Quién va a leer?»: acomoda la app para un niño (Kids), para uno mismo o con todo más grande (js/sencillo.js).
    `inicio`: es la bienvenida, y a quien lee normal le sigue la pregunta de qué le gusta. En Perfil solo cambia el modo. */
 /* Versión de los términos y la privacidad. Al subirla, quien ya usaba la app ve un aviso corto una sola vez.
-   2: quién es el responsable y lo que guarda «Contar un problema». */
-const TEXTOS = 2;
+   2: quién es el responsable y lo que guarda «Contar un problema».
+   3: en Kids el año se pregunta al entrar, no al salir. */
+const TEXTOS = 3;
 function quienLee(inicio) {
   const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
     <div class="bvq">
