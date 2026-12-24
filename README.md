@@ -25,6 +25,7 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 - La frase y las parecidas se escriben en `herramientas/fichas.json` y pasan al catálogo con `python3 herramientas/fichas.py`. **Cada obra nueva lleva las suyas.** El script no guarda nada si la frase no está tal cual en el libro.
 - Si el comienzo no se entiende solo (un diálogo suelto, por ejemplo) o es un cómic, la obra va sin `frase`.
 - Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
+- Cada comentario ajeno tiene «Reportar» y «Bloquear». Bloquear (`js/bloqueados.js`) esconde todo lo de esa cuenta en este dispositivo; la lista no sale de él, salvo en la copia de seguridad, y se deshace en Perfil → «Personas bloqueadas».
 
 ## ¿Qué leemos hoy?
 
