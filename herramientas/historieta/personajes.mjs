@@ -74,15 +74,16 @@ export function anonimono({ mira = [0, 0], boca = 'sonrisa', tapa = 0, manos = [
 lin('dp', '#f1ecfb', '#c9bfe2'); lin('dc', '#3a3358', '#17132a'); lin('dt', '#2c2646', '#120f22'); lin('di', '#5b3a86', '#f0b24a'); lin('ag', '#f3f6ff', '#8d97b8');
 defs.set('lz', '<radialGradient id="lz"><stop stop-color="#d9ffe9" stop-opacity=".9"/><stop offset=".35" stop-color="#7fe8c8" stop-opacity=".4"/><stop offset="1" stop-color="#7fe8c8" stop-opacity="0"/></radialGradient>');
 export const lampara = (x, y, k = 1) => en(x, y, k, `<circle cy="-62" r="150" fill="url(#lz)"/><path d="M-26 0H26L18 -12H-18Z" fill="url(#ag)"/><rect x="-6" y="-30" width="12" height="20" fill="#a9b2cf"/><path d="M-30 -44Q-30 -26 0 -26Q30 -26 30 -44Q52 -46 58 -58L40 -54H-30Z" fill="url(#ag)"/>${T('M-30 -50Q-56 -52 -50 -34Q-46 -22 -28 -32', '#a9b2cf', 6)}<path d="M50 -60C36 -82 52 -92 50 -116C70 -94 72 -74 50 -60Z" fill="#8ff0cf"/><path d="M51 -64C44 -76 52 -82 51 -96C61 -82 62 -72 51 -64Z" fill="#fbfff0"/>`);
-export function caraDracula({ mira = [0, 0], tapa = .5, boca = 'aburrida', cejas = 0, giro = 0 } = {}) {
+export function caraDracula({ mira = [0, 0], tapa = .5, boca = 'aburrida', cejas = 0, giro = 0, ojos = '' } = {}) {
   const piel = '#dcd3ee', o = { tapa, piel, linea: '#463a63' };
   const ceja = l => `<g transform="scale(${l} 1)"><path transform="translate(0 ${-cejas})" d="M8 -20Q14 -36 34 -40Q52 -44 66 -30Q58 -33 54 -30Q56 -26 54 -22Q46 -28 40 -26Q40 -21 36 -18Q28 -24 24 -20Q22 -16 18 -12Q14 -16 8 -20Z" fill="#fff" stroke="#b3a7cf" stroke-width="2.5" stroke-linejoin="round"/></g>`;
-  const oreja = l => `<g transform="scale(${l} 1)"><path d="M56 6C70 -18 84 -40 100 -56C104 -26 94 18 60 34Z" fill="#d3c8e8"/><path d="M66 6C76 -10 84 -24 92 -34C92 -14 84 10 66 20Z" fill="#b19fd0"/></g>`;
-  const pelo = l => `<g transform="scale(${l} 1)"><path d="M48 -66C72 -60 84 -34 78 -4C74 6 66 10 60 2C66 -14 60 -32 46 -44Z" fill="#fff"/>${T('M60 -50Q74 -34 70 -8', '#c3b8dd', 3)}<path d="M72 -46Q92 -50 94 -66Q80 -66 64 -56Z" fill="#fff"/></g>`;
+  const oreja = l => `<g transform="scale(${l} 1)"><path d="M60 6C72 -10 82 -24 96 -34C98 -12 90 18 62 30Z" fill="#d3c8e8"/><path d="M68 8C76 -4 82 -12 89 -19C89 -4 82 12 68 20Z" fill="#b19fd0"/></g>`;
+  const atras = '<path d="M0 -122C-36 -138 -66 -122 -74 -96C-98 -90 -106 -60 -92 -40C-106 -20 -96 6 -78 10L78 10C96 6 106 -20 92 -40C106 -60 98 -90 74 -96C66 -122 36 -138 0 -122Z" fill="#e9e3f6"/>';
+  const pelo = l => `<g transform="scale(${l} 1)"><path d="M-2 -124C40 -138 78 -108 82 -62C86 -40 82 -16 70 4C62 -8 66 -26 62 -38C54 -64 30 -80 -2 -84Z" fill="#fff"/>${T('M8 -110Q48 -108 66 -62M22 -96Q52 -84 66 -46M70 -40Q76 -24 70 -8', '#c3b8dd', 3.5)}</g>`;
   const bigote = boca === 'feliz' ? 'M0 34C10 24 28 28 40 38C52 46 66 40 74 24C78 48 62 66 40 62C22 60 8 52 0 44Z' : 'M0 34C10 26 26 28 36 42C44 54 46 74 60 92C40 92 26 80 18 62C12 52 6 46 0 46Z';
-  return `<g transform="rotate(${giro})">${oreja(-1)}${oreja(1)}<path d="M0 -98C48 -98 72 -62 70 -14C68 32 44 82 0 88C-44 82 -68 32 -70 -14C-72 -62 -48 -98 0 -98Z" fill="url(#dp)"/>${pelo(-1)}${pelo(1)}${T('M-26 -62Q0 -68 26 -62M-20 -50Q0 -55 20 -50', '#b9acd6', 3)}
+  return `<g transform="rotate(${giro})">${atras}${oreja(-1)}${oreja(1)}<path d="M0 -98C48 -98 72 -62 70 -14C68 32 44 82 0 88C-44 82 -68 32 -70 -14C-72 -62 -48 -98 0 -98Z" fill="url(#dp)"/>${pelo(-1)}${pelo(1)}${T('M-20 -58Q0 -63 20 -58', '#b9acd6', 3)}
 <path d="M-62 20Q-44 40 -40 62Q-56 46 -62 20ZM62 20Q44 40 40 62Q56 46 62 20Z" fill="#a897cb" opacity=".45"/>
-${ojo(-31, 2, 17, mira, 'di', o)}${ojo(31, 2, 17, mira, 'di', o)}${T('M-44 25Q-32 31 -20 26M44 25Q32 31 20 26', '#a897cb', 3)}${ceja(-1)}${ceja(1)}
+${ojos === 'feliz' ? feliz(-31, 4, 17) + feliz(31, 4, 17) : ojo(-31, 2, 17, mira, 'di', o) + ojo(31, 2, 17, mira, 'di', o)}${T('M-44 25Q-32 31 -20 26M44 25Q32 31 20 26', '#a897cb', 3)}${ceja(-1)}${ceja(1)}
 <path d="M-7 -12Q-4 14 -14 28Q-8 40 0 39Q8 40 14 28Q4 14 7 -12Z" fill="#cbbfe4"/><path d="M-6 -10Q-3 14 -12 28" fill="none" stroke="#a897cb" stroke-width="3" stroke-linecap="round"/>
 ${boca === 'feliz' ? '<path d="M-20 54Q0 60 20 54Q14 74 0 74Q-14 74 -20 54Z" fill="#3a2748"/>' : boca === 'habla' ? '<ellipse cx="0" cy="62" rx="13" ry="11" fill="#3a2748"/>' : T('M-14 64Q0 58 14 64', '#5b4a7a', 4)}<path d="M-11 54L-7 66L-3 54ZM11 54L7 66L3 54Z" fill="#fff"/>
 <path d="${bigote}" fill="#fff"/><path d="${bigote}" transform="scale(-1 1)" fill="#fff"/>${T(boca === 'feliz' ? 'M12 38Q30 40 46 50M-12 38Q-30 40 -46 50' : 'M12 38Q28 44 40 72M-12 38Q-28 44 -40 72', '#c3b8dd', 3)}</g>`;
@@ -115,9 +116,9 @@ const triangular = ps => { // Delaunay a lo simple: alcanza para 25 puntos
     if (ps.every(([x, y], m) => m === i || m === j || m === k || (x - ux) ** 2 + (y - uy) ** 2 > r - 1e-6)) ts.push([i, j, k]);
   } return ts;
 };
-export function papel(borde, dentro, semilla, claros = ['#fbf6ea', '#efe8dc', '#dcd5d6', '#f5efe3', '#cdc6d0', '#e6dfd8'], id = 'pp' + semilla) {
+export function papel(borde, dentro, semilla, claros = ['#fffdf6', '#f6f1e8', '#e4dee4', '#fbf7ee', '#d6d0de', '#efe9e6'], id = 'pp' + semilla, renglones = false) {
   const R = dado(semilla), ps = [...borde, ...dentro], d = 'M' + borde.map(p => p.join(' ')).join('L') + 'Z';
-  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#efe8dc" stroke="#8d86a6" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#${id})">${triangular(ps).map(t => { const c = claros[Math.floor(R() * claros.length)]; return `<path d="M${t.map(i => ps[i].join(' ')).join('L')}Z" fill="${c}" stroke="${c}" stroke-width=".8"/>`; }).join('')}${dentro.map(([x, y], i) => i % 2 ? '' : T(`M${x} ${y}l${(R() * 30 - 15).toFixed(0)} ${(R() * 24 + 6).toFixed(0)}`, '#a9a1b8', 2, ' opacity=".7"')).join('')}</g>`;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#efe8dc" stroke="#8d86a6" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#${id})">${triangular(ps).map(t => { const c = claros[Math.floor(R() * claros.length)]; return `<path d="M${t.map(i => ps[i].join(' ')).join('L')}Z" fill="${c}" stroke="${c}" stroke-width=".8"/>`; }).join('')}${renglones ? [-186, -166, -146, -126, -106, -86, -66, -46, -26].map((y, k) => T('M' + [-100, -60, -25, 10, 45, 75, 105].map(x => `${x} ${(y + R() * 9 - 4.5).toFixed(1)}`).join('L'), '#8fb4e6', 2.2, ' opacity=".6"')).join('') + T('M-52 -210L-55 -150L-49 -90L-53 0', '#e58fb4', 2.4, ' opacity=".6"') : ''}${dentro.map(([x, y], i) => i % 2 ? '' : T(`M${x} ${y}l${(R() * 30 - 15).toFixed(0)} ${(R() * 24 + 6).toFixed(0)}`, '#a9a1b8', 2, ' opacity=".7"')).join('')}</g>`;
 }
 /* tirita doblada en acordeón: brazos y piernas */
 export function tirita(x1, y1, x2, y2, w = 15, n = 5) {
@@ -125,15 +126,15 @@ export function tirita(x1, y1, x2, y2, w = 15, n = 5) {
   for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, z = i % 2 ? 1 : -1, P = (t, o) => `${(x1 + dx * t + nx * o).toFixed(1)} ${(y1 + dy * t + ny * o).toFixed(1)}`; s += `<path d="M${P(a, -w / 2 - z * 3)}L${P(a, w / 2 - z * 3)}L${P(b, w / 2 + z * 3)}L${P(b, -w / 2 + z * 3)}Z" fill="${i % 2 ? '#d8d0d6' : '#f7f1e6'}" stroke="#8d86a6" stroke-width="2.5" stroke-linejoin="round"/>`; }
   return s;
 }
-const letraM = (t, x, y, z, c, g = 0) => `<text transform="translate(${x} ${y}) rotate(${g})" font-family="Gochi" font-size="${z}" fill="${c}" text-anchor="middle">${t}</text>`;
+const letraM = (t, x, y, z, c, g = 0) => `<text transform="translate(${x} ${y}) rotate(${g})" font-family="Patrick" font-size="${z}" fill="${c}" text-anchor="middle">${t}</text>`;
 export function borrador({ ojos = 'triste', mira = [0, 0], boca = 'pena', manos = [[-86, -40], [86, -40]], pies = true, llora = true, pagina = false } = {}) {
   const borde = [[-52, -14], [-70, -44], [-62, -78], [-84, -112], [-78, -152], [-56, -186], [-28, -196], [2, -214], [34, -198], [62, -188], [82, -150], [80, -112], [64, -82], [72, -42], [48, -12], [16, -18], [-18, -10]];
   const dentro = [[-46, -52], [-10, -40], [32, -50], [-40, -96], [6, -84], [46, -98], [-54, -140], [54, -140], [-26, -168], [22, -170], [0, -122]];
   const oj = x => ojos === 'cerrados' ? cerrado(x, -132, 14, '#2b2a4a') : `<ellipse cx="${x}" cy="-132" rx="17" ry="${ojos === 'sorpresa' ? 22 : 20}" fill="#2b2a4a"/><ellipse cx="${x}" cy="-122" rx="12" ry="8" fill="#5d6bb0" opacity=".8"/><circle cx="${x - 5 + mira[0] * 4}" cy="${-140 + mira[1] * 4}" r="6.5" fill="#fff"/><circle cx="${x + 6 + mira[0] * 3}" cy="${-125 + mira[1] * 3}" r="3.4" fill="#fff"/>` + (llora ? `<path d="M${x - 13} -117Q${x} -110 ${x + 13} -117Q${x} -104 ${x - 13} -117Z" fill="#9fe4ff"/>` : '');
   const bo = { pena: T('M-10 -98Q0 -106 10 -98', '#2b2a4a', 4.5), oh: '<ellipse cx="0" cy="-99" rx="6" ry="7" fill="#2b2a4a"/>', grita: '<path d="M-13 -106Q0 -112 13 -106Q15 -88 0 -88Q-15 -88 -13 -106Z" fill="#2b2a4a"/>' }[boca];
-  const hoja = `<g transform="translate(0 -46) rotate(-7)"><path d="M-46 -48L44 -50L48 46L30 42L16 50L-2 43L-20 50L-46 44Z" fill="#fff8e6" stroke="#d9a94a" stroke-width="3.5" stroke-linejoin="round"/>${[-32, -20, -8, 4, 16].map((y, i) => T(`M-34 ${y}H${[34, 28, 35, 20, 32][i]}`, '#b9a37a', 4)).join('')}</g>`;
+  const hoja = `<g transform="translate(0 -34) rotate(-7)"><path d="M-46 -48L44 -50L48 46L30 42L16 50L-2 43L-20 50L-46 44Z" fill="#fff8e6" stroke="#d9a94a" stroke-width="3.5" stroke-linejoin="round"/>${[-32, -20, -8, 4, 16].map((y, i) => T(`M-34 ${y}H${[34, 28, 35, 20, 32][i]}`, '#b9a37a', 4)).join('')}</g>`;
   return `${pies ? tirita(-24, -14, -30, 14, 17, 3) + tirita(22, -14, 28, 14, 17, 3) + '<path d="M-48 14L-20 10L-18 22H-50ZM46 14L18 10L16 22H48Z" fill="#f7f1e6" stroke="#8d86a6" stroke-width="3" stroke-linejoin="round"/>' : ''}
-${papel(borde, dentro, 41)}<path d="M34 -198L66 -226L62 -188Z" fill="#cfc7d8" stroke="#8d86a6" stroke-width="4" stroke-linejoin="round"/>
+${papel(borde, dentro, 41, undefined, undefined, true)}<path d="M34 -198L66 -226L62 -188Z" fill="#cfc7d8" stroke="#8d86a6" stroke-width="4" stroke-linejoin="round"/>
 ${T('M-22 -206q-10 -22 6 -26q14 0 6 14q-12 14 -20 -2q2 -26 26 -22q18 8 4 22', '#6d6a94', 3.5)}
 ${oj(-32)}${oj(32)}${T('M-54 -162Q-40 -174 -22 -176M54 -162Q40 -174 22 -176', '#6d6a94', 5)}${bo}<ellipse cx="-56" cy="-106" rx="11" ry="6" fill="#b9a3ff" opacity=".55"/><ellipse cx="56" cy="-106" rx="11" ry="6" fill="#b9a3ff" opacity=".55"/>
 ${pagina ? hoja : letraM('Había una', 0, -62, 24, '#4c4a78', -3) + letraM('vez', -20, -42, 24, '#4c4a78', -3) + T('M4 -48q5 -8 9 0t9 0t9 0t9 0M-34 -30q5 -8 9 0t9 0t9 0t9 0t9 0t9 0', '#8b88ae', 3)}

@@ -11,9 +11,9 @@ export const halo = (id, c, o = .8, medio = .3) => `<radialGradient id="${id}"><
 
 /* Luz para personajes y objetos: borde iluminado de un lado, sombra del otro y un tinte del ambiente.
    de: hacia dónde está la luz, [x, y] entre -1 y 1. */
-export const luz = (id, { de = [-1, -1], borde = '#cdbdff', sombra = '#0d0830', tinte = '#1a1050', fs = .55, ft = .18, fb = .85, g = 1 } = {}) => `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+export const luz = (id, { de = [-1, -1], borde = '#cdbdff', sombra = '#0d0830', tinte = '#1a1050', fs = .5, ft = .07, fb = .85, g = 1 } = {}) => `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
 <feFlood flood-color="${tinte}" flood-opacity="${ft}"/><feComposite in2="SourceAlpha" operator="in" result="t"/>
-<feOffset in="SourceAlpha" dx="${de[0] * 26 * g}" dy="${de[1] * 22 * g}"/><feGaussianBlur stdDeviation="${16 * g}" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="b"/><feFlood flood-color="${sombra}" flood-opacity="${fs}"/><feComposite in2="b" operator="in" result="s"/>
+<feOffset in="SourceAlpha" dx="${de[0] * 24 * g}" dy="${de[1] * 18 * g}"/><feGaussianBlur stdDeviation="${13 * g}" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="b"/><feFlood flood-color="${sombra}" flood-opacity="${fs}"/><feComposite in2="b" operator="in" result="s"/>
 <feOffset in="SourceAlpha" dx="${-de[0] * 5 * g}" dy="${-de[1] * 4.5 * g}"/><feGaussianBlur stdDeviation="${1.6 * g}" result="c"/><feComposite in="SourceAlpha" in2="c" operator="out" result="d"/><feFlood flood-color="${borde}" flood-opacity="${fb}"/><feComposite in2="d" operator="in" result="r"/>
 <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t"/><feMergeNode in="s"/><feMergeNode in="r"/></feMerge></filter>`;
 export const borroso = (id, n) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${n}"/></filter>`;
@@ -26,9 +26,9 @@ const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /* globo(x, y, líneas, { cola: [x, y] }) — (x, y) es el centro. tipo: 'habla' | 'grito' | 'piensa' | 'bajito' */
 export function globo(x, y, lineas, { cola, z = 40, tipo = 'habla', color = '#fff', tinta = '#1b1430', base = 34 } = {}) {
   const f = 'Baloo', w = Math.max(...lineas.map(l => ancho(l, z, f))), alto = lineas.length * z * 1.08, rx = w / 2 + 40, ry = alto / 2 + (lineas.length > 1 ? 34 : 28);
-  if (x - rx < 12 || x + rx > 788) console.log(`  ! globo muy ancho (${(x - rx).toFixed(0)} a ${(x + rx).toFixed(0)}): ${lineas.join(' / ')}`);
+  if (x - rx < 6 || x + rx > 794) console.log(`  ! globo muy ancho (${(x - rx).toFixed(0)} a ${(x + rx).toFixed(0)}): ${lineas.join(' / ')}`);
   let d; const N = 72, P = [];
-  for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), e = 2 / 2.7, k = tipo === 'grito' ? (i % 4 < 2 ? 1.02 : 1.14 + (i % 3) * .04) : 1; P.push([f2(x + rx * k * Math.sign(c) * Math.abs(c) ** e), f2(y + ry * (tipo === 'grito' ? (k - 1) * 1.8 + 1 : 1) * Math.sign(s) * Math.abs(s) ** e)]); }
+  for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), e = 2 / 2.7, k = tipo === 'grito' ? (i % 4 < 2 ? 1 : 1.07 + (i % 3) * .03) : 1; P.push([f2(x + rx * k * Math.sign(c) * Math.abs(c) ** e), f2(y + ry * (tipo === 'grito' ? (k - 1) * 1.8 + 1 : 1) * Math.sign(s) * Math.abs(s) ** e)]); }
   d = 'M' + P.map(p => p.join(' ')).join('L') + 'Z';
   let c = '';
   if (cola && tipo === 'piensa') { const [cx, cy] = cola, dx = cx - x, dy = cy - y, L = Math.hypot(dx / rx, dy / ry), bx = x + dx / L, by = y + dy / L; c = [[.18, 17], [.52, 12], [.86, 8]].map(([t, r]) => `<circle cx="${f2(bx + (cx - bx) * t)}" cy="${f2(by + (cy - by) * t)}" r="${r}" fill="${color}"/>`).join(''); }
@@ -89,8 +89,8 @@ let nav, pag;
 export async function abrir() {
   nav = await chromium.launch(); pag = await nav.newPage({ viewport: { width: 800, height: 1000 }, deviceScaleFactor: 1.5 });
   const F = (n, a, w = '100 900') => `@font-face{font-family:${n};src:url(data:font/ttf;base64,${readFileSync(a).toString('base64')});font-weight:${w}}`, L = new URL('./letras/', import.meta.url).pathname;
-  await pag.setContent(`<style>${F('Baloo', L + 'Baloo2.ttf', '400 800')}${F('Bangers', L + 'Bangers.ttf')}${F('Gochi', L + 'GochiHand.ttf')}${F('Literata', raiz + 'fonts/literata-latin-opsz-normal.woff2', '200 900')}${F('Outfit', raiz + 'fonts/outfit-latin-wght-normal.woff2')}*{margin:0}body{background:${FONDO}}svg{display:block}</style><div id="a"></div>`);
-  await pag.evaluate(() => Promise.all(['Baloo', 'Bangers', 'Gochi', 'Literata', 'Outfit'].map(f => document.fonts.load('700 40px ' + f))));
+  await pag.setContent(`<style>${F('Baloo', L + 'Baloo2.ttf', '400 800')}${F('Bangers', L + 'Bangers.ttf')}${F('Patrick', L + 'PatrickHand.ttf')}${F('Literata', raiz + 'fonts/literata-latin-opsz-normal.woff2', '200 900')}${F('Outfit', raiz + 'fonts/outfit-latin-wght-normal.woff2')}*{margin:0}body{background:${FONDO}}svg{display:block}</style><div id="a"></div>`);
+  await pag.evaluate(() => Promise.all(['Baloo', 'Bangers', 'Patrick', 'Literata', 'Outfit'].map(f => document.fonts.load('700 40px ' + f))));
   medidas = await pag.evaluate(() => { const c = document.createElement('canvas').getContext('2d'), r = {}; for (const f of ['Baloo', 'Bangers', 'Literata']) { c.font = `700 100px ${f}`; r[f] = {}; for (let i = 32; i < 256; i++) r[f][String.fromCharCode(i)] = c.measureText(String.fromCharCode(i)).width; for (const x of '…«»—“”') r[f][x] = c.measureText(x).width; } return r; });
 }
 export async function pintar({ svg, H }, archivo) {
