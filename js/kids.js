@@ -6,7 +6,8 @@
      guardia() devuelve aquí cualquier otra ruta, también al recargar o con el botón de atrás.
    - No se envía ningún dato: este archivo no importa nube.js, ads.js ni stats.js. Lo leído queda en este dispositivo
      y no cuenta para la racha, las insignias ni Tu cielo.
-   - Para salir se pregunta el año de nacimiento, sin decir qué edad sirve. No se guarda. */
+   - Al entrar se pregunta el año de nacimiento, sin decir qué edad sirve. El año no se guarda: solo queda, hasta cerrar
+     la app, si entró un adulto. Él sale con un toque; a los demás se les vuelve a preguntar para salir. */
 import { esc, store, toast, openModal, closeModal, mini } from './util.js';
 import { icono } from './iconos.js';
 import { dibujo, PANDILLA } from './pandilla.js';
@@ -24,18 +25,24 @@ const FIN = {
 /* ---------- estar adentro ---------- */
 let activo = store.get('kids', false) === true;
 export const enKids = () => activo;
-function marcar(si) {
-  activo = si; store.set('kids', si); vestir();
+function marcar(si, mayor = false) {
+  activo = si; store.set('kids', si); adulto.poner(si && mayor); vestir();
 }
+/* ¿Entró un adulto? Vive en sessionStorage: aguanta recargar, pero no cerrar la app. */
+const adulto = {
+  si() { try { return sessionStorage.getItem('paleer-kidsAdulto') === '1'; } catch { return this.v === true; } },
+  poner(si) { this.v = si; try { si ? sessionStorage.setItem('paleer-kidsAdulto', '1') : sessionStorage.removeItem('paleer-kidsAdulto'); } catch {} }
+};
 function vestir() {
   document.body.classList.toggle('kids', activo);
   document.querySelector('meta[name="theme-color"]').content = activo ? '#f1ecff' : '#0a0a0f';
 }
 vestir();
-export function entrarKids() { marcar(true); location.hash = '#/kids'; }
+export function entrarKids() { preguntarAnio(edad => { closeModal(); marcar(true, esAdulto(edad)); location.hash = '#/kids'; }); }
 /* Devuelve la ruta que toca mostrar. `inicio`: es la primera pantalla (alguien abrió el enlace de Kids). */
 export function guardia(ruta, inicio) {
   if (ruta === 'kids' && !activo) { if (inicio) marcar(true); else { history.replaceState(null, '', '#/explorar'); return 'explorar'; } }
+  if (ruta !== 'kids' && activo && adulto.si()) { voz.parar(); marcar(false); return ruta; } // un adulto también sale con el botón de atrás
   if (ruta !== 'kids' && activo) { history.replaceState(null, '', '#/kids'); return 'kids'; }
   return ruta;
 }
@@ -83,10 +90,11 @@ export async function vKids(view, catalogo, [pag, id, num]) {
   else view.innerHTML = marco(inicio());
   conectar(view);
 }
+const botonSalir = () => `<button class="kbtn ksale" data-k="salir" aria-label="Salir a la página principal">${icono('puerta')}<b>Salir</b></button>`;
 const marco = (html, { titulo = '', atras = '' } = {}) => `<div class="kd">
   <header class="kbar">${atras ? `<a class="kbtn" href="${atras}" aria-label="Volver">${icono('atras')}</a>` : ''}
     <${titulo ? 'h1' : 'b'} class="kt">${titulo ? esc(titulo) : "Pa'leer Kids"}</${titulo ? 'h1' : 'b'}>
-    <button class="kbtn" data-k="salir" aria-label="Salir de Kids">${icono('puerta')}</button></header>
+    ${botonSalir()}</header>
   ${html}</div>`;
 const sinRed = () => `<div class="kvac">${dibujo('leechuza', { pose: 'dormida' })}<h1>No hay internet</h1><button class="kgr" data-k="otra">${icono('otravez')} Probar otra vez</button></div>`;
 const inicio = () => `<h1 class="khola">¿Qué leemos hoy?</h1>
@@ -119,14 +127,14 @@ async function vCuento(view, o, mio) {
   if (!c) { view.innerHTML = marco(sinRed(), { atras: '#/kids' }); conectar(view); return; }
   const n = c.paginas.length, atras = peques.length > 1 ? '#/kids/peques' : '#/kids';
   let i = 0, oir = false, x0 = null; // i: 0 portada · 1..n pantallas · n + 1 final
-  view.innerHTML = `<div class="kd kq"><a class="kbtn" href="${atras}" aria-label="Volver">${icono('atras')}</a>
+  view.innerHTML = `<div class="kd kq"><a class="kbtn" href="${atras}" aria-label="Volver">${icono('atras')}</a>${botonSalir()}
     <div class="kqd" aria-hidden="true"></div><section class="kqt" aria-live="polite"></section></div>`;
   const kd = view.firstElementChild, dib = kd.querySelector('.kqd'), pie = kd.querySelector('.kqt');
   const ir = k => {
     if (k < 0 || k > n + 1) return;
     voz.parar();
     if (k <= n) { dib.innerHTML = k ? c.paginas[k - 1].d : c.portada; dib.className = 'kqd ' + (k < i ? 'vuelve' : 'pasa'); void dib.offsetWidth; dib.classList.add('ya'); }
-    i = k;
+    i = k; kd.classList.toggle('leyendo', i > 0 && i <= n); // «Salir» se esconde entre pantallas: ahí un toque sin querer cortaría el cuento
     if (!i) pie.innerHTML = `<h1>${esc(c.titulo)}</h1>${voz.ok ? `<button class="kleer pjc-tucuento" data-k="oir">${dibujo('tucuento')}<span>${icono('voz')}<b>Léemelo</b></span></button>` : ''}
       <button class="kgr suave" data-k="ver">${voz.ok ? 'Leer sin voz' : 'Empezar'}</button>`;
     else if (i > n) {
@@ -143,6 +151,7 @@ async function vCuento(view, o, mio) {
     g.classList.remove('salta'); void g.getBoundingClientRect(); g.classList.add('salta');
     if (oir && !voz.on) voz.suelta(g.dataset.di || '¡Sí! ¡Ahí están!');
   };
+  kd.querySelector('.ksale').onclick = salir;
   dib.onpointerdown = e => { x0 = e.clientX; };
   dib.onclick = e => {
     const dx = x0 === null ? 0 : e.clientX - x0, g = e.target.closest('.gafas,.toca'); x0 = null;
@@ -229,7 +238,7 @@ function conectar(view, kd = view.firstElementChild) {
   kd.onclick = e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
     const k = b.dataset.k;
-    if (k === 'salir') { voz.parar(); salir(); }
+    if (k === 'salir') salir();
     else if (k === 'otra') dispatchEvent(new Event('hashchange'));
     else if (k === 'sorpresa') sorpresa();
     else if (k === 'voz') voz.on ? voz.parar() : voz.empezar(kd);
@@ -242,9 +251,10 @@ function sorpresa() {
   location.hash = `#/kids/leer/${x.o.id}/${x.n}`;
 }
 
-/* ---------- salir ----------
+/* ---------- entrar y salir ----------
    La pregunta es neutral a propósito: no dice que hay que ser adulto ni qué edad sirve. */
-function salir() {
+const esAdulto = edad => edad > 18; // quien cumple 18 este año quizá aún no los tiene
+function preguntarAnio(listo) {
   const b = openModal(`<form class="ksal"><h2 id="ksT">¿En qué año naciste?</h2>
     <input inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="ksT" autofocus>
     <p role="alert"></p><div class="row"><button type="button" data-c>Volver</button><button class="pri">Listo</button></div></form>`, { cls: 'kbox' });
@@ -253,16 +263,25 @@ function salir() {
   b.querySelector('[data-c]').onclick = closeModal;
   b.querySelector('form').onsubmit = e => {
     e.preventDefault();
-    const esp = store.get('kidsEspera', { hasta: 0, n: 0 }), anio = +campo.value, edad = new Date().getFullYear() - anio;
+    const edad = new Date().getFullYear() - +campo.value;
     if (campo.value.length < 4 || edad < 0 || edad > 120) { msg.textContent = 'Escribe los cuatro números del año.'; return; }
     campo.value = '';
-    if (esp.hasta > Date.now() || edad <= 18) { // <= 18: quien los cumple este año quizá aún no los tiene
+    listo(edad, msg);
+  };
+}
+function salir() {
+  voz.parar();
+  const fuera = () => { marcar(false); location.replace('#/explorar'); };
+  if (adulto.si()) { fuera(); return; }
+  preguntarAnio((edad, msg) => {
+    const esp = store.get('kidsEspera', { hasta: 0, n: 0 });
+    if (esp.hasta > Date.now() || !esAdulto(edad)) {
       if (esp.hasta <= Date.now()) store.set('kidsEspera', { hasta: Date.now() + Math.min(600, 30 * 2 ** esp.n) * 1000, n: esp.n + 1 });
       msg.textContent = 'Ahora no se puede salir. Prueba más tarde.'; return;
     }
     store.set('kidsEspera', { hasta: 0, n: 0 });
-    closeModal(); marcar(false); location.replace('#/explorar');
-  };
+    closeModal(); fuera();
+  });
 }
 
 /* ---------- Tucuento lee en voz alta ----------
