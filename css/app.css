@@ -556,6 +556,12 @@ body.con-banner #view{padding-bottom:70px}
 .bmenu .ico{width:22px;height:22px}
 .bmenu small{margin-inline-start:auto}
 /* Fin de capítulo */
+/* Ambiente (js/ambiente.js) */
+.ambi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ambi button{display:grid;justify-items:center;gap:8px;height:auto;padding:16px 4px 12px;border-radius:18px;font-size:14px;line-height:1.2;color:var(--mute)}
+.ambi .ico{width:28px;height:28px}.ambi button[aria-pressed="true"],.ambi button[aria-pressed="true"]:hover{background:var(--acc);color:#fff}
+.ambv{display:flex;align-items:center;gap:14px;margin:18px 2px 6px;color:var(--mute)}.ambv input{flex:1;accent-color:var(--acc);height:44px}
+.sencillo #rAmb{display:none}
 /* Regla de lectura (js/regla.js): el final del capítulo queda por encima, sin apagar */
 .regla{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .regla i{position:absolute;inset-inline:0;background:color-mix(in srgb,var(--rbg) 74%,transparent)}
