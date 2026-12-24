@@ -27,6 +27,14 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 - Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
 - Cada comentario ajeno tiene «Reportar» y «Bloquear». Bloquear (`js/bloqueados.js`) esconde todo lo de esa cuenta en este dispositivo; la lista no sale de él, salvo en la copia de seguridad, y se deshace en Perfil → «Personas bloqueadas».
 
+## Guardar, compartir y quitar
+
+En la ficha de cada obra. No salen en el modo sencillo ni en Kids.
+
+- **Guardar** (`js/guardadas.js`): la obra queda en Mi biblioteca, en «Para leer después», hasta que se empieza. Es solo una lista en el dispositivo (va en la copia de seguridad) y no descarga nada.
+- **Compartir**: manda el enlace de `obra/<id>/`, que muestra la portada en WhatsApp y redes. Las obras de creadores no tienen esa página y van con el enlace de la app.
+- **Quitar**: solo si la obra está en la biblioteca. Borra la descarga, el avance, los marcadores y las notas, y antes dice cuáles hay. La racha, las insignias y Tu cielo no cambian.
+
 ## Compartir como imagen
 
 Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como imagen vertical para historias y TikTok (`js/compartir.js`). Se dibuja en el dispositivo y no se envía nada.

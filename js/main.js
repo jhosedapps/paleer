@@ -15,6 +15,7 @@ import { botonVenta, avisoVenta } from './venta.js';
 import * as copia from './copia.js';
 import { comentariosFicha } from './comentarios.js';
 import { bloqueados, desbloquear } from './bloqueados.js';
+import * as guard from './guardadas.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder, conocer, callados } from './pandilla.js';
@@ -249,6 +250,7 @@ async function vObra(id) {
       <div class="chips">${o.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}${o.publico === '13' ? '<span class="chip">Mayores de 13</span>' : ''}<span class="chip">${comic ? plural(o.capitulos, 'episodio') : plural(o.capitulos, 'capítulo')}</span>${comic ? '' : `<span class="chip">${horas < 1 ? Math.max(1, Math.round(horas * 60)) + ' min' : '≈ ' + Math.round(horas) + ' h'} de lectura</span>`}</div>
       <div class="row"><button class="pri" data-leer>${cont}</button>${iba ? botonRecuerdo() : ''}${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
+    ${sencillo() ? '' : `<div class="acciones">${botonGuardar(id)}<button data-enlace>${icono('compartir')} Compartir</button>${it ? `<button data-quitar>${icono('basura')} Quitar</button>` : ''}</div>`}
     <p class="syn">${esc(o.sinopsis)}</p>
     ${f ? `<figure class="frase"><figcaption>Así empieza${f.de ? ` «${esc(f.de)}»` : ''}</figcaption><blockquote>${esc(f.t).replace(/\n/g, '<br>')}</blockquote>${pr?.started ? '' : '<button class="ghost" data-frase>Seguir leyendo desde aquí</button>'}</figure>` : ''}
     ${lista ? `<ul class="chs${corta ? ' corta' : ''}">${lista}</ul>` : ''}
@@ -260,6 +262,14 @@ async function vObra(id) {
   </div></div>`;
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('[data-leer]').onclick = () => leerObra(id); // sin pasar por #/leer: dejaba la ficha repetida al volver
+  view.querySelector('.acciones')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-guardar]'); if (!b) return;
+    const si = !guard.guardada(id); guard.guardar(id, si);
+    b.outerHTML = botonGuardar(id); $('[data-guardar]', view).focus();
+    toast(si ? 'Guardada. Está en Mi biblioteca, en «Para leer después»' : 'Ya no está guardada');
+  });
+  view.querySelector('[data-enlace]')?.addEventListener('click', () => compartirObra(o));
+  view.querySelector('[data-quitar]')?.addEventListener('click', () => quitarObra(it, o));
   view.querySelector('[data-apoyo]')?.addEventListener('click', () => apoyar({ ...o, apoyo }));
   view.querySelector('[data-iba]')?.addEventListener('click', () => { it.dueno = dueno(o); it.recuerdos = o.recuerdos; recordar(it, () => leerObra(id)); });
   view.querySelector('[data-frase]')?.addEventListener('click', () => leerObra(id, f.cap));
@@ -271,6 +281,34 @@ async function vObra(id) {
     nombreCap: c => (comic ? o.episodios[c]?.t : it?.caps[c]?.t) || 'Capítulo ' + (c + 1) });
   view.querySelector('[data-todo]')?.addEventListener('click', () => bajarTodo(id));
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
+}
+
+const botonGuardar = id => { const si = guard.guardada(id); return `<button data-guardar aria-pressed="${si}">${icono('guardar')} ${si ? 'Guardada' : 'Guardar'}</button>`; };
+/* El enlace de una obra: las del catálogo tienen su página fija, con portada al compartirla; las de creadores abren la ficha */
+async function compartirObra(o) {
+  const url = 'https://leer.beltec.me/' + (o.origen === 'creador' ? '#/obra/' : 'obra/') + encodeURIComponent(o.id) + (o.origen === 'creador' ? '' : '/');
+  const d = { title: o.titulo, text: `Lee gratis «${o.titulo}», de ${o.autor}, en Pa'leer`, url };
+  try {
+    if (WEB) { await window.Capacitor.Plugins.Share.share({ ...d, dialogTitle: 'Compartir obra' }); return; }
+    if (navigator.share) { await navigator.share(d); return; }
+  } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; } // si el menú falla, se copia
+  try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); }
+  catch { const m = openModal(`<h2>Compartir obra</h2><p class="meta">Copia este enlace:</p><input readonly value="${esc(url)}" style="width:100%" aria-label="Enlace de la obra"><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="pri" data-ok>Listo</button></div>`); m.querySelector('input').onfocus = e => e.target.select(); m.querySelector('[data-ok]').onclick = closeModal; }
+}
+/* Quitar una obra del catálogo de Mi biblioteca. Dice exactamente qué se borra; la racha, las insignias y Tu cielo se guardan aparte. */
+async function quitarObra(it, o) {
+  const notas = it.tipo === 'libro' ? (await DB.notas(it.id)).length : 0, marcas = it.marks?.length || 0;
+  const pierde = [it.progress?.started && 'el lugar donde ibas', marcas && plural(marcas, 'marcador', 'marcadores'), notas && plural(notas, 'subrayado o nota', 'subrayados y notas')].filter(Boolean);
+  const m = openModal(`<h2>¿Quitar «${esc(o.titulo)}»?</h2>
+    <p class="meta">Sale de Mi biblioteca y se borra la descarga de este dispositivo.${pierde.length ? ` También pierdes <b>${pierde.length > 1 ? pierde.slice(0, -1).join(', ') + ' y ' + pierde.at(-1) : pierde[0]}</b>. No se puede deshacer.` : ''}</p>
+    <p class="meta">Tu racha, tus insignias y las estrellas de tu cielo siguen igual. Puedes volver a leerla gratis cuando quieras.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, quitar</button></div>`);
+  m.querySelector('[data-c]').onclick = closeModal;
+  m.querySelector('[data-ok]').onclick = async e => {
+    e.target.disabled = true; stats.sincronizarCielo(items); // lo leído queda en Tu cielo antes de borrar
+    await imp.borrarItem(it); olvidarPortada(it.id); await cargarItems(); closeModal(); toast('Quitada de Mi biblioteca');
+    if (location.hash === '#/obra/' + o.id) vObra(o.id);
+  };
 }
 
 const LIC_CC = { 'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/deed.es', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/deed.es', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.es' };
@@ -454,8 +492,8 @@ async function leerObra(id, ch) {
 let filtro = store.get('filtro', 'todo');
 async function vBiblioteca() {
   if (sencillo()) { sen.vMios(view, paraSencillo()); return; }
-  const todos = items;
-  if (!todos.length) {
+  const todos = items, despues = guard.porLeer(catalogo.obras, o => items.some(i => i.id === 'cat-' + o.id && (i.progress?.started || i.terminado)));
+  if (!todos.length && !despues.length) {
     view.innerHTML = `<div class="wrap"><div class="empty"><div>
       <h2>Tus mangas, cómics y libros, <em>en un solo lugar</em></h2>
       <p class="meta">Abre tus archivos: PDF, EPUB, TXT, MOBI, AZW3, FB2, imágenes, carpetas o ZIP/CBZ. Pa'leer detecta si es manga (por páginas, de derecha a izquierda), manhwa (scroll vertical) o libro, y recuerda dónde ibas.</p>
@@ -474,15 +512,16 @@ async function vBiblioteca() {
     ${r ? `<section class="hero" style="min-height:0;border-radius:20px;margin-bottom:28px"><div class="hbg" id="cBg"></div><div class="wrap" style="grid-template-columns:120px minmax(0,1fr);gap:24px;padding:28px">
       <div class="cover"><img id="cImg" alt="" hidden>${placeholderCover(r.titulo)}</div>
       <div><small>Seguir leyendo</small><h1 style="font-size:clamp(26px,4vw,42px);margin:6px 0 8px">${esc(r.titulo)}</h1><p style="margin:0 0 14px">${esc(progreso(r).txt)}</p><button class="pri" data-cont>Continuar</button></div></div></section>` : ''}
-    <div class="filt" id="filt"><button data-f="todo" class="${filtro === 'todo' ? 'on' : ''}">Todo · ${todos.length}</button><button data-f="comic" class="${filtro === 'comic' ? 'on' : ''}">Manga y cómic</button><button data-f="libro" class="${filtro === 'libro' ? 'on' : ''}">Libros</button></div>
-    ${lista.length ? `<div class="grid">${lista.map(tarjetaItem).join('')}</div>` : `<div class="nada">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<p class="meta">Nada por aquí todavía.</p></div>`}
+    ${fila('Para leer después', despues.map(o => tarjetaObra(o, dur(o))))}
+    ${todos.length ? `<div class="filt" id="filt"><button data-f="todo" class="${filtro === 'todo' ? 'on' : ''}">Todo · ${todos.length}</button><button data-f="comic" class="${filtro === 'comic' ? 'on' : ''}">Manga y cómic</button><button data-f="libro" class="${filtro === 'libro' ? 'on' : ''}">Libros</button></div>` : ''}
+    ${!todos.length ? '' : lista.length ? `<div class="grid">${lista.map(tarjetaItem).join('')}</div>` : `<div class="nada">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<p class="meta">Nada por aquí todavía.</p></div>`}
     ${botonPorAbrir()}
     ${slot('biblioteca')}
     <div class="private">${ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>').replace('<svg', '<svg style="width:20px;flex:none"')}<span>Tus archivos se quedan en este dispositivo. Si borras los datos del navegador o cambias de celular, tendrás que abrirlos otra vez. Para no perder por dónde ibas, guarda una copia desde tu <a href="#/perfil">Perfil</a>.</span></div>
   </div>`;
   view.querySelector('[data-add]').onclick = () => abrirImportar();
   view.querySelector('[data-falta]')?.addEventListener('click', verPorAbrir);
-  $('#filt').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; store.set('filtro', filtro); vBiblioteca(); } };
+  if (todos.length) $('#filt').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtro = b.dataset.f; store.set('filtro', filtro); vBiblioteca(); } };
   if (r) {
     view.querySelector('[data-cont]').onclick = () => abrirItem(r);
     const u = await portada(r); if (u) { const im = $('#cImg'); im.src = u; im.hidden = false; im.nextElementSibling?.remove(); $('#cBg').style.backgroundImage = `url("${u}")`; }

@@ -115,6 +115,11 @@ main{outline:none;padding-bottom:64px}
 @media(max-width:640px){.dh{grid-template-columns:120px minmax(0,1fr);gap:18px}}
 .dh h1{font-size:clamp(28px,5vw,56px);margin:6px 0 8px;overflow-wrap:anywhere}
 .dh .kind,.crh .kind{color:var(--acc2);font-weight:600}
+.acciones{display:flex;gap:8px;margin:20px 0 0;max-width:480px}
+.acciones button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font-size:15px;background:rgba(255,255,255,.08)}
+.acciones .ico{width:19px;height:19px;flex:none}
+.acciones [aria-pressed=true]{color:#d9d2ff;background:rgba(124,92,255,.22)}.acciones [aria-pressed=true] .ico{fill:currentColor}
+@media(max-width:360px){.acciones button{padding:0 6px;font-size:14px;gap:5px}}
 .syn{max-width:65ch;margin:22px 0 0;font-size:17px;opacity:.9}
 .opts{display:flex;flex-wrap:wrap;gap:14px;margin:22px 0}
 .opts label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
