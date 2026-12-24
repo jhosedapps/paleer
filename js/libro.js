@@ -11,6 +11,7 @@ import { entreCapitulos } from './ads.js';
 import * as lecturas from './lecturas.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
+import { compartible, compartirFrase, textoDeRango } from './compartir.js';
 import { hayRecuerdo, tocaRecordar, abrirRecuerdo } from './recuerdo.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
@@ -31,6 +32,8 @@ export async function abrirLibro(it, { ch, p, ultima, onClose, onAsComic } = {})
   aplicarLibro(bk);
   $('#bTitle').textContent = it.titulo;
   $('#bAsComic').hidden = !(it.formato === 'PDF' && it.src && B.onAsComic);
+  B.imagen = null; // la ficha de la obra, si sus frases se pueden compartir
+  compartible(it).then(o => { if (B.it === it) { B.imagen = o; hlBar.querySelector('[data-hl="img"]').hidden = !o; } });
   B.notas = await DB.notas(it.id);
   if (!it.prueba) stats.empezar(it);
   dicc.precargar();
@@ -358,7 +361,7 @@ function leerSeleccion() {
   else e0 = blk.textContent.length;
   const texto = blk.textContent.slice(s0, e0);
   if (!texto.trim()) return null;
-  return { p: +blk.dataset.i, s: s0, e: e0, texto, rect: r.getBoundingClientRect() };
+  return { p: +blk.dataset.i, s: s0, e: e0, texto, completo: textoDeRango(r), rect: r.getBoundingClientRect() };
 }
 document.addEventListener('selectionchange', () => {
   if (bk.hidden) return;
@@ -369,6 +372,7 @@ document.addEventListener('selectionchange', () => {
     hlBar.hidden = true;
     const unaPalabra = dicc.limpiarPalabra(sel.texto).split(/\s+/).length === 1;
     selBar.querySelector('[data-sel="def"]').hidden = !unaPalabra;
+    selBar.querySelector('[data-sel="img"]').hidden = unaPalabra || !B.imagen;
     if (sencillo() && !unaPalabra) { selBar.hidden = true; return; } // ahí solo queda «¿Qué significa?»
     posicionar(selBar, sel.rect);
   }, 180);
@@ -380,6 +384,7 @@ selBar.addEventListener('click', async e => {
   if (a === 'def') { definir(s.texto); }
   else if (a === 'tr') { traducirSel(s.texto); }
   else if (a === 'copy') { try { await navigator.clipboard.writeText(s.texto); toast('Copiado'); } catch { toast('No se pudo copiar'); } }
+  else if (a === 'img') compartirFrase(B.imagen, s.completo);
   else if (a === 'hl') { await nuevaNota(s, getComputedStyle(b).getPropertyValue('--c').trim()); }
   else if (a === 'note') { const n = await nuevaNota(s, '#7c5cff'); editarNota(n); }
   getSelection().removeAllRanges(); selBar.hidden = true;
@@ -415,6 +420,10 @@ tx.addEventListener('click', e => {
 hlBar.addEventListener('click', async e => {
   const b = e.target.closest('[data-hl]'); if (!b || !hlSel) return;
   if (b.dataset.hl === 'note') editarNota(hlSel);
+  else if (b.dataset.hl === 'img') {
+    const blk = tx.querySelector(`[data-i="${hlSel.p}"]`), r = blk && rangoEnBloque(blk, hlSel.s, hlSel.e);
+    compartirFrase(B.imagen, r ? textoDeRango(r) : hlSel.texto);
+  }
   else { await DB.delNota(hlSel.id); B.notas = B.notas.filter(n => n !== hlSel); recargarNotas(); toast('Subrayado quitado'); }
   hlBar.hidden = true; hlSel = null;
 });
