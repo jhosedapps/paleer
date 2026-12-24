@@ -23,6 +23,7 @@ import { saludar, tarjetaCompanero, precargar as precargarGestos } from './compa
 import { seccionQueLeer, conectarQueLeer } from './queleer.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { mandar as mandarLecturas } from './lecturas.js';
+import { vDescubrir } from './descubrir.js';
 import * as misterio from './misterio.js';
 import * as personaje from './personaje.js';
 import { compartirEnlace } from './compartir.js';
@@ -179,7 +180,8 @@ async function vExplorar() {
     </div><img class="hcov" loading="lazy" src="${esc(dest.portada)}" alt=""></div></section>
   <div class="wrap">
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
-    <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics de 3 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
+    <div class="puertas"><a class="puerta" href="#/descubrir">${icono('cartas')}<span><b>Descubrir</b><small>Desliza y encuentra tu próxima lectura</small></span></a>
+      <button class="puerta kentra" data-kids>${dibujo('tucuento')}<span><b>Kids</b><small>Cuentos y cómics de 3 a 12 años</small></span></button></div>
     ${seccionQueLeer(obras)}
     ${callados() ? '' : fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
@@ -1069,7 +1071,7 @@ async function render() {
   const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', personaje: 'comunidad', misterio: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
-  document.body.classList.toggle('encielo', ruta === 'cielo');
+  document.body.classList.toggle('encielo', ruta === 'cielo' || ruta === 'descubrir');
   enRuta(ruta === 'catalogo' ? 'explorar' : ruta || 'explorar'); // el catálogo completo es parte de Explorar
   if (ruta === 'leer' && arg) { // #/leer/<obra> sigue donde iba; #/leer/<obra>/<n> abre ese capítulo
     const id = leerUrl(arg), o = obra(id), ch = /^\d+$/.test(mas[0]) && +mas[0] < (o?.episodios?.length ?? o?.capitulos) ? +mas[0] : undefined;
@@ -1080,6 +1082,7 @@ async function render() {
   else if (ruta === 'item') await vItem(leerUrl(arg));
   else if (ruta === 'biblioteca') await vBiblioteca();
   else if (ruta === 'comunidad') vComunidad();
+  else if (ruta === 'descubrir' && catalogo.obras.length) vDescubrir(view, catalogo, { dur, compartir: compartirObra, abierta: o => items.some(i => i.id === 'cat-' + o.id), guardada: si => toast(si ? 'Guardada. La encuentras en Mi biblioteca' : 'Ya no está guardada') });
   else if (ruta === 'misterio' && catalogo.obras.length) await misterio.vMisterio(view, catalogo, { arg, avisar: avisarInsignias });
   else if (ruta === 'personaje' && catalogo.obras.length) personaje.vPersonaje(view, catalogo);
   else if (ruta === 'perfil') vPerfil();
@@ -1119,7 +1122,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
     history.replaceState(null, '', propios().length && !sencillo() ? '#/biblioteca' : '#/explorar');
   }
   // quien llega directo a leer (desde Google) o a jugar (con el enlace de alguien) no ve la bienvenida encima: sale en la próxima visita
-  const directo = /^#\/(leer|personaje|misterio)(\/|$)/.test(location.hash);
+  const directo = /^#\/(leer|personaje|misterio|descubrir)(\/|$)/.test(location.hash);
   await render();
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);

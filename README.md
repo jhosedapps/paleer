@@ -62,6 +62,10 @@ Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como 
 
 `FILAS`, en `js/main.js`. Cada una muestra 10 obras que cambian cada día y ninguna obra sale en dos filas el mismo día. «Ver todas» abre la fila completa (`#/catalogo/<clave>`) y `#/catalogo` es la lista entera por género. Una obra nueva entra sola en su fila por su región y su tipo.
 
+## Descubrir
+
+Una obra por pantalla con su primera frase, para pasar deslizando (`js/descubrir.js`, `#/descubrir`). Entra desde Explorar, al lado de Kids. Usa la `frase` de cada ficha; los cómics salen con portada y sinopsis. El orden cambia cada día y no hay banners.
+
 ## ¿Qué leemos hoy?
 
 En Explorar (`js/queleer.js`), la persona elige cuánto tiempo tiene y qué quiere sentir. Con «10 minutos» salen cuentos y episodios sueltos, que abren directo en el lector (`#/leer/<obra>/<capítulo>`).
