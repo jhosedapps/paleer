@@ -49,6 +49,8 @@ LIBROS = {   # id: (título, autor); original usado
     'zaratustra': ('Así habló Zaratustra', 'Friedrich Nietzsche'),
     # Project Gutenberg 62215, en francés.
     'fantasma-de-la-opera': ('El fantasma de la ópera', 'Gaston Leroux'),
+    # Project Gutenberg 205, en inglés, sin «Civil Disobedience».
+    'walden': ('Walden', 'Henry David Thoreau'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
