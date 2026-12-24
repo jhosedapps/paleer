@@ -1,4 +1,5 @@
 {
+ "ladron-de-finales": {"similares": ["dracula", "wuffle", "alicia"]},
  "pepper-carrot": {"similares": ["mini-fantasy-theater", "wuffle", "alicia"]},
  "mini-fantasy-theater": {"similares": ["pepper-carrot", "wuffle", "krazy-kat"]},
  "superfluo": {"similares": ["wuffle", "mini-fantasy-theater", "pepper-carrot"]},

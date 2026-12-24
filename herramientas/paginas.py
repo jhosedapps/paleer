@@ -51,7 +51,7 @@ def marco(titulo, desc, ruta, cuerpo, datos, imagen='icons/icon-512.png'):
 <main>
 {cuerpo}
 </main>
-<footer class="wrap pie"><p>Pa'leer es un lector gratis de libros, manga y cómics, de Beltec Software. Todo el catálogo es de dominio público o tiene licencia libre.</p>
+<footer class="wrap pie"><p>Pa'leer es un lector gratis de libros, manga y cómics, de Beltec Software. Todo el catálogo es de dominio público, tiene licencia libre o es propio.</p>
 <p><a href="/">Abrir Pa'leer</a> · <a href="/catalogo/">Todo el catálogo</a> · <a href="https://beltec.me/paleer/privacidad.html">Privacidad</a></p></footer>
 </body>
 </html>
@@ -133,7 +133,7 @@ def pagina(o):
     cuerpo = f'''<article class="det"><div class="dbg" style="background-image:url('/{e(o["portada"])}')"></div><div class="wrap">
 <nav class="migas" aria-label="Estás en"><a href="/catalogo/">Catálogo</a> › {e(o["titulo"])}</nav>
 <div class="dh"><div class="cover"><img src="/{e(o["portada"])}" alt="Portada de {e(o["titulo"])}, de {e(o["autor"])}" width="600" height="900"></div><div>
-<span class="kind">{o.get("clase", "Cómic") + " libre" if comic else "Clásico"} · {e(o["pais"])} · {o["anio"]}</span>
+<span class="kind">{o.get("clase", "Cómic") + (" original" if o.get("propia") else " libre") if comic else "Clásico"} · {e(o["pais"])} · {o["anio"]}</span>
 <h1>{e(o["titulo"])}</h1>
 <p class="meta de">{e(o["autor"])}</p>
 <div class="chips">{"".join(f'<span class="chip">{e(g)}</span>' for g in o["generos"])}<span class="chip">{dura}</span></div>

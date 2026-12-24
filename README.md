@@ -143,6 +143,15 @@ Leechuza, Anteojo, Tucuento, Topoema y Anónimono (`js/pandilla.js`, dibujos en 
 - Nunca van encima del texto mientras se lee.
 - Los dibujos se ponen con `dibujo()` y no con `<img>`. Los gestos (Leechuza dormida, el parpadeo y las capas que se mueven al tocarlos) los arma `herramientas/pandilla.mjs` desde los dibujos base.
 
+## La historieta: «El ladrón de finales»
+
+Cómic propio de la pandilla (`ladron-de-finales` en el catálogo, con `propia: true`). En cada episodio entran en un clásico del catálogo a recuperar su última página.
+
+- Se dibuja con código en `herramientas/historieta/`: `personajes.mjs` (gestos de la pandilla, Drácula y Borrador, el ladrón), `invitados.mjs` (los personajes de cada clásico), `lugares.mjs`, `utileria.mjs`, `piezas.mjs` (luz, globos y viñetas) y un archivo por episodio. `node herramientas/historieta/ep1.mjs salida` pinta las viñetas (`… salida 7,8` solo esas) y `python3 herramientas/historieta/subir.py salida 1` las pasa a WebP y anota el episodio en el catálogo. Después corre `fichas.py`, `animos.py` y `paginas.py`.
+- Los personajes de otros libros llevan diseño propio, sacado de la descripción del libro y nunca de una película.
+- **Nunca se cuenta el final real del libro.** `clasico` en el episodio pone al terminar el botón «Lee … completo», y `final: 'escribir'` en el último pone «Escribe tu historia»; en Kids no salen.
+- Letras de los globos: Baloo 2, Bangers y Patrick Hand (OFL), en `herramientas/historieta/letras/`.
+
 ## ¿En qué iba?
 
 Quien vuelve a un libro después de 3 días o más ve primero un recordatorio (`js/recuerdo.js`). También está en la ficha y en el menú del lector.
