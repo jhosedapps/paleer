@@ -79,5 +79,7 @@
  "brevedad-de-la-vida": {"animos": ["pensar", "calma"], "cortos": [[0, ["pensar"], "La vida no es corta"], [7, ["pensar"], "El tiempo que regalas"], [27, ["calma", "pensar"], "Un buen amigo"]]},
  "arte-de-prudencia": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "Los primeros 25 consejos"]]},
  "el-hombre-mediocre": {"animos": ["pensar"]},
- "sentimiento-tragico": {"animos": ["pensar"]}
+ "sentimiento-tragico": {"animos": ["pensar"]},
+ "arte-de-la-guerra": {"animos": ["pensar"], "cortos": [[2, ["pensar"], "Vencer sin pelear"]]},
+ "tao-te-ching": {"animos": ["calma", "pensar"], "cortos": [[0, ["calma", "pensar"], "El misterio"], [7, ["calma", "pensar"], "El primer paso"]]}
 }

@@ -79,5 +79,7 @@
  "brevedad-de-la-vida": {"frase": {"t": "¿Para qué nos quejamos de la naturaleza, pues ella se hubo con nosotros benignamente? Larga es la vida, si la sabemos aprovechar.", "cap": 1}, "similares": ["manual-de-vida", "arte-de-prudencia", "apologia-de-socrates"]},
  "arte-de-prudencia": {"frase": {"t": "El saber y el valor alternan grandeza. Porque lo son, hacen inmortales; tanto es uno cuanto sabe, y el sabio todo lo puede.", "cap": 1}, "similares": ["manual-de-vida", "brevedad-de-la-vida", "el-hombre-mediocre"]},
  "el-hombre-mediocre": {"frase": {"t": "Cuando pones la proa visionaria hacia una estrella y tiendes el ala hacia tal excelsitud inasible, afanoso de perfección y rebelde a la mediocridad, llevas en ti el resorte misterioso de un Ideal.", "cap": 0}, "similares": ["facundo", "arte-de-prudencia", "sentimiento-tragico"]},
- "sentimiento-tragico": {"frase": {"t": "Y este hombre concreto, de carne y hueso, es el sujeto y el supremo objeto a la vez de toda filosofía, quiéranlo o no ciertos sedicentes filósofos.", "cap": 0}, "similares": ["niebla", "don-quijote", "el-hombre-mediocre"]}
+ "sentimiento-tragico": {"frase": {"t": "Y este hombre concreto, de carne y hueso, es el sujeto y el supremo objeto a la vez de toda filosofía, quiéranlo o no ciertos sedicentes filósofos.", "cap": 0}, "similares": ["niebla", "don-quijote", "el-hombre-mediocre"]},
+ "arte-de-la-guerra": {"frase": {"t": "Dijo el maestro Sun: la guerra es un asunto de suma importancia para el Estado.", "cap": 0}, "similares": ["arte-de-prudencia", "tao-te-ching", "manual-de-vida"]},
+ "tao-te-ching": {"frase": {"t": "El camino que se puede decir no es el camino eterno.", "cap": 0}, "similares": ["manual-de-vida", "arte-de-la-guerra", "brevedad-de-la-vida"]}
 }
