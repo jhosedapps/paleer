@@ -6,8 +6,9 @@
      guardia() devuelve aquí cualquier otra ruta, también al recargar o con el botón de atrás.
    - No se envía ningún dato: este archivo no importa nube.js, ads.js ni stats.js. Lo leído queda en este dispositivo
      y no cuenta para la racha, las insignias ni Tu cielo.
-   - Al entrar se pregunta el año de nacimiento, sin decir qué edad sirve. El año no se guarda: solo queda, hasta cerrar
-     la app, si entró un adulto. Él sale con un toque; a los demás se les vuelve a preguntar para salir. */
+   - Al entrar se pregunta el año de nacimiento, sin decir qué edad sirve. No se guarda y no se vuelve a preguntar.
+   - Para volver a la app normal se mantiene presionado «Volver a Pa'leer» dos segundos: así un toque sin querer no saca
+     al niño, y al papá no se le pregunta nada. No es un candado: un niño que lea el aviso puede hacerlo. */
 import { esc, store, toast, openModal, closeModal, mini } from './util.js';
 import { icono } from './iconos.js';
 import { dibujo, PANDILLA } from './pandilla.js';
@@ -25,24 +26,18 @@ const FIN = {
 /* ---------- estar adentro ---------- */
 let activo = store.get('kids', false) === true;
 export const enKids = () => activo;
-function marcar(si, mayor = false) {
-  activo = si; store.set('kids', si); adulto.poner(si && mayor); vestir();
+function marcar(si) {
+  activo = si; store.set('kids', si); vestir();
 }
-/* ¿Entró un adulto? Vive en sessionStorage: aguanta recargar, pero no cerrar la app. */
-const adulto = {
-  si() { try { return sessionStorage.getItem('paleer-kidsAdulto') === '1'; } catch { return this.v === true; } },
-  poner(si) { this.v = si; try { si ? sessionStorage.setItem('paleer-kidsAdulto', '1') : sessionStorage.removeItem('paleer-kidsAdulto'); } catch {} }
-};
 function vestir() {
   document.body.classList.toggle('kids', activo);
   document.querySelector('meta[name="theme-color"]').content = activo ? '#f1ecff' : '#0a0a0f';
 }
 vestir();
-export function entrarKids() { preguntarAnio(edad => { closeModal(); marcar(true, esAdulto(edad)); location.hash = '#/kids'; }); }
+export function entrarKids() { preguntarAnio(() => { closeModal(); marcar(true); location.hash = '#/kids'; }); }
 /* Devuelve la ruta que toca mostrar. `inicio`: es la primera pantalla (alguien abrió el enlace de Kids). */
 export function guardia(ruta, inicio) {
   if (ruta === 'kids' && !activo) { if (inicio) marcar(true); else { history.replaceState(null, '', '#/explorar'); return 'explorar'; } }
-  if (ruta !== 'kids' && activo && adulto.si()) { voz.parar(); marcar(false); return ruta; } // un adulto también sale con el botón de atrás
   if (ruta !== 'kids' && activo) { history.replaceState(null, '', '#/kids'); return 'kids'; }
   return ruta;
 }
@@ -91,7 +86,7 @@ export async function vKids(view, catalogo, [pag, id, num]) {
   conectar(view);
 }
 /* Dice «Volver a Pa'leer» y no «Salir», que sonaba a cerrar la app. */
-const botonSalir = () => `<button class="kbtn ksale" data-k="salir">${icono('casa')}<b>Volver a <span>Pa'leer</span></b></button>`;
+const botonSalir = () => `<button class="kbtn ksale" data-k="salir">${icono('casa')}<b>Volver a <span>Pa'leer</span></b><small>Mantén presionado</small></button>`;
 const marco = (html, { titulo = '', atras = '' } = {}) => `<div class="kd">
   <header class="kbar">${atras ? `<a class="kbtn" href="${atras}" aria-label="Volver">${icono('atras')}</a>` : ''}
     <${titulo ? 'h1' : 'b'} class="kt">${titulo ? esc(titulo) : "Pa'leer Kids"}</${titulo ? 'h1' : 'b'}>
@@ -152,7 +147,7 @@ async function vCuento(view, o, mio) {
     g.classList.remove('salta'); void g.getBoundingClientRect(); g.classList.add('salta');
     if (oir && !voz.on) voz.suelta(g.dataset.di || '¡Sí! ¡Ahí están!');
   };
-  kd.querySelector('.ksale').onclick = salir;
+  sostener(kd.querySelector('.ksale'));
   dib.onpointerdown = e => { x0 = e.clientX; };
   dib.onclick = e => {
     const dx = x0 === null ? 0 : e.clientX - x0, g = e.target.closest('.gafas,.toca'); x0 = null;
@@ -236,11 +231,11 @@ function letra(kd, d) {
   store.set('kidsLetra', n); kd.style.setProperty('--kl', n + 'px');
 }
 function conectar(view, kd = view.firstElementChild) {
+  sostener(kd.querySelector('.ksale'));
   kd.onclick = e => {
     const b = e.target.closest('[data-k]'); if (!b) return;
     const k = b.dataset.k;
-    if (k === 'salir') salir();
-    else if (k === 'otra') dispatchEvent(new Event('hashchange'));
+    if (k === 'otra') dispatchEvent(new Event('hashchange'));
     else if (k === 'sorpresa') sorpresa();
     else if (k === 'voz') voz.on ? voz.parar() : voz.empezar(kd);
     else if (k === 'mas' || k === 'menos') letra(kd, k === 'mas' ? 2 : -2);
@@ -252,9 +247,8 @@ function sorpresa() {
   location.hash = `#/kids/leer/${x.o.id}/${x.n}`;
 }
 
-/* ---------- entrar y salir ----------
+/* ---------- entrar y volver ----------
    La pregunta es neutral a propósito: no dice que hay que ser adulto ni qué edad sirve. */
-const esAdulto = edad => edad > 18; // quien cumple 18 este año quizá aún no los tiene
 function preguntarAnio(listo) {
   const b = openModal(`<form class="ksal"><h2 id="ksT">¿En qué año naciste?</h2>
     <input inputmode="numeric" maxlength="4" autocomplete="off" aria-labelledby="ksT" autofocus>
@@ -266,24 +260,31 @@ function preguntarAnio(listo) {
     e.preventDefault();
     const edad = new Date().getFullYear() - +campo.value;
     if (campo.value.length < 4 || edad < 0 || edad > 120) { msg.textContent = 'Escribe los cuatro números del año.'; return; }
-    campo.value = '';
-    listo(edad, msg);
+    listo();
   };
 }
-function salir() {
-  voz.parar();
-  const fuera = () => { marcar(false); location.replace('#/explorar'); };
-  if (adulto.si()) { fuera(); return; }
-  preguntarAnio((edad, msg) => {
-    const esp = store.get('kidsEspera', { hasta: 0, n: 0 });
-    if (esp.hasta > Date.now() || !esAdulto(edad)) {
-      if (esp.hasta <= Date.now()) store.set('kidsEspera', { hasta: Date.now() + Math.min(600, 30 * 2 ** esp.n) * 1000, n: esp.n + 1 });
-      msg.textContent = 'Ahora no se puede volver. Prueba más tarde.'; return;
-    }
-    store.set('kidsEspera', { hasta: 0, n: 0 });
-    closeModal(); fuera();
-  });
+/* «Volver a Pa'leer» se llena mientras se sostiene, con el dedo, el ratón o el teclado (Enter o espacio). */
+const SOSTENER = 2000;
+function sostener(b) {
+  let t = 0;
+  const soltar = aviso => {
+    if (!t) return;
+    clearTimeout(t); t = 0; b.classList.remove('sost');
+    if (aviso) toast("Mantén presionado 2 segundos para volver a Pa'leer");
+  };
+  const empezar = () => {
+    if (t) return;
+    b.classList.add('sost');
+    t = setTimeout(() => { t = 0; if (b.isConnected) volver(); }, SOSTENER);
+  };
+  b.onpointerdown = e => { if (e.button === 0) empezar(); };
+  b.onpointerup = () => soltar(true);
+  b.onpointerleave = b.onpointercancel = b.onblur = () => soltar(false);
+  b.oncontextmenu = e => e.preventDefault(); // en Android, sostener abre un menú
+  b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); empezar(); } };
+  b.onkeyup = e => { if (e.key === 'Enter' || e.key === ' ') soltar(true); };
 }
+function volver() { voz.parar(); marcar(false); location.replace('#/explorar'); }
 
 /* ---------- Tucuento lee en voz alta ----------
    Se lee por frases. Si la voz del dispositivo avisa por dónde va (onboundary), se resalta la palabra;
