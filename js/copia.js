@@ -1,5 +1,5 @@
 /* Copia de seguridad del progreso, en un archivo que guarda la propia persona (sin cuentas ni servidores).
-   Lleva: estadísticas, rachas, insignias, el código de Fundador, por dónde iba cada obra, marcadores, subrayados, notas y ajustes.
+   Lleva: estadísticas, rachas, insignias, el código de Fundador, por dónde iba cada obra, marcadores, subrayados, notas, ajustes y personas bloqueadas.
    También las novelas que la persona está escribiendo y las claves de sus historias (js/historias.js).
    No lleva los archivos propios (pesan mucho) ni la cuenta anónima de comentarios (js/nube.js), que es una clave.
    Recuperar siempre SUMA a lo que ya hay: nunca borra ni pisa lo más reciente. */
@@ -10,6 +10,7 @@ import { normal } from './buscar.js';
 import * as stats from './stats.js';
 import { fundador, activar } from './fundadores.js';
 import * as historias from './historias.js';
+import * as bloq from './bloqueados.js';
 
 const FORMATO = 1, MAX = 30 * 1024 * 1024;
 /* Obras de una copia que aún no están en este dispositivo: archivos propios que falta volver a abrir
@@ -47,7 +48,7 @@ const limpiarNota = n => ({ id: txt(n.id, 60), libro: txt(n.libro, 120), cap: en
 async function crear(version) {
   const items = [...await DB.items(), ...pendientes()].map(resumir), ids = new Set(items.map(i => i.id));
   return { app: 'paleer', tipo: 'progreso', formato: FORMATO, version, creado: Date.now(),
-    stats: stats.datos(), ajustes: { libro: store.get('aj-libro', null), comic: store.get('aj-comic', null), sencillo: store.get('aj-sencillo', null) }, modo: modoElegido(), apodo: store.get('apodo', ''), fundador: fundador(),
+    stats: stats.datos(), ajustes: { libro: store.get('aj-libro', null), comic: store.get('aj-comic', null), sencillo: store.get('aj-sencillo', null) }, modo: modoElegido(), apodo: store.get('apodo', ''), bloqueados: bloq.bloqueados(), fundador: fundador(),
     historias: await historias.paraCopia(),
     items, notas: (await DB.todasNotas()).filter(n => ids.has(n.libro)) };
 }
@@ -77,7 +78,7 @@ export async function leerCopia(file) {
   let d; try { d = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); } catch { throw malo; }
   if (d?.app !== 'paleer' || d.tipo !== 'progreso') throw malo;
   if (!(d.formato <= FORMATO)) throw new Error("Esta copia es de una versión más nueva de Pa'leer. Actualiza la app e intenta otra vez");
-  return { creado: ent(d.creado, 1e14), stats: stats.limpiar(d.stats), ajustes: d.ajustes || {}, modo: d.modo === 'sencillo' ? 'sencillo' : null, apodo: txt(d.apodo, 40),
+  return { creado: ent(d.creado, 1e14), stats: stats.limpiar(d.stats), ajustes: d.ajustes || {}, modo: d.modo === 'sencillo' ? 'sencillo' : null, apodo: txt(d.apodo, 40), bloqueados: bloq.limpiar(d.bloqueados),
     fundador: { codigo: txt(d.fundador?.codigo, 40), desde: /^\d{4}-\d\d-\d\d$/.test(d.fundador?.desde) ? d.fundador.desde : '' },
     historias: d.historias, // se limpia en historias.deCopia
     items: lista(d.items).map(resumir).filter(i => i.id && (i.origen === 'propio' || i.id === 'cat-' + i.obra)),
@@ -142,6 +143,7 @@ export async function recuperar(d, catalogo, crearObra) {
   }
   if (d.modo && !modoElegido()) ponerModo(d.modo); else recargar();
   if (d.apodo && !store.get('apodo', '')) store.set('apodo', d.apodo);
+  bloq.unir(d.bloqueados);
   if (d.fundador.codigo) await activar(d.fundador.codigo, d.fundador.desde).catch(() => {}); // si falla, lo demás se recupera igual
   await historias.deCopia(d.historias).catch(e => console.error(e));
   const aqui = new Map((await DB.todasNotas()).map(n => [n.id, n]));
