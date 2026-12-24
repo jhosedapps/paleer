@@ -4,13 +4,13 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const raiz = new URL('../../', import.meta.url).pathname;
 
 /* ---------- la pandilla ---------- */
-const defs = new Map(), cuerpo = {};
+export const defs = new Map(), cuerpo = {};
 for (const id of ['leechuza', 'anteojo', 'tucuento', 'topoema', 'anonimono']) {
   const s = readFileSync(`${raiz}data/pandilla/${id}.svg`, 'utf8');
   for (const m of s.matchAll(/<(linearGradient|radialGradient|clipPath) id="(\w+)".*?<\/\1>/gs)) defs.set(m[2], m[0]);
   cuerpo[id] = s.slice(s.indexOf('>', s.indexOf('<g transform="translate(')) + 1, s.lastIndexOf('</g></svg>'));
 }
-const parte = (s, desde, hasta) => { const a = s.indexOf(desde), b = hasta ? s.indexOf(hasta, a) : s.length; if (a < 0 || b < 0) throw new Error('Cambió el dibujo: ' + (a < 0 ? desde : hasta)); return [s.slice(0, a), s.slice(a, b), s.slice(b)]; };
+export const parte = (s, desde, hasta) => { const a = s.indexOf(desde), b = hasta ? s.indexOf(hasta, a) : s.length; if (a < 0 || b < 0) throw new Error('Cambió el dibujo: ' + (a < 0 ? desde : hasta)); return [s.slice(0, a), s.slice(a, b), s.slice(b)]; };
 
 export const en = (x, y, k, s, giro = 0) => `<g transform="translate(${x} ${y})${giro ? ` rotate(${giro})` : ''} scale(${k})">${s}</g>`;
 export const espejo = s => `<g transform="scale(-1 1)">${s}</g>`;
@@ -20,7 +20,7 @@ export const estrella = (x, y, R, c = '#ffe08a', o = 1, r = R * .45) => {
 };
 export const brillo = (x, y, r, c = '#fff') => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="${c}"/>`;
 
-const ojo = (x, y, r, [dx, dy]) => { const a = dx * r * .3, b = dy * r * .3; return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#17112b"/><ellipse cx="${x + a * .6}" cy="${y + r * .18 + b * .6}" rx="${r * .8}" ry="${r * .84}" fill="url(#ib)"/><ellipse cx="${x + a}" cy="${y + b}" rx="${r * .45}" ry="${r * .52}" fill="#17112b"/><circle cx="${x - r * .3 + a}" cy="${y - r * .4 + b * .7}" r="${r * .3}" fill="#fff"/><circle cx="${x + r * .36 + a * .5}" cy="${y + r * .42 + b * .5}" r="${r * .15}" fill="#fff" opacity=".9"/>`; };
+export const ojo = (x, y, r, [dx, dy]) => { const a = dx * r * .3, b = dy * r * .3; return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.12}" fill="#17112b"/><ellipse cx="${x + a * .6}" cy="${y + r * .18 + b * .6}" rx="${r * .8}" ry="${r * .84}" fill="url(#ib)"/><ellipse cx="${x + a}" cy="${y + b}" rx="${r * .45}" ry="${r * .52}" fill="#17112b"/><circle cx="${x - r * .3 + a}" cy="${y - r * .4 + b * .7}" r="${r * .3}" fill="#fff"/><circle cx="${x + r * .36 + a * .5}" cy="${y + r * .42 + b * .5}" r="${r * .15}" fill="#fff" opacity=".9"/>`; };
 const BOCA = {
   sonrisa: '<path d="M-10 -139Q0 -128 10 -139" fill="none" stroke="#3a2748" stroke-width="4" stroke-linecap="round"/>',
   duda: '<path d="M-10 -133Q-4 -139 1 -134T11 -135" fill="none" stroke="#3a2748" stroke-width="4" stroke-linecap="round"/>',
