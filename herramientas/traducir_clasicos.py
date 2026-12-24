@@ -26,6 +26,9 @@ LIBROS = {   # id: (título, autor); original usado
     'manual-de-vida': ('Manual de vida', 'Epicteto'),                                                   # Edición griega de Schenkl (Teubner, 1916), en archive.org: ldpd_10922736_000
     'arte-de-la-guerra': ('El arte de la guerra', 'Sun Tzu'),                                          # Project Gutenberg 23864, en chino
     'tao-te-ching': ('Tao Te Ching', 'Lao Tse'),                                                       # Project Gutenberg 7337, en chino
+    # Project Gutenberg 4650, en francés. Sin el prefacio ni las notas del editor (Beuchot).
+    # Suavizado a propósito: el relato de la vieja (XI y XII), que entonces era muy joven, va sin detalle sexual ni descripciones racistas.
+    'candido': ('Cándido, o el optimismo', 'Voltaire'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
