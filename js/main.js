@@ -703,8 +703,9 @@ async function pintarVotos() {
 }
 function vComunidad() {
   const rs = stats.retos(), hechos = rs.filter(r => r.hecho).length;
-  const mes = MESES[new Date().getMonth()];
+  const mes = MESES[new Date().getMonth()], leyendo = items.find(i => i.obra && progreso(i).leyendo);
   view.innerHTML = `<div class="wrap">
+    <div class="libh"><h1>Comunidad</h1></div>
     <section class="votos" id="votos"></section>
     <section class="retos"><div class="sh"><h2>Retos de ${mes}</h2><small class="meta">${hechos} de ${rs.length} logrados</small></div>
       <p class="meta" style="margin-top:-4px">Se cuentan solo en este dispositivo, sin cuenta. Cada mes empiezan de nuevo.</p>
@@ -712,16 +713,9 @@ function vComunidad() {
         <div class="pbar"><i style="width:${Math.round(r.v / r.meta * 100)}%"></i></div>
         <small>${esc(r.d)} · ${r.meta === 1 ? (r.hecho ? 'Logrado' : 'Pendiente') : (r.fmt ? r.fmt(r.v) + ' de ' + r.fmt(r.meta) : r.v + ' de ' + r.meta)}</small></div></div>`).join('')}</div>
     </section>
-    <div class="soon">
-    <span class="badge">Próximamente</span>
-    <h1>La comunidad de Pa'leer está en camino</h1>
-    <p>Muy pronto vas a poder leer en grupo, comentar y decidir el rumbo de las historias. Gratis, como todo lo demás.</p>
-    <div class="feats">
-      <div class="feat"><b>Clubes de lectura</b><span>Lee un libro con otros al mismo ritmo y comenten cada capítulo.</span></div>
-      <div class="feat"><b>Tú decides la historia</b><span>Vota qué pasa después en las historias de creadores. Un voto por persona, nunca pagado.</span></div>
-      <div class="feat"><b>Comentarios en la viñeta</b><span>Comenta un párrafo o una viñeta exacta, sin spoilers del resto.</span></div>
-      <div class="feat"><b>Retos y concursos</b><span>Retos de lectura y concursos mensuales para creadores latinos.</span></div>
-    </div></div></div>`;
+    <section class="opina">${dibujo('tucuento')}<div><h2>Comenta lo que lees</h2><p>Al final de cada capítulo del catálogo puedes dejar tu comentario y leer los de los demás. No tienes que registrarte.</p>
+      <a href="${leyendo ? '#/obra/' + esc(leyendo.obra) : '#/explorar'}"><button>${leyendo ? 'Seguir con ' + esc(leyendo.titulo) : 'Buscar qué leer'}</button></a></div></section>
+  </div>`;
   pintarVotos();
 }
 
