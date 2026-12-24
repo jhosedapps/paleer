@@ -95,5 +95,7 @@
  "sabueso-baskerville": {"animos": ["misterio", "miedo", "aventura"]},
  "viaje-al-centro-de-la-tierra": {"animos": ["aventura", "sonar", "misterio"]},
  "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]},
- "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]}
+ "colmillo-blanco": {"animos": ["aventura", "pensar", "amor"]},
+ "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]},
+ "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]}
 }

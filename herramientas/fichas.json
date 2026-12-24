@@ -95,5 +95,7 @@
  "sabueso-baskerville": {"frase": {"t": "Durante unos momentos me quedé sin aliento, sin poder creer lo que oía.", "cap": 11}, "similares": ["banda-de-lunares", "dracula", "arsene-lupin"]},
  "viaje-al-centro-de-la-tierra": {"frase": {"t": "—La ciencia, muchacho, está hecha de errores, pero de errores que es bueno cometer, porque llevan poco a poco a la verdad.", "cap": 30}, "similares": ["isla-del-tesoro", "el-anacronopete", "frankenstein"]},
  "colmillo-blanco": {"frase": {"t": "Era el principio del fin para Colmillo Blanco: el fin de la vieja vida y del reino del odio. Amanecía una vida nueva, incomprensiblemente más hermosa.", "cap": 19}, "similares": ["libro-de-la-selva", "anaconda", "isla-del-tesoro"]},
- "colmillo-blanco": {"frase": {"t": "Era el principio del fin para Colmillo Blanco: el fin de la vieja vida y del reino del odio. Amanecía una vida nueva, incomprensiblemente más hermosa.", "cap": 19}, "similares": ["libro-de-la-selva", "anaconda", "isla-del-tesoro"]}
+ "colmillo-blanco": {"frase": {"t": "Era el principio del fin para Colmillo Blanco: el fin de la vieja vida y del reino del odio. Amanecía una vida nueva, incomprensiblemente más hermosa.", "cap": 19}, "similares": ["libro-de-la-selva", "anaconda", "isla-del-tesoro"]},
+ "dorian-gray": {"frase": {"t": "—No, Harry. El alma es una realidad terrible. Se la puede comprar, y vender, y cambiar. Se la puede envenenar, o hacer perfecta.", "cap": 19}, "similares": ["doctor-jekyll", "carmilla", "frankenstein"]},
+ "dorian-gray": {"frase": {"t": "—No, Harry. El alma es una realidad terrible. Se la puede comprar, y vender, y cambiar. Se la puede envenenar, o hacer perfecta.", "cap": 19}, "similares": ["doctor-jekyll", "carmilla", "frankenstein"]}
 }

@@ -43,6 +43,8 @@ LIBROS = {   # id: (título, autor); original usado
     'viaje-al-centro-de-la-tierra': ('Viaje al centro de la Tierra', 'Julio Verne'),
     # Project Gutenberg 910, en inglés.
     'colmillo-blanco': ('Colmillo Blanco', 'Jack London'),
+    # Project Gutenberg 174, en inglés.
+    'dorian-gray': ('El retrato de Dorian Gray', 'Oscar Wilde'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
