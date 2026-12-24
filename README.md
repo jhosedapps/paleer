@@ -39,6 +39,8 @@ En Explorar (`js/queleer.js`), la persona elige cuánto tiempo tiene y qué quie
 
 Cada obra tiene su página fija en `obra/<id>/`, con resumen, comienzo del texto y botón para leer, y todas salen en `catalogo/` y `sitemap.xml`. **Cada vez que cambie `data/catalogo.json`**, escribe el resumen de la obra nueva en `herramientas/resumenes.json` y corre `python3 herramientas/paginas.py`. No edites esos HTML a mano. Van solo en la web, no en la app de Android.
 
+Ese mismo comando arma la copia pequeña de las portadas nuevas (`data/portadas/mini/`, con `herramientas/miniaturas.py`). Las tarjetas y listas usan esa, con `mini()` de `js/util.js`, para que la app abra rápido con datos lentos. Si falta, sale la grande.
+
 Para probar en tu computador: `python3 -m http.server` en esta carpeta y abre http://localhost:8000
 
 ## Reglas del proyecto

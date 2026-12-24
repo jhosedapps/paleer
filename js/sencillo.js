@@ -3,14 +3,14 @@
    Aquí están Inicio, los estantes, Mis libros, Perfil y la ayuda. La ficha, el buscador y los lectores son los de siempre:
    lo que sobra se esconde en app.css, bajo «Modo sencillo».
    Reglas: una cosa por renglón, botones con palabras (no solo íconos) y nada importante escondido en un gesto. */
-import { $$, esc, plural, openModal, closeModal, TERMINOS, PRIVACIDAD } from './util.js';
+import { $$, esc, plural, openModal, closeModal, TERMINOS, PRIVACIDAD, mini } from './util.js';
 import { icono } from './iconos.js';
 import { PANDILLA, dibujo, dueno, recomendados } from './pandilla.js';
 import { aj, guardar, cambiarLetra } from './ajustes.js';
 import * as stats from './stats.js';
 
 const ESTANTES = ['tucuento', 'anteojo', 'topoema', 'anonimono', 'leechuza'];
-const filaObra = (c, o) => `<a class="sfila" href="#/obra/${esc(o.id)}"><img src="${esc(o.portada)}" alt="" loading="lazy" width="76" height="114"><span><b>${esc(o.titulo)}</b><small>${esc(o.autor)}</small><small>${c.dur(o).slice(3)}</small></span>${icono('siguiente')}</a>`;
+const filaObra = (c, o) => `<a class="sfila" href="#/obra/${esc(o.id)}"><img src="${esc(mini(o.portada))}" alt="" loading="lazy" width="76" height="114"><span><b>${esc(o.titulo)}</b><small>${esc(o.autor)}</small><small>${c.dur(o).slice(3)}</small></span>${icono('siguiente')}</a>`;
 const filaItem = (c, it) => `<button class="sfila" data-abre="${esc(it.id)}"><i class="scv"><img data-cv="${esc(it.id)}" alt="" hidden><span class="ph">${esc(it.titulo[0] || '')}</span></i><span><b>${esc(it.titulo)}</b><small>${esc(c.progreso(it).txt)}</small></span>${icono('siguiente')}</button>`;
 function conectar(view, c) {
   $$('[data-abre]', view).forEach(b => b.onclick = () => c.abrirItem(c.items.find(i => i.id === b.dataset.abre)));

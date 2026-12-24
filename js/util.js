@@ -12,6 +12,15 @@ export function toast(m) {
   clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3200);
 }
 
+/* Las portadas del catálogo tienen una copia pequeña para tarjetas y listas (las arma herramientas/miniaturas.py).
+   Si a una obra le falta la suya, se muestra la grande. */
+const MINI = 'data/portadas/mini/';
+export const mini = u => /^data\/portadas\/[^/]+\.jpg$/.test(u || '') ? u.replace('data/portadas/', MINI).replace(/jpg$/, 'webp') : u;
+document.addEventListener('error', e => {
+  const im = e.target, u = im.tagName === 'IMG' && im.getAttribute('src');
+  if (u && u.startsWith(MINI)) im.src = u.replace(MINI, 'data/portadas/').replace(/webp$/, 'jpg');
+}, true);
+
 export const TERMINOS = 'https://beltec.me/paleer/terminos.html', PRIVACIDAD = 'https://beltec.me/paleer/privacidad.html';
 
 export const store = {

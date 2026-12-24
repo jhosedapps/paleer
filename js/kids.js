@@ -7,7 +7,7 @@
    - No se envía ningún dato: este archivo no importa nube.js, ads.js ni stats.js. Lo leído queda en este dispositivo
      y no cuenta para la racha, las insignias ni Tu cielo.
    - Para salir se pregunta el año de nacimiento, sin decir qué edad sirve. No se guarda. */
-import { esc, store, toast, openModal, closeModal } from './util.js';
+import { esc, store, toast, openModal, closeModal, mini } from './util.js';
 import { icono } from './iconos.js';
 import { dibujo, PANDILLA } from './pandilla.js';
 import { bajarPagina } from './bajar.js';
@@ -98,7 +98,7 @@ const hecho = si => si ? `<i class="kok" role="img" aria-label="Leído">${icono(
 const abrir = o => o.caps.length > 1 ? `#/kids/ver/${o.id}` : `#/kids/leer/${o.id}/0`;
 function estante(g, os) {
   const l = leidos();
-  return `<div class="kest pjc-${g}">${os.filter(o => o.quien === g).map(o => `<a class="kob" href="${abrir(o)}"><span class="kdib${o.comic ? ' foto' : ''}">${o.comic ? `<img src="${esc(o.cat.portada)}" alt="">` : icono(o.ico)}${hecho(o.caps.every((_, n) => l.includes(clave(o, n))))}</span><b>${esc(o.t)}</b></a>`).join('')}</div>`;
+  return `<div class="kest pjc-${g}">${os.filter(o => o.quien === g).map(o => `<a class="kob" href="${abrir(o)}"><span class="kdib${o.comic ? ' foto' : ''}">${o.comic ? `<img src="${esc(mini(o.cat.portada))}" alt="">` : icono(o.ico)}${hecho(o.caps.every((_, n) => l.includes(clave(o, n))))}</span><b>${esc(o.t)}</b></a>`).join('')}</div>`;
 }
 const estantePeques = () => `<div class="kest pjc-leechuza">${peques.map(o => `<a class="kob" href="#/kids/cuento/${o.id}"><span class="kdib foto"><img src="data/cuentos/${o.id}.svg" alt="">${hecho(leidos().includes('cuento:' + o.id))}</span><b>${esc(o.t)}</b></a>`).join('')}</div>`;
 const corto = t => t.replace(/^(Episodio )?\d+[.:]\s*/, '');

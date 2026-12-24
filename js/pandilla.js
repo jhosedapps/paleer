@@ -2,7 +2,7 @@
    Los dibujos son data/pandilla/<id>.svg y se ponen como fondo (.pj en app.css), no como <img>: así los lectores no los
    confunden con las páginas del cómic o las imágenes del libro. Los gestos de Leechuza salen de herramientas/pandilla.mjs.
    Reglas: nunca encima del texto mientras se lee, frases cortas en español neutro, y nadie regaña ni presiona. */
-import { store, esc } from './util.js';
+import { store, esc, mini } from './util.js';
 import * as stats from './stats.js';
 
 const tiene = (o, ...l) => (o.generos || []).some(g => l.includes(g));
@@ -135,7 +135,7 @@ export function recomendados(obras, abierta, dia = Math.floor(Date.now() / 864e5
   }).filter(Boolean);
 }
 export const tarjetaReco = r => `<a class="pjreco pjc-${r.id}" href="#/obra/${esc(r.o.id)}">${dibujo(r.id)}<div><span><b>${PANDILLA[r.id].nombre}</b>${esc(r.frase)}</span>
-  <div><img src="${esc(r.o.portada)}" alt="" loading="lazy" width="52" height="78"><p><b>${esc(r.o.titulo)}</b><small>${esc(r.o.autor)}</small></p></div></div></a>`;
+  <div><img src="${esc(mini(r.o.portada))}" alt="" loading="lazy" width="52" height="78"><p><b>${esc(r.o.titulo)}</b><small>${esc(r.o.autor)}</small></p></div></div></a>`;
 
 /* Bienvenida: las tres obras para cada respuesta */
 export function tresPara(id, obras) {

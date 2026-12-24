@@ -19,6 +19,44 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preload" href="fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<!-- Todo el código de la app de una vez: sin esto el navegador lo descubre por tandas y tarda más en abrir. Si agregas un archivo que se importa al abrir, súmalo aquí y en sw.js -->
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/tts-nativo.js">
+<link rel="modulepreload" href="js/db.js">
+<link rel="modulepreload" href="js/ajustes.js">
+<link rel="modulepreload" href="js/importar.js">
+<link rel="modulepreload" href="js/manga.js">
+<link rel="modulepreload" href="js/ocr.js">
+<link rel="modulepreload" href="js/traducir.js">
+<link rel="modulepreload" href="js/traducir-web.js">
+<link rel="modulepreload" href="js/comentarios.js">
+<link rel="modulepreload" href="js/nube.js">
+<link rel="modulepreload" href="js/pandilla.js">
+<link rel="modulepreload" href="js/stats.js">
+<link rel="modulepreload" href="js/bloqueados.js">
+<link rel="modulepreload" href="js/iconos.js">
+<link rel="modulepreload" href="js/lecturas.js">
+<link rel="modulepreload" href="js/ads.js">
+<link rel="modulepreload" href="js/fundadores.js">
+<link rel="modulepreload" href="js/venta.js">
+<link rel="modulepreload" href="js/bajar.js">
+<link rel="modulepreload" href="js/libro.js">
+<link rel="modulepreload" href="js/dicc.js">
+<link rel="modulepreload" href="js/recuerdo.js">
+<link rel="modulepreload" href="js/antibloqueo.js">
+<link rel="modulepreload" href="js/buscar.js">
+<link rel="modulepreload" href="js/copia.js">
+<link rel="modulepreload" href="js/historias.js">
+<link rel="modulepreload" href="js/escrito.js">
+<link rel="modulepreload" href="js/cielo.js">
+<link rel="modulepreload" href="js/figuras.js">
+<link rel="modulepreload" href="js/companero.js">
+<link rel="modulepreload" href="js/queleer.js">
+<link rel="modulepreload" href="js/kids.js">
+<link rel="modulepreload" href="js/sencillo.js">
+<link rel="modulepreload" href="js/escribir.js">
+<link rel="modulepreload" href="js/revisar.js">
 </head>
 <body>
 <header class="top" id="top">
@@ -45,7 +83,6 @@
   <div class="ui t">
     <button id="rClose" aria-label="Cerrar lector"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></svg><span class="ssen">Salir</span></button>
     <div class="rt"><b id="rTitle"></b><small id="rCh"></small></div>
-    <button id="rAsBook" hidden>Abrir como libro</button>
     <button id="rTr" aria-label="Traducir esta página">Traducir</button>
     <button id="rLang" hidden>English</button>
     <button id="rFull" aria-label="Pantalla completa"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
@@ -56,7 +93,7 @@
     <span id="rNum"></span>
     <button id="rNext">Cap. ›</button>
     <div class="senpag"><button id="sAnt">Atrás</button><button id="sSig" class="pri">Siguiente</button></div>
-    <div class="row2"><button id="rMode"></button><button id="rDir"></button><button id="rFil"></button></div>
+    <div class="row2"><button id="rMode"></button><button id="rDir"></button><button id="rFil"></button><button id="rAsBook" hidden>Abrir como libro</button></div>
   </div>
 </div>
 
