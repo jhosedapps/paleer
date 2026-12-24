@@ -30,6 +30,17 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) acumu
 export function capituloLeido() { S.caps++; const m = hoy().slice(0, 7); S.capsMes = S.capsMes || {}; S.capsMes[m] = (S.capsMes[m] || 0) + 1; save(); }
 export function terminado(id) { if (!S.terminados.includes(id)) { S.terminados.push(id); const c = enCielo(id); c.ok = 1; c.fin = hoy(); save(); } }
 
+/* Velocidad de lectura de esta persona, en palabras por minuto: la usa el lector para decir cuántos minutos quedan.
+   S.ritmo: palabras (p) y segundos (s) medidos. Arranca en 230 y se acerca a la suya a medida que lee; lo de hace mucho
+   pesa cada vez menos, y un tramo imposible (pasó de largo o dejó el libro abierto) no cuenta. */
+const PPM = 230, BASE = 1500, MEMORIA = 20000;
+export const ritmo = () => { const { p = 0, s = 0 } = S.ritmo || {}; return (p + BASE) / (s / 60 + BASE / PPM); };
+export function sumarRitmo(p, s) {
+  const v = p / (s / 60); if (!(v >= 60 && v <= 700)) return;
+  const r = S.ritmo || { p: 0, s: 0 }, k = Math.min(1, MEMORIA / (r.p + p));
+  S.ritmo = { p: Math.round((r.p + p) * k), s: Math.round((r.s + s) * k) }; save();
+}
+
 /* Tu cielo (js/cielo.js): lo leído de cada obra, aparte de la biblioteca para que no se apague si se elimina la obra.
    l: capítulos leídos · ok: terminada · fin: día en que se terminó (falta si fue antes de que existiera Tu cielo) · v: estrellas que la persona ya vio prenderse.
    S.secretas: constelaciones secretas descubiertas y su fecha. */
@@ -138,6 +149,7 @@ const DIA = /^\d{4}-\d\d-\d\d$/, MES = /^\d{4}-\d\d$/;
 const num = (v, max) => Number.isFinite(v) && v > 0 ? Math.min(max, Math.round(v)) : 0;
 const mapa = (o, clave, valor) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => clave.test(k) && k !== '__proto__').map(([k, v]) => [k, valor(v)]).filter(([, v]) => v));
 const fecha = v => DIA.test(v) ? v : '';
+const limpiarRitmo = r => { const p = num(r?.p, MEMORIA), s = num(r?.s, MEMORIA), v = p / (s / 60); return v >= 60 && v <= 700 ? { p, s } : null; };
 /* Deja pasar solo lo conocido: el archivo de la copia pudo dañarse o venir de otra persona */
 export function limpiar(x) {
   const t = v => typeof v === 'string' ? v.slice(0, 300) : '';
@@ -145,6 +157,7 @@ export function limpiar(x) {
     dias: mapa(x?.dias, DIA, v => num(v, 86400)), capsMes: mapa(x?.capsMes, MES, v => num(v, 1e6)), caps: num(x?.caps, 1e6),
     obras: mapa(x?.obras, /^.{1,120}$/, o => o && typeof o === 'object' && { id: t(o.id), titulo: t(o.titulo), autor: t(o.autor), tipo: o.tipo === 'comic' ? 'comic' : 'libro', origen: o.origen === 'catalogo' ? 'catalogo' : 'propio', seg: num(o.seg, 1e9), primero: fecha(o.primero), ultimo: fecha(o.ultimo) }),
     terminados: Array.isArray(x?.terminados) ? x.terminados.filter(i => typeof i === 'string').map(t) : [],
+    ritmo: limpiarRitmo(x?.ritmo),
     compa: /^\w{1,20}$/.test(x?.compa) ? x.compa : '',
     insignias: mapa(x?.insignias, /^\w{1,30}$/, fecha), secretas: mapa(x?.secretas, /^\w{1,30}$/, fecha),
     cielo: mapa(x?.cielo, /^.{1,120}$/, c => c && typeof c === 'object' && { l: num(c.l, 1e5), ...(c.ok && { ok: 1 }), ...(fecha(c.fin) && { fin: c.fin }), ...(num(c.v, 27) && { v: num(c.v, 27) }) })
@@ -160,6 +173,7 @@ export function unir(c) {
   for (const [k, o] of Object.entries(c.obras)) S.obras[k] = juntarObra(S.obras[k], o);
   S.terminados = [...new Set([...S.terminados, ...c.terminados])];
   S.compa = S.compa || c.compa;
+  if (c.ritmo && c.ritmo.p > (S.ritmo?.p || 0)) S.ritmo = c.ritmo;
   S.insignias = S.insignias || {};
   for (const [k, f] of Object.entries(c.insignias)) S.insignias[k] = menor(S.insignias[k], f);
   S.cielo = S.cielo || {}; S.secretas = S.secretas || {};

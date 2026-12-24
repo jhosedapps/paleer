@@ -1,5 +1,5 @@
 /* Copia de seguridad del progreso, en un archivo que guarda la propia persona (sin cuentas ni servidores).
-   Lleva: estadísticas, rachas, insignias, el código de Fundador, por dónde iba cada obra, marcadores, subrayados, notas, ajustes, obras guardadas para después y personas bloqueadas.
+   Lleva: estadísticas, velocidad de lectura, rachas, insignias, el código de Fundador, por dónde iba cada obra, marcadores, subrayados, notas, ajustes, obras guardadas para después y personas bloqueadas.
    También las novelas que la persona está escribiendo y las claves de sus historias (js/historias.js).
    No lleva los archivos propios (pesan mucho) ni la cuenta anónima de comentarios (js/nube.js), que es una clave.
    Recuperar siempre SUMA a lo que ya hay: nunca borra ni pisa lo más reciente. */

@@ -262,16 +262,33 @@ function bloqueActual() {
   for (const el of tx.children) { if (!el.dataset.i) continue; if (el.getBoundingClientRect().bottom > top) { cur = +el.dataset.i; break; } }
   return cur;
 }
+/* A qué velocidad lee cada quien (stats.ritmo), para que los minutos que quedan sean los suyos. Cada tramo de unas 150
+   palabras es una medida; los saltos, volver atrás, la voz y la pantalla apagada empiezan de nuevo. */
+let tramo = null;
+function medirRitmo() {
+  const fin = tx.querySelector('[data-fin]'), n = B.it.caps[B.ch].n || 0;
+  if (!n || !fin || B.it.prueba || voz.activo || document.hidden) { tramo = null; return; }
+  const x = pag() ? paginaActual() * pw : sc.scrollTop, largo = pag() ? sc.scrollLeft + fin.getBoundingClientRect().left - sc.getBoundingClientRect().left : fin.offsetTop;
+  const pal = Math.min(1, x / Math.max(1, largo)) * n, t = Date.now(), pantalla = pag() ? pw : sc.clientHeight, ya = tramo;
+  const nuevo = () => { tramo = { ch: B.ch, id: B.it.id, pal, x, largo, t }; };
+  // `largo` cambia con la letra, los márgenes o el giro de la pantalla
+  if (!ya || ya.ch !== B.ch || ya.id !== B.it.id || Math.abs(largo - ya.largo) > 40 || x < ya.x - 4 || x - ya.x > pantalla * 1.3) { nuevo(); return; }
+  ya.x = x;
+  if (pal - ya.pal < 150 && t - ya.t < 60000) return;
+  stats.sumarRitmo(pal - ya.pal, (t - ya.t) / 1000); nuevo();
+}
+document.addEventListener('visibilitychange', () => { tramo = null; if (!document.hidden && !bk.hidden) medirRitmo(); });
 function actualizarPos() {
-  const it = B.it, total = totalPal(it);
+  medirRitmo();
+  const it = B.it, total = totalPal(it), ppm = stats.ritmo();
   const antes = it.caps.slice(0, B.ch).reduce((a, c) => a + (c.n || 1), 0);
   const frac = pag() ? (paginas() > 1 ? paginaActual() / (paginas() - 1) : 1)
     : sc.scrollHeight > sc.clientHeight ? Math.min(1, sc.scrollTop / (sc.scrollHeight - sc.clientHeight)) : 1;
   $('#bFino').style.width = Math.round(frac * 100) + '%';
-  const capMin = Math.round((it.caps[B.ch].n || 0) * (1 - frac) / 230);
+  const capMin = Math.round((it.caps[B.ch].n || 0) * (1 - frac) / ppm);
   const pct = Math.min(100, Math.round((antes + frac * (it.caps[B.ch].n || 1)) / total * 100));
   $('#bProg').style.width = pct + '%';
-  const restan = Math.max(0, Math.round((total - antes - frac * (it.caps[B.ch].n || 1)) / 230));
+  const restan = Math.max(0, Math.round((total - antes - frac * (it.caps[B.ch].n || 1)) / ppm));
   $('#bPos').textContent = `${pct}% del libro${capMin >= 1 ? ` · quedan ${capMin} min del capítulo` : restan ? ` · ${restan < 60 ? restan + ' min' : Math.round(restan / 60) + ' h'} en total` : ''}`
     + (pag() ? ` · pág. ${paginaActual() + 1} de ${paginas()}` : '');
   it.pct = pct;

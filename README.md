@@ -35,6 +35,10 @@ En la ficha de cada obra. No salen en el modo sencillo ni en Kids.
 - **Compartir**: manda el enlace de `obra/<id>/`, que muestra la portada en WhatsApp y redes. Las obras de creadores no tienen esa página y van con el enlace de la app.
 - **Quitar**: solo si la obra está en la biblioteca. Borra la descarga, el avance, los marcadores y las notas, y antes dice cuáles hay. La racha, las insignias y Tu cielo no cambian.
 
+## El lector de libros
+
+- **Minutos que quedan:** `stats.ritmo()` da la velocidad de esa persona. `medirRitmo()` (en `js/libro.js`) la aprende mientras lee: arranca en 230 palabras por minuto y no cuenta los saltos, la voz ni el libro abierto sin leer. Queda en el dispositivo y va en la copia de seguridad.
+
 ## Compartir como imagen
 
 Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como imagen vertical para historias y TikTok (`js/compartir.js`). Se dibuja en el dispositivo y no se envía nada.
