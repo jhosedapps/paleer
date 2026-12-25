@@ -2,7 +2,7 @@
    Solo obras del catálogo que arma Pa'leer: ni archivos propios (pueden tener dueño) ni obras de creadores (su acuerdo no
    da ese permiso). Todo se dibuja en el dispositivo y no se envía nada.
    La viñeta va entera y sin retocar, y siempre con obra, autor, licencia y la dirección donde están los créditos completos. */
-import { esc, store, toast, openSheet, closeSheet } from './util.js';
+import { esc, store, toast, openSheet, closeSheet, openModal, closeModal } from './util.js';
 import { icono } from './iconos.js';
 import { dueno } from './pandilla.js';
 
@@ -18,6 +18,20 @@ const FONDOS = {
   papel: { nombre: 'Papel', tinta: '#2b2433', suave: '#6d6377', acento: '#6a48f0', muestra: '#f5eedf' },
   portada: { nombre: 'Portada', tinta: '#ffffff', suave: '#d8d4e2', acento: '#c9bbff', muestra: '' },
 };
+
+/* Compartir un enlace con el menú del celular; si no hay menú, se copia. conTexto: al copiar va también el texto. */
+export async function compartirEnlace({ title, text, url, menu, conTexto }) {
+  const d = { title, text, url }, copia = conTexto ? `${text} ${url}` : url;
+  try {
+    if (NATIVO) { await window.Capacitor.Plugins.Share.share({ ...d, dialogTitle: menu }); return; }
+    if (navigator.share) { await navigator.share(d); return; }
+  } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; } // si el menú falla, se copia
+  try { await navigator.clipboard.writeText(copia); toast(conTexto ? 'Copiado para compartir' : 'Enlace copiado'); }
+  catch {
+    const m = openModal(`<h2>${esc(menu)}</h2><p class="meta">Copia esto:</p><input readonly value="${esc(copia)}" style="width:100%" aria-label="Para compartir"><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="pri" data-ok>Listo</button></div>`);
+    m.querySelector('input').onfocus = e => e.target.select(); m.querySelector('[data-ok]').onclick = closeModal;
+  }
+}
 
 /* ---------- qué se puede compartir ---------- */
 let catalogo = null;

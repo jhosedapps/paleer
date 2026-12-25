@@ -18,11 +18,15 @@ import { bloqueados, desbloquear } from './bloqueados.js';
 import * as guard from './guardadas.js';
 import { fundador, activar, nombres } from './fundadores.js';
 import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
-import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, tresPara, asomar, esconder, conocer, callados } from './pandilla.js';
+import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, asomar, esconder, conocer, callados } from './pandilla.js';
 import { saludar, tarjetaCompanero, precargar as precargarGestos } from './companero.js';
 import { seccionQueLeer, conectarQueLeer } from './queleer.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { mandar as mandarLecturas } from './lecturas.js';
+import { vDescubrir } from './descubrir.js';
+import * as misterio from './misterio.js';
+import * as personaje from './personaje.js';
+import { compartirEnlace } from './compartir.js';
 import { enKids, entrarKids, guardia, vKids } from './kids.js';
 import * as sen from './sencillo.js';
 import * as historias from './historias.js';
@@ -176,7 +180,8 @@ async function vExplorar() {
     </div><img class="hcov" loading="lazy" src="${esc(dest.portada)}" alt=""></div></section>
   <div class="wrap">
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
-    <button class="kentra" data-kids>${dibujo('tucuento')}<span><b>Pa'leer Kids</b><small>Cuentos y cómics de 3 a 12 años. Sin anuncios ni comentarios.</small></span>${icono('siguiente')}</button>
+    <div class="puertas"><a class="puerta" href="#/descubrir">${icono('cartas')}<span><b>Descubrir</b><small>Desliza y encuentra tu próxima lectura</small></span></a>
+      <button class="puerta kentra" data-kids>${dibujo('tucuento')}<span><b>Kids</b><small>Cuentos y cómics de 3 a 12 años</small></span></button></div>
     ${seccionQueLeer(obras)}
     ${callados() ? '' : fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
@@ -311,16 +316,8 @@ async function vObra(id) {
 
 const botonGuardar = id => { const si = guard.guardada(id); return `<button data-guardar aria-pressed="${si}">${icono('guardar')} ${si ? 'Guardada' : 'Guardar'}</button>`; };
 /* El enlace de una obra: las del catálogo tienen su página fija, con portada al compartirla; las de creadores abren la ficha */
-async function compartirObra(o) {
-  const url = 'https://leer.beltec.me/' + (o.origen === 'creador' ? '#/obra/' : 'obra/') + encodeURIComponent(o.id) + (o.origen === 'creador' ? '' : '/');
-  const d = { title: o.titulo, text: `Lee gratis «${o.titulo}», de ${o.autor}, en Pa'leer`, url };
-  try {
-    if (WEB) { await window.Capacitor.Plugins.Share.share({ ...d, dialogTitle: 'Compartir obra' }); return; }
-    if (navigator.share) { await navigator.share(d); return; }
-  } catch (e) { if (e?.name === 'AbortError' || /cancel/i.test(e?.message || '')) return; } // si el menú falla, se copia
-  try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); }
-  catch { const m = openModal(`<h2>Compartir obra</h2><p class="meta">Copia este enlace:</p><input readonly value="${esc(url)}" style="width:100%" aria-label="Enlace de la obra"><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="pri" data-ok>Listo</button></div>`); m.querySelector('input').onfocus = e => e.target.select(); m.querySelector('[data-ok]').onclick = closeModal; }
-}
+const compartirObra = o => compartirEnlace({ title: o.titulo, text: `Lee gratis «${o.titulo}», de ${o.autor}, en Pa'leer`, menu: 'Compartir obra',
+  url: 'https://leer.beltec.me/' + (o.origen === 'creador' ? '#/obra/' : 'obra/') + encodeURIComponent(o.id) + (o.origen === 'creador' ? '' : '/') });
 /* Quitar una obra del catálogo de Mi biblioteca. Dice exactamente qué se borra; la racha, las insignias y Tu cielo se guardan aparte. */
 async function quitarObra(it, o) {
   const notas = it.tipo === 'libro' ? (await DB.notas(it.id)).length : 0, marcas = it.marks?.length || 0;
@@ -701,11 +698,19 @@ async function pintarVotos() {
     };
   } catch { sec.innerHTML = ''; }
 }
+/* Los juegos, juntos en una sola tarjeta */
+function tarjetaJuegos() {
+  const yo = personaje.miPersonaje();
+  return `<section class="juegos"><h2>Juegos</h2>
+    <a href="#/misterio"><i>${icono('lupa')}</i><span><b>El libro misterioso</b><small>${misterio.estado()}</small></span>${icono('siguiente')}</a>
+    <a href="#/personaje"><i>${icono('mascara')}</i><span><b>¿Qué personaje eres?</b><small>${yo ? `Eres ${esc(yo.n)}` : 'Cuatro preguntas y un libro para ti'}</small></span>${icono('siguiente')}</a></section>`;
+}
 function vComunidad() {
   const rs = stats.retos(), hechos = rs.filter(r => r.hecho).length;
   const mes = MESES[new Date().getMonth()], leyendo = items.find(i => i.obra && progreso(i).leyendo);
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Comunidad</h1></div>
+    ${tarjetaJuegos()}
     <section class="votos" id="votos"></section>
     <section class="retos"><div class="sh"><h2>Retos de ${mes}</h2><small class="meta">${hechos} de ${rs.length} logrados</small></div>
       <p class="meta" style="margin-top:-4px">Se cuentan solo en este dispositivo, sin cuenta. Cada mes empiezan de nuevo.</p>
@@ -962,7 +967,7 @@ function creditos() {
     <p><b>Cómics:</b> Pepper&Carrot, de David Revoy (<a href="https://www.peppercarrot.com" target="_blank" rel="noopener">peppercarrot.com</a>), licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Traducción al español de la comunidad de Pepper&Carrot (nombres en la ficha del cómic). Mini Fantasy Theater, también de David Revoy, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Pesadillas de queso (<i>Dreams of the Rarebit Fiend</i>), de Winsor McCay (1905), y Krazy Kat, de George Herriman (1922), dominio público, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Korosuke, de Sanpei Yoshimoto, dominio público, digitalizado por la Biblioteca Nacional de la Dieta de Japón, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Wuffle, de Piti Yindee, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" target="_blank" rel="noopener">CC0 1.0</a>, también con traducción y rotulado de Pa'leer hechos con ayuda de IA. Superfluo, de Gee (<a href="https://grisebouille.net/en/serie/superfluous" target="_blank" rel="noopener">grisebouille.net</a>), licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, con traducción y rotulado de Pa'leer hechos con ayuda de IA y compartidos con la misma licencia. El modelo de Pickman, de Kim Holm a partir del cuento de H. P. Lovecraft (<a href="https://archive.org/details/PickmansModel" target="_blank" rel="noopener">archive.org</a>), licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, con traducción y rotulado de Pa'leer hechos con ayuda de IA. Imágenes adaptadas para el celular.</p>
     <p><b>Portadas:</b> pinturas e ilustraciones de dominio público tomadas de Wikimedia Commons y Project Gutenberg. El crédito de cada una está en la ficha de su obra.</p>
     <p><b>Diccionario:</b> definiciones del Wikcionario en español, de sus autores, con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0</a>, extraídas con reader.dict. Lista de frecuencias: FrequencyWords (OpenSubtitles 2018), CC BY-SA 4.0. El archivo del diccionario se comparte con la misma licencia.</p>
-    <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata (SIL Open Font License). El mapa de Tu cielo sale de Natural Earth (dominio público).</p>
+    <p><b>Programas libres:</b> foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT), Tesseract.js (Apache 2.0), traductor Bergamot y modelo inglés-español de Firefox Translations de Mozilla (MPL 2.0, <a href="https://github.com/browsermt/bergamot-translator" target="_blank" rel="noopener">código fuente</a>), fuentes Outfit y Literata, y la letra para dislexia, hecha a partir de la de Abbie Gonzalez (SIL Open Font License). El mapa de Tu cielo sale de Natural Earth (dominio público).</p>
     <p class="meta">Pa'leer no aloja ni enlaza contenido con derechos de autor sin permiso. Los archivos que abres en Mi biblioteca son tuyos y se quedan en tu dispositivo.</p></div>
     <div class="row" style="justify-content:flex-end"><button class="pri" data-ok>Cerrar</button></div>`);
   m.querySelector('[data-ok]').onclick = closeModal;
@@ -971,7 +976,7 @@ function creditos() {
 
 /* ---------- Guía y ayuda ---------- */
 /* «¿Quién va a leer?»: acomoda la app para un niño (Kids), para uno mismo o con todo más grande (js/sencillo.js).
-   `inicio`: es la bienvenida, y a quien lee normal le sigue la pregunta de qué le gusta. En Perfil solo cambia el modo. */
+   `inicio`: es la bienvenida, y a quien lee normal le sigue «¿Qué personaje eres?». En Perfil solo cambia el modo. */
 /* Versión de los términos y la privacidad. Al subirla, quien ya usaba la app ve un aviso corto una sola vez.
    2: quién es el responsable y lo que guarda «Contar un problema».
    3: en Kids el año se pregunta al entrar, no al salir. */
@@ -1000,24 +1005,13 @@ function vestirModo() {
   for (const [t, normal, facil] of [['explorar', 'Explorar', 'Inicio'], ['biblioteca', 'Mi biblioteca', 'Mis libros']]) $(`#tabs [data-tab="${t}"] span`).textContent = s ? facil : normal;
 }
 vestirModo();
-/* La segunda pregunta de la bienvenida: la pandilla muestra tres obras según lo que le gusta. */
+/* Lo que sigue en la bienvenida: «¿Qué personaje eres?» (js/personaje.js), que termina en un libro para empezar */
 function bienvenida() {
   if (!catalogo.obras.length) { ayuda(); return; }
-  const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Qué te gusta leer?</h2><p>Aquí todo se lee gratis. Elige y te muestro tres.</p>
-    <div class="bvop">${IDS.map(id => `<button data-g="${id}" class="pjc-${id}">${dibujo(id)}<span>${PANDILLA[id].gusto}</span></button>`).join('')}<button data-g="">${icono('estrella')}<span>Una sorpresa</span></button></div>
-    <div class="row bvpie"><button class="ghost" data-mios>Tengo mis archivos</button><button class="ghost" data-x>Saltar</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
-  b.querySelector('[data-x]').onclick = closeModal;
-  b.querySelector('[data-mios]').onclick = () => { closeModal(); location.hash = '#/biblioteca'; };
-  b.querySelector('.bvop').onclick = e => { const g = e.target.closest('[data-g]'); if (g) tresObras(g.dataset.g); };
-}
-function tresObras(id) {
-  if (id) store.set('gusto', id);
-  const quien = id || 'leechuza', obras = id ? tresPara(id, catalogo.obras) : IDS.map(x => tresPara(x, catalogo.obras)).sort(() => Math.random() - .5).slice(0, 3).map(l => l[Math.floor(Math.random() * l.length)]);
-  const b = openModal(`<div class="bv">${dibujo(quien, { vivo: true })}<h2 tabindex="-1" autofocus>${id === 'leechuza' || !id ? 'Mira lo que te guardé' : `${PANDILLA[id].nombre} tiene tres para ti`}</h2><p>Toca la que más te llame.</p>
-    <div class="bvob">${obras.map(o => `<a href="#/obra/${esc(o.id)}"><img src="${esc(mini(o.portada))}" alt=""><b>${esc(o.titulo)}</b><small>${dur(o).slice(3)}</small></a>`).join('')}</div>
-    <div class="row bvpie"><button class="ghost" data-otra>Elegir otra cosa</button><button data-x>Ver todo</button></div></div>`, { cls: 'bvbox', onClose: () => store.set('tour', 1) });
-  b.querySelector('[data-otra]').onclick = bienvenida;
-  b.querySelector('[data-x]').onclick = () => { closeModal(); location.hash = '#/explorar'; if (id) render(); };
+  const b = openModal('<div></div>', { cls: 'bvbox', onClose: () => store.set('tour', 1) }).firstChild; // el diálogo se reutiliza: los toques, en una caja propia
+  b.addEventListener('click', e => { const x = e.target.closest('[data-x],[data-mios]'); if (x) { closeModal(); location.hash = x.dataset.x ?? '#/biblioteca'; } });
+  personaje.jugar(b, catalogo, { pie: p => p === 'final' ? '<button data-x="#/explorar">Ver todo</button>' : '<button class="ghost" data-mios>Tengo mis archivos</button><button class="ghost" data-x="#/explorar">Saltar</button>' });
+  b.querySelector('h2').focus();
 }
 function ayuda() {
   if (sencillo()) { sen.ayuda(); return; }
@@ -1073,10 +1067,10 @@ async function render() {
   const [, arg, ...mas] = location.hash.replace(/^#\/?/, '').split('/');
   if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
-  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
+  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', personaje: 'comunidad', misterio: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
-  document.body.classList.toggle('encielo', ruta === 'cielo');
+  document.body.classList.toggle('encielo', ruta === 'cielo' || ruta === 'descubrir');
   enRuta(ruta === 'catalogo' ? 'explorar' : ruta || 'explorar'); // el catálogo completo es parte de Explorar
   if (ruta === 'leer' && arg) { // #/leer/<obra> sigue donde iba; #/leer/<obra>/<n> abre ese capítulo
     const id = leerUrl(arg), o = obra(id), ch = /^\d+$/.test(mas[0]) && +mas[0] < (o?.episodios?.length ?? o?.capitulos) ? +mas[0] : undefined;
@@ -1087,6 +1081,9 @@ async function render() {
   else if (ruta === 'item') await vItem(leerUrl(arg));
   else if (ruta === 'biblioteca') await vBiblioteca();
   else if (ruta === 'comunidad') vComunidad();
+  else if (ruta === 'descubrir' && catalogo.obras.length) vDescubrir(view, catalogo, { dur, compartir: compartirObra, abierta: o => items.some(i => i.id === 'cat-' + o.id), guardada: si => toast(si ? 'Guardada. La encuentras en Mi biblioteca' : 'Ya no está guardada') });
+  else if (ruta === 'misterio' && catalogo.obras.length) await misterio.vMisterio(view, catalogo, { arg, avisar: avisarInsignias });
+  else if (ruta === 'personaje' && catalogo.obras.length) personaje.vPersonaje(view, catalogo);
   else if (ruta === 'perfil') vPerfil();
   else if (ruta === 'cielo') arg === 'todo' ? vCieloTodo(view, catalogo) : await vCielo(view, catalogo, leerUrl(arg));
   else if (ruta === 'kids') await vKids(view, catalogo, [arg, ...mas]);
@@ -1123,8 +1120,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
     history.replaceState(null, '', propios().length && !sencillo() ? '#/biblioteca' : '#/explorar');
   }
-  // quien llega directo a leer (desde Google) no ve la bienvenida encima del lector: sale en la próxima visita
-  const directo = location.hash.startsWith('#/leer/');
+  // quien llega directo a leer (desde Google) o a jugar (con el enlace de alguien) no ve la bienvenida encima: sale en la próxima visita
+  const directo = /^#\/(leer|personaje|misterio|descubrir)(\/|$)/.test(location.hash);
   await render();
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);

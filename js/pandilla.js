@@ -13,7 +13,7 @@ const tiene = (o, ...l) => (o.generos || []).some(g => l.includes(g));
    Sirven para cualquier obra: no cuentan la trama ni opinan de lo que pasó, porque el capítulo pudo ser triste o duro. */
 export const PANDILLA = {
   leechuza: {
-    nombre: 'Leechuza', gusto: 'Terror y escalofríos', lee: 'terror', picks: ['cuentos-poe-terror', 'dracula', 'llamada-de-cthulhu'],
+    nombre: 'Leechuza', gusto: 'Terror y escalofríos', lee: 'terror',
     cap: ['Otra estrella en tu cielo. Qué linda se ve.', 'Qué buen momento para leer.', 'Me gusta leer contigo.', 'La luna y yo te guardamos el lugar.', 'Un capítulo más, una luz más.', 'Yo también me quedé con los ojos bien abiertos.', 'Aquí me quedo, por si quieres compañía.', 'Shh. Escucha qué tranquilo quedó todo.'],
     fin: ['Llegaste hasta el final. Tu cielo brilla más.', 'Qué viaje tan bonito hicimos.', 'Esta historia ya vive en tu cielo.', 'La voy a recordar cada noche.'],
     asoma: ['Tu cielo se ve más lindo.', 'Toca aquí y te lo muestro.', 'Así brilla más la noche.', 'Yo cuido que siga brillando.'],
@@ -25,7 +25,7 @@ export const PANDILLA = {
     amigo: [['Ya reconozco tu manera de pasar las páginas.', 'Te guardé la rama más cómoda.', 'Cuando lees tú, la noche se siente tibia.'], ['Le puse tu nombre a una estrella. Es la que parpadea.', 'Las otras lechuzas ya me preguntan por ti.', 'Contigo ni la oscuridad asusta.'], ['Si algún día me quedo dormida, cuéntame tú el final.', 'De todas las ventanas con luz, la tuya es mi favorita.', 'Mi cielo era más chiquito antes de conocerte.']]
   },
   anteojo: {
-    nombre: 'Anteojo', gusto: 'Novelas y clásicos', lee: 'novelas y clásicos', picks: ['isla-del-tesoro', 'don-quijote', 'romeo-y-julieta'],
+    nombre: 'Anteojo', gusto: 'Novelas y clásicos', lee: 'novelas y clásicos',
     cap: ['¡Excelente capítulo! ¿Alguien ha visto mis gafas?', 'Iba a decir algo muy sabio, pero lo olvidé.', 'Tomé nota de todo. ¿Dónde dejé la nota?', 'Cada capítulo deja algo para pensar.', 'Lo leí tres veces. Dos fueron por accidente.', 'Mmm, interesante. Muy interesante.', 'Tanto pensar me dio hambre.', 'Los buenos libros se leen sin prisa.'],
     fin: ['¡Un clásico completo! Esto merece un aplauso.', 'Lo terminaste. Yo todavía busco mis gafas.', 'Un libro más en la memoria. Espero no perderlo.', 'Hoy sabemos algo que ayer no.'],
     reco: ['Un clásico que se deja querer.', 'Lo tengo subrayado casi entero.', 'Lo leí hace años. O fue ayer.', 'Para leer sin prisa.'],
@@ -36,7 +36,7 @@ export const PANDILLA = {
     amigo: [['Tu nombre sí me lo aprendí. A la primera.', 'Contigo entiendo mejor los capítulos.', 'Te presto mi lápiz. Si lo encuentro.'], ['Le conté a mi abuelo que lees conmigo. Se emocionó.', 'Ya no busco las gafas. Te pregunto a ti.', 'Escribí algo sobre ti en el margen.'], ['Se me olvida todo, menos leer contigo.', 'El mejor capítulo es el que leemos juntos.', 'De todos mis libros, el tuyo es el que quiero leer.']]
   },
   tucuento: {
-    nombre: 'Tucuento', gusto: 'Cuentos cortos', lee: 'cuentos', picks: ['cuentos-de-la-selva', 'cuentos-perrault', 'liga-de-los-pelirrojos'],
+    nombre: 'Tucuento', gusto: 'Cuentos cortos', lee: 'cuentos',
     cap: ['¡Y eso no es nada! Espera a que veas lo que sigue.', '¡Otro más para la mochila!', '¡Este lo cuento yo en voz alta!', '¡Qué bien se lee contigo!', '¡Me quedé con ganas de más!', '¡Mi mochila ya casi no cierra!', '¡Uno más y afino la voz!', '¡Vamos volando!'],
     fin: ['¡Lo terminaste! Este va directo a mi mochila.', '¡Final! Ahora te toca contarlo a ti.', '¡Bravo! Ya tienes algo nuevo que contar.', '¡Completo! ¿Cuál abrimos después?'],
     reco: ['¡Este lo cuento siempre!', '¡Pruébalo en voz alta!', '¡Lo llevo en la mochila!', '¡Tiene mucho que contar!'],
@@ -47,7 +47,7 @@ export const PANDILLA = {
     amigo: [['¡Te guardé un puesto en primera fila!', '¡Ya sé qué voz te gusta más!', '¡Tu risa sale en mis cuentos!'], ['¡Inventé un cuento y tú eres quien salva el día!', '¡En la selva ya todos saben quién eres!', '¡Te dejo cargar la mochila un rato!'], ['¡La mitad de mis cuentos ya son tuyos!', '¡Contigo hasta las comas suenan bien!', '¡Había una vez dos amigos que leían. Somos nosotros!']]
   },
   topoema: {
-    nombre: 'Topoema', gusto: 'Poesía', lee: 'poesía', picks: ['romancero-gitano', 'silva-poesias', 'azul'],
+    nombre: 'Topoema', gusto: 'Poesía', lee: 'poesía',
     cap: ['Suspiro... qué bonito estuvo eso.', 'Hay palabras que abrigan como una bufanda.', 'Me quedé pensando en un verso.', 'Leer despacio también es un arte.', 'Se me empañaron los ojos. Es la bufanda, seguro.', 'Qué bien suenan las palabras juntas.', 'Déjame suspirar un momento.', 'Guardé una línea cerca del corazón.'],
     fin: ['Se acabó, y ya lo extraño.', 'Suspiro largo. Muy largo.', 'Hay finales que se quedan contigo.', 'Lo guardo aquí, junto al corazón.'],
     reco: ['Me hizo suspirar dos veces.', 'Léelo despacio.', 'Hay un verso aquí que es para ti.', 'Para un ratito tranquilo.'],
@@ -58,7 +58,7 @@ export const PANDILLA = {
     amigo: [['Te tejí un pedacito de bufanda.', 'Ya sé qué silencios te gustan.', 'Tu nombre rima con algo bonito. Lo estoy buscando.'], ['Encontré la rima. Es un secreto por ahora.', 'Guardo tus lecturas donde guardo las flores.', 'La bufanda alcanza para dos.'], ['Eres mi verso favorito.', 'Cavé un túnel hasta tu estante, por si te extraño.', 'Hay amistades que son un poema largo.']]
   },
   anonimono: {
-    nombre: 'Anónimono', gusto: 'Cómics y manga', lee: 'cómics y manga', picks: ['pepper-carrot', 'korosuke', 'wuffle'],
+    nombre: 'Anónimono', gusto: 'Cómics y manga', lee: 'cómics y manga',
     cap: ['Yo ya sé qué pasa después. Pero no diré nada.', 'Dejé una pista por ahí. ¿La viste?', 'Nadie me vio leer este capítulo. Nadie.', 'Interesante... muy interesante.', 'Mi capa y yo aprobamos este capítulo.', 'Tengo una teoría. Es secreta.', 'Yo no estuve aquí. Tú tampoco.', 'Los detalles, siempre los detalles.'],
     fin: ['Caso cerrado. Por ahora.', 'Yo sabía el final. Desde el principio.', 'Terminaste. Tu secreto está a salvo conmigo.', 'Misión cumplida. Desaparezco.'],
     reco: ['No le digas a nadie que te lo dije.', 'Fíjate bien en los detalles.', 'Encontré esto. No preguntes dónde.', 'Es un secreto a voces.'],
@@ -136,12 +136,6 @@ export function recomendados(obras, abierta, dia = Math.floor(Date.now() / 864e5
 }
 export const tarjetaReco = r => `<a class="pjreco pjc-${r.id}" href="#/obra/${esc(r.o.id)}">${dibujo(r.id)}<div><span><b>${PANDILLA[r.id].nombre}</b>${esc(r.frase)}</span>
   <div><img src="${esc(mini(r.o.portada))}" alt="" loading="lazy" width="52" height="78"><p><b>${esc(r.o.titulo)}</b><small>${esc(r.o.autor)}</small></p></div></div></a>`;
-
-/* Bienvenida: las tres obras para cada respuesta */
-export function tresPara(id, obras) {
-  const l = PANDILLA[id].picks.map(x => obras.find(o => o.id === x)).filter(Boolean);
-  return [...l, ...obras.filter(o => dueno(o) === id && !l.includes(o))].slice(0, 3);
-}
 
 /* Uno de ellos se asoma un momento, fuera del lector, y se va solo */
 let quitar = 0;

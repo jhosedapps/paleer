@@ -30,6 +30,17 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) acumu
 export function capituloLeido() { S.caps++; const m = hoy().slice(0, 7); S.capsMes = S.capsMes || {}; S.capsMes[m] = (S.capsMes[m] || 0) + 1; save(); }
 export function terminado(id) { if (!S.terminados.includes(id)) { S.terminados.push(id); const c = enCielo(id); c.ok = 1; c.fin = hoy(); save(); } }
 
+/* Velocidad de lectura de esta persona, en palabras por minuto: la usa el lector para decir cuántos minutos quedan.
+   S.ritmo: palabras (p) y segundos (s) medidos. Arranca en 230 y se acerca a la suya a medida que lee; lo de hace mucho
+   pesa cada vez menos, y un tramo imposible (pasó de largo o dejó el libro abierto) no cuenta. */
+const PPM = 230, BASE = 1500, MEMORIA = 20000;
+export const ritmo = () => { const { p = 0, s = 0 } = S.ritmo || {}; return (p + BASE) / (s / 60 + BASE / PPM); };
+export function sumarRitmo(p, s) {
+  const v = p / (s / 60); if (!(v >= 60 && v <= 700)) return;
+  const r = S.ritmo || { p: 0, s: 0 }, k = Math.min(1, MEMORIA / (r.p + p));
+  S.ritmo = { p: Math.round((r.p + p) * k), s: Math.round((r.s + s) * k) }; save();
+}
+
 /* Tu cielo (js/cielo.js): lo leído de cada obra, aparte de la biblioteca para que no se apague si se elimina la obra.
    l: capítulos leídos · ok: terminada · fin: día en que se terminó (falta si fue antes de que existiera Tu cielo) · v: estrellas que la persona ya vio prenderse.
    S.secretas: constelaciones secretas descubiertas y su fecha. */
@@ -100,7 +111,7 @@ export function retos() {
 
 /* Insignias: también en el dispositivo. Una vez ganadas no se pierden (S.insignias guarda la fecha). */
 export function insignias() {
-  const obras = Object.values(S.obras).filter(o => o.seg >= 60), { mejor } = rachas();
+  const obras = Object.values(S.obras).filter(o => o.seg >= 60), { mejor } = rachas(), mis = rachaMisterio();
   const total = Object.values(S.dias).reduce((a, s) => a + s, 0), fin = S.terminados.length;
   const latinas = obras.map(o => paises[o.id]).filter(Boolean);
   const comics = obras.filter(o => o.tipo === 'comic' && o.origen === 'catalogo').length;
@@ -121,7 +132,9 @@ export function insignias() {
     { id: 'obras5', ico: 'biblioteca', t: 'Curioso', d: 'Lee 5 obras distintas', v: obras.length, meta: 5 },
     { id: 'latam1', ico: 'mundo', t: 'Explorador latino', d: 'Lee un clásico latinoamericano', v: latinas.length, meta: 1 },
     { id: 'latam5', ico: 'mundo', t: 'Vuelta a Latinoamérica', d: 'Lee clásicos de 5 países latinos', v: new Set(latinas).size, meta: 5 },
-    { id: 'comic3', ico: 'paleta', t: 'Fan del cómic', d: 'Lee 3 cómics libres', v: comics, meta: 3 }
+    { id: 'comic3', ico: 'paleta', t: 'Fan del cómic', d: 'Lee 3 cómics libres', v: comics, meta: 3 },
+    { id: 'olfato', ico: 'lupa', t: 'Buen olfato', d: 'Adivina un libro misterioso', v: mis.total, meta: 1 },
+    { id: 'detective', ico: 'lupa', t: 'Detective', d: 'Adivina el libro misterioso 7 días seguidos', v: mis.mejor, meta: 7 }
   ].map(b => { const fecha = S.insignias?.[b.id]; return { ...b, fecha, hecho: !!fecha || b.v >= b.meta, v: Math.min(b.v, b.meta) }; });
 }
 /* Guarda las recién ganadas y las devuelve para avisar. La primera vez no avisa: son logros de antes. */
@@ -133,11 +146,25 @@ export function insigniasNuevas() {
 
 /* ---------- Copia de seguridad (js/copia.js) ---------- */
 export const datos = () => S;
+/* El libro misterioso (js/misterio.js). S.misterio: día → o: el libro · i: lo que intentó ('' es pedir pista) · ok: lo adivinó · h: lo jugó ese mismo día */
+export const misterio = () => S.misterio || {};
+export function guardarMisterio(dia, j) { (S.misterio = S.misterio || {})[dia] = j; save(); }
+export function rachaMisterio() { // solo cuentan los que adivinó el mismo día; si hoy no ha jugado, sigue viva
+  const bien = k => { const j = S.misterio?.[k]; return !!(j?.ok && j.h); }, d = new Date(); d.setHours(12);
+  let racha = 0, mejor = 0, n = 0, espera = '';
+  if (!bien(hoy(d)) && !(S.misterio?.[hoy(d)]?.i.length >= 6)) d.setDate(d.getDate() - 1);
+  while (bien(hoy(d))) { racha++; d.setDate(d.getDate() - 1); }
+  for (const k of Object.keys(S.misterio || {}).filter(bien).sort()) { n = k === espera ? n + 1 : 1; mejor = Math.max(mejor, n); const s = new Date(k + 'T12:00'); s.setDate(s.getDate() + 1); espera = hoy(s); }
+  return { racha, mejor, total: Object.values(S.misterio || {}).filter(j => j.ok).length };
+}
+export function guardarPersonaje(id) { S.personaje = id; save(); } // «¿Qué personaje eres?» (js/personaje.js)
 export function elegirCompanero(id) { S.compa = id; save(); } // el personaje que acompaña (js/companero.js)
 const DIA = /^\d{4}-\d\d-\d\d$/, MES = /^\d{4}-\d\d$/;
 const num = (v, max) => Number.isFinite(v) && v > 0 ? Math.min(max, Math.round(v)) : 0;
 const mapa = (o, clave, valor) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => clave.test(k) && k !== '__proto__').map(([k, v]) => [k, valor(v)]).filter(([, v]) => v));
 const fecha = v => DIA.test(v) ? v : '';
+const limpiarRitmo = r => { const p = num(r?.p, MEMORIA), s = num(r?.s, MEMORIA), v = p / (s / 60); return v >= 60 && v <= 700 ? { p, s } : null; };
+const limpiarMisterio = j => { const i = Array.isArray(j?.i) ? j.i.slice(0, 6).map(v => /^[\w-]{1,60}$/.test(v) ? v : '') : [], o = /^[\w-]{1,60}$/.test(j?.o) ? j.o : ''; return i.length && o ? { o, i, ...(i.includes(o) && { ok: 1 }), ...(j.h && { h: 1 }) } : null; };
 /* Deja pasar solo lo conocido: el archivo de la copia pudo dañarse o venir de otra persona */
 export function limpiar(x) {
   const t = v => typeof v === 'string' ? v.slice(0, 300) : '';
@@ -145,6 +172,7 @@ export function limpiar(x) {
     dias: mapa(x?.dias, DIA, v => num(v, 86400)), capsMes: mapa(x?.capsMes, MES, v => num(v, 1e6)), caps: num(x?.caps, 1e6),
     obras: mapa(x?.obras, /^.{1,120}$/, o => o && typeof o === 'object' && { id: t(o.id), titulo: t(o.titulo), autor: t(o.autor), tipo: o.tipo === 'comic' ? 'comic' : 'libro', origen: o.origen === 'catalogo' ? 'catalogo' : 'propio', seg: num(o.seg, 1e9), primero: fecha(o.primero), ultimo: fecha(o.ultimo) }),
     terminados: Array.isArray(x?.terminados) ? x.terminados.filter(i => typeof i === 'string').map(t) : [],
+    personaje: /^\w{1,20}$/.test(x?.personaje) ? x.personaje : '', misterio: mapa(x?.misterio, DIA, limpiarMisterio), ritmo: limpiarRitmo(x?.ritmo),
     compa: /^\w{1,20}$/.test(x?.compa) ? x.compa : '',
     insignias: mapa(x?.insignias, /^\w{1,30}$/, fecha), secretas: mapa(x?.secretas, /^\w{1,30}$/, fecha),
     cielo: mapa(x?.cielo, /^.{1,120}$/, c => c && typeof c === 'object' && { l: num(c.l, 1e5), ...(c.ok && { ok: 1 }), ...(fecha(c.fin) && { fin: c.fin }), ...(num(c.v, 27) && { v: num(c.v, 27) }) })
@@ -159,7 +187,10 @@ export function unir(c) {
   max(S.dias, c.dias); S.capsMes = max(S.capsMes || {}, c.capsMes); S.caps = Math.max(S.caps, c.caps);
   for (const [k, o] of Object.entries(c.obras)) S.obras[k] = juntarObra(S.obras[k], o);
   S.terminados = [...new Set([...S.terminados, ...c.terminados])];
-  S.compa = S.compa || c.compa;
+  S.compa = S.compa || c.compa; S.personaje = S.personaje || c.personaje;
+  S.misterio = S.misterio || {};
+  for (const [k, j] of Object.entries(c.misterio)) if (!S.misterio[k]?.ok && (j.ok || j.i.length > (S.misterio[k]?.i.length || 0))) S.misterio[k] = j;
+  if (c.ritmo && c.ritmo.p > (S.ritmo?.p || 0)) S.ritmo = c.ritmo;
   S.insignias = S.insignias || {};
   for (const [k, f] of Object.entries(c.insignias)) S.insignias[k] = menor(S.insignias[k], f);
   S.cielo = S.cielo || {}; S.secretas = S.secretas || {};

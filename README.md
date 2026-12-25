@@ -27,6 +27,13 @@ Además del resumen, la ficha muestra cómo empieza la obra, tres parecidas y lo
 - Los comentarios solo se leen ahí; se escriben al terminar cada capítulo. Los que hablan de un capítulo que la persona no ha leído salen tapados. En los archivos propios no hay comentarios.
 - Cada comentario ajeno tiene «Reportar» y «Bloquear». Bloquear (`js/bloqueados.js`) esconde todo lo de esa cuenta en este dispositivo; la lista no sale de él, salvo en la copia de seguridad, y se deshace en Perfil → «Personas bloqueadas».
 
+## Juegos
+
+En una sola tarjeta, arriba en Comunidad. No salen en Kids ni en el modo sencillo.
+
+- **El libro misterioso** (`js/misterio.js`, `#/misterio`): un libro por día, el mismo para todos, con seis pistas. Se pueden jugar los seis días anteriores, pero no suman racha. Las palabras se escogen a mano en `herramientas/misterio.json` y `python3 herramientas/misterio.py` arma `data/misterio.json`. **Al sumar un libro, agrégale sus cinco palabras**: que no delaten el final.
+- **¿Qué personaje eres?** (`js/personaje.js`, `#/personaje`): cuatro preguntas y uno de doce personajes de los clásicos, con su libro. También es la pregunta de la bienvenida. Los textos no dicen si quien juega es hombre o mujer ni cuentan qué pasa en el libro. Si cambias una respuesta, revisa que los doce sigan saliendo.
+
 ## Guardar, compartir y quitar
 
 En la ficha de cada obra. No salen en el modo sencillo ni en Kids.
@@ -34,6 +41,12 @@ En la ficha de cada obra. No salen en el modo sencillo ni en Kids.
 - **Guardar** (`js/guardadas.js`): la obra queda en Mi biblioteca, en «Para leer después», hasta que se empieza. Es solo una lista en el dispositivo (va en la copia de seguridad) y no descarga nada.
 - **Compartir**: manda el enlace de `obra/<id>/`, que muestra la portada en WhatsApp y redes. Las obras de creadores no tienen esa página y van con el enlace de la app.
 - **Quitar**: solo si la obra está en la biblioteca. Borra la descarga, el avance, los marcadores y las notas, y antes dice cuáles hay. La racha, las insignias y Tu cielo no cambian.
+
+## El lector de libros
+
+- **Minutos que quedan:** `stats.ritmo()` da la velocidad de esa persona. `medirRitmo()` (en `js/libro.js`) la aprende mientras lee: arranca en 230 palabras por minuto y no cuenta los saltos, la voz ni el libro abierto sin leer. Queda en el dispositivo y va en la copia de seguridad.
+- **Letra para dislexia:** en Aa. Es OpenDyslexic (licencia OFL) con la «ó» arreglada, que traía la tilde corrida. Como está cambiada no puede llevar ese nombre: se llama «Paleer Dislexia» y se arma con `herramientas/letra-dislexia.py`.
+- **Regla de lectura** (`js/regla.js`): también en Aa. Deja encendida la línea que se lee; se mueve con los botones, las flechas o tocando otra línea. Se esconde mientras suena la voz, y con ella la hoja no se dobla al pasar.
 
 ## Compartir como imagen
 
@@ -47,6 +60,10 @@ Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como 
 ## Filas de Explorar
 
 `FILAS`, en `js/main.js`. Cada una muestra 10 obras que cambian cada día y ninguna obra sale en dos filas el mismo día. «Ver todas» abre la fila completa (`#/catalogo/<clave>`) y `#/catalogo` es la lista entera por género. Una obra nueva entra sola en su fila por su región y su tipo.
+
+## Descubrir
+
+Una obra por pantalla con su primera frase, para pasar deslizando (`js/descubrir.js`, `#/descubrir`). Entra desde Explorar, al lado de Kids. Usa la `frase` de cada ficha; los cómics salen con portada y sinopsis. El orden cambia cada día y no hay banners.
 
 ## ¿Qué leemos hoy?
 
