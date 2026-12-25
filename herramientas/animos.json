@@ -100,5 +100,6 @@
  "dorian-gray": {"animos": ["miedo", "pensar", "misterio"]},
  "zaratustra": {"animos": ["pensar", "sonar"]},
  "fantasma-de-la-opera": {"animos": ["misterio", "miedo", "amor"]},
- "walden": {"animos": ["calma", "pensar"]}
+ "walden": {"animos": ["calma", "pensar"]},
+ "ante-los-barbaros": {"animos": ["pensar"]}
 }

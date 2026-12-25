@@ -16,7 +16,7 @@ Se sirve tal cual desde GitHub Pages.
 - `data/catalogo.json` lista de obras · `data/libros/` textos · `data/portadas/` portadas SVG
 - `data/diccionario-es.json` diccionario (Wikcionario, CC BY-SA 4.0)
 - `vendor/` librerías fijadas: foliate-js (MIT), PDF.js (Apache 2.0), JSZip (MIT)
-- `herramientas/` scripts para regenerar los clásicos desde Project Gutenberg y Wikisource (`convertir.py`, `wikisource.py`; `filosofia.py` para Platón, Séneca y Gracián) y sumarlos al catálogo con su portada (`agregar.py`, con las fichas en `clasicos.json`)
+- `herramientas/` scripts para regenerar los clásicos desde Project Gutenberg y Wikisource (`convertir.py`, `wikisource.py`; `filosofia.py` para Platón, Séneca y Gracián; `traducir_clasicos.py` para las traducciones propias y para lo copiado de libros escaneados, en `transcripciones/`) y sumarlos al catálogo con su portada (`agregar.py`, con las fichas en `clasicos.json`)
 
 ## La ficha de cada obra
 
