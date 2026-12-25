@@ -1,9 +1,10 @@
 """Arma data/libros/<id>.json con las traducciones propias de herramientas/traducciones/<id>.txt.
 Son traducciones de Pa'leer hechas con IA directamente del original, sin usar otras traducciones. En el texto,
 «# » abre capítulo, cada línea es un párrafo del original y « ¶ » lo divide en español; un «<h3>» queda como subtítulo.
+Los que ya estaban en español y se copiaron de un libro escaneado están en herramientas/transcripciones/, con el mismo formato.
 Si se corrige algo ya publicado, subir `edicion` en clasicos.json.
 Uso: python3 herramientas/traducir_clasicos.py [id ...]   (desde la raíz del repo; sin id los arma todos)"""
-import json, sys
+import json, os, sys
 
 LIBROS = {   # id: (título, autor); original usado
     'doctor-jekyll': ('El extraño caso del doctor Jekyll y el señor Hyde', 'Robert Louis Stevenson'),   # Project Gutenberg 43
@@ -51,10 +52,14 @@ LIBROS = {   # id: (título, autor); original usado
     'fantasma-de-la-opera': ('El fantasma de la ópera', 'Gaston Leroux'),
     # Project Gutenberg 205, en inglés, sin «Civil Disobedience».
     'walden': ('Walden', 'Henry David Thoreau'),
+    # Transcripción: archive.org antelosbrbaros00varg (Barcelona, Ramón Palacio Viso, 1930), prefacio del mismo autor incluido.
+    # Texto completo. Se corrigieron erratas de imprenta y la tilde de «fué», «vió» y parecidas; la puntuación es la suya.
+    'ante-los-barbaros': ('Ante los bárbaros', 'José María Vargas Vila'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
-    for linea in open(f'herramientas/traducciones/{k}.txt', encoding='utf-8').read().split('\n'):
+    texto = next(f for c in ('traducciones', 'transcripciones') if os.path.exists(f := f'herramientas/{c}/{k}.txt'))
+    for linea in open(texto, encoding='utf-8').read().split('\n'):
         if linea.startswith('# '): caps.append({'t': linea[2:], 'h': ''})
         elif linea: caps[-1]['h'] += ''.join(p if p.startswith('<h3>') else f'<p>{p}</p>' for p in linea.split(' ¶ '))
     libro = {'id': k, 'titulo': LIBROS[k][0], 'autor': LIBROS[k][1], 'capitulos': caps}
