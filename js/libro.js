@@ -13,7 +13,6 @@ import * as lecturas from './lecturas.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
 import { compartible, compartirFrase, textoDeRango } from './compartir.js';
-import { hayAmbiente, abrirAmbiente, bajarAmbiente } from './ambiente.js';
 import { crearRegla } from './regla.js';
 import { hayRecuerdo, tocaRecordar, abrirRecuerdo } from './recuerdo.js';
 
@@ -531,13 +530,11 @@ $('#bMas').onclick = () => {
   const box = openSheet(`<h3>${esc(B.it.titulo)}</h3><ul class="list bmenu">
     ${hayRecuerdo(B.it, pos) ? `<li><button data-m="recuerdo">${icono('recordar')} ¿En qué iba?</button></li>` : ''}
     <li><button data-m="indice">${icono('indice')} Índice, marcadores y notas</button></li>
-    ${hayAmbiente ? `<li><button data-m="ambiente">${icono('sonido')} Ambiente<small>Lluvia, bosque o fuego</small></button></li>` : ''}
     <li><button data-m="fondo">${fondo()}</button></li>
     <li><button data-m="problema">${icono('aviso')} Contar un problema</button></li></ul>`);
   box.onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'indice') panel();
-    else if (b.dataset.m === 'ambiente') abrirAmbiente();
     else if (b.dataset.m === 'problema') { closeSheet(); contarProblema(leyendo(B.it, B.it.caps[pos.ch]?.t || `capítulo ${pos.ch + 1}`, `capítulo ${pos.ch + 1}, párrafo ${pos.p + 1}`)); }
     else if (b.dataset.m === 'recuerdo') abrirRecuerdo(B.it, { pos }).then(ok => ok || toast('Todavía no hay nada que recordar.'));
     else { // sigue abierto, para ver cada fondo detrás
@@ -663,7 +660,7 @@ const voz = {
 };
 $('#bOir').onclick = () => { voz.activo ? voz.parar() : voz.empezar(); };
 function pintarOir() { // el botón de la barra y el del modo sencillo
-  bajarAmbiente(voz.activo); regla.luego(); if (voz.activo) regla.pintar();
+  regla.luego(); if (voz.activo) regla.pintar();
   const b = $('#bOir'), t = voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta';
   b.classList.toggle('on', voz.activo); b.title = t; b.setAttribute('aria-label', t);
   $('#bSen [data-s="oir"]').innerHTML = `${icono(voz.activo ? 'pausa' : 'voz')} ${voz.activo ? 'Parar' : 'Escuchar'}`;
