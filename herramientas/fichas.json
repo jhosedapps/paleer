@@ -97,5 +97,6 @@
 "zaratustra": {"frase": {"t": "Cuando Zaratustra tenía treinta años dejó su tierra y el lago de su tierra y se fue a las montañas. Allí gozó de su espíritu y de su soledad, y en diez años no se cansó de ellos.", "cap": 0}, "similares": ["tao-te-ching", "el-hombre-mediocre", "manual-de-vida"]},
 "fantasma-de-la-opera": {"frase": {"t": "El fantasma de la Ópera existió. No fue, como se creyó durante mucho tiempo, una inspiración de artistas, una superstición de directores…", "cap": 0}, "similares": ["dracula", "doctor-jekyll", "arsene-lupin"]},
 "walden": {"frase": {"t": "No me propongo escribir una oda al desaliento, sino presumir con tantas ganas como el gallo que canta por la mañana, parado en su percha, aunque solo sea para despertar a mis vecinos.", "cap": 0}, "similares": ["manual-de-vida", "tao-te-ching", "colmillo-blanco"]},
-"ante-los-barbaros": {"frase": {"t": "Es un eco ya lejano...", "cap": 0}, "similares": ["ariel", "facundo", "zaratustra"]}
+"ante-los-barbaros": {"frase": {"t": "Es un eco ya lejano...", "cap": 0}, "similares": ["ariel", "facundo", "zaratustra"]},
+ "cumbres-borrascosas": {"frase": {"t": "1801. Acabo de volver de visitar a mi casero, el único vecino que me va a molestar.", "cap": 0}, "similares": ["frankenstein", "carmilla", "maria"]}
 }
