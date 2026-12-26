@@ -55,6 +55,8 @@ LIBROS = {   # id: (título, autor); original usado
     # Transcripción: archive.org antelosbrbaros00varg (Barcelona, Ramón Palacio Viso, 1930), prefacio del mismo autor incluido.
     # Texto completo. Se corrigieron erratas de imprenta y la tilde de «fué», «vió» y parecidas; la puntuación es la suya.
     'ante-los-barbaros': ('Ante los bárbaros', 'José María Vargas Vila'),
+    # Project Gutenberg 768, en inglés.
+    'cumbres-borrascosas': ('Cumbres borrascosas', 'Emily Brontë'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
