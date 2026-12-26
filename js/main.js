@@ -12,6 +12,7 @@ import { icono } from './iconos.js';
 import { revisar as revisarBloqueo } from './antibloqueo.js';
 import { buscar } from './buscar.js';
 import { botonVenta, avisoVenta } from './venta.js';
+import { botonTinto, invitarTinto } from './tinto.js';
 import * as copia from './copia.js';
 import { comentariosFicha } from './comentarios.js';
 import { bloqueados, desbloquear } from './bloqueados.js';
@@ -906,6 +907,7 @@ function vPerfil() {
     <div class="badges corta">${ins.map(b => `<div class="bdg ${b.hecho ? 'on' : ''}${cerca.has(b) ? '' : ' mas'}"><i>${icono(b.ico)}</i><b>${b.t}</b><small>${b.d}</small>${b.hecho ? '<em>Lograda</em>' : `<div class="pbar"><span style="width:${Math.round(b.v / b.meta * 100)}%"></span></div>${b.meta > 1 ? `<em>${b.fmt ? b.fmt(b.v) + ' de ' + b.fmt(b.meta) : b.v + ' de ' + b.meta}</em>` : ''}`}</div>`).join('')}</div>
     <button data-insignias class="todas">Ver las ${ins.length} insignias</button>` : ''}
     <button class="opinar" data-escribenos>${icono('comentario')}<span><b>Escríbenos</b><small>Cuéntanos si algo falló, o qué te gusta y qué quieres que agreguemos</small></span></button>
+    ${botonTinto()}
     <section class="setsec copia"><h3>Copia de seguridad</h3>
       <p>Guarda tu progreso en un archivo, para cambiar de celular o pasar de la web a la app.</p>
       <div class="row"><button class="pri" data-copia="guardar">${icono('descargar')} Guardar copia</button><button data-copia="recuperar">${icono('subir')} Recuperar copia</button></div>
@@ -928,6 +930,7 @@ function vPerfil() {
   $('#copiaF').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) recuperarCopia(f); };
   view.querySelector('[data-quien]').onclick = () => quienLee();
   view.querySelector('[data-escribenos]').onclick = escribenos;
+  view.querySelector('[data-tinto]')?.addEventListener('click', invitarTinto);
   view.querySelector('[data-creditos]').onclick = () => creditos();
   const vi = view.querySelector('[data-insignias]'); if (vi) vi.onclick = e => { view.querySelector('.badges').classList.remove('corta'); e.currentTarget.remove(); };
   view.querySelector('.links').onclick = async e => {
