@@ -1129,7 +1129,7 @@ async function render() {
   else if (ruta === 'kids') await vKids(view, catalogo, [arg, ...mas]);
   else if (ruta === 'estante' && catalogo.obras.length) sen.vEstante(view, paraSencillo(), arg);
   else if (ruta === 'escribir') await escribir.vEscribir(view, [arg, ...mas]);
-  else if (ruta === 'revisar') await revisar.vRevisar(view, [arg]);
+  else if (ruta === 'revisar') await revisar.vRevisar(view, [arg, ...mas]);
   else if (ruta === 'catalogo') vCatalogo(leerUrl(arg));
   else if (ruta === 'buscar') vBuscar(leerUrl(arg));
   else await vExplorar();

@@ -145,6 +145,16 @@ El botón está en Perfil (dentro de «Escríbenos»), en la ayuda, en el menú 
 - Sin internet, el aviso queda en el dispositivo y se envía solo cuando vuelve la señal.
 - Los resueltos se borran a los 90 días y todos al año.
 
+## Estudio de grabación
+
+En el panel, `#/revisar/estudio` (`js/estudio.js`, que solo se baja al abrirlo). Sirve para grabar los cuentos con voz propia, de a un pedazo: grabar, oír, repetir, borrar y guardar. Nada sale al público. La base y el espacio privado de los audios están en `herramientas/estudio.sql`.
+
+- Los guiones y las indicaciones de voz se escriben en `herramientas/estudio/guiones.txt`, y `python3 herramientas/estudio.py` arma `data/estudio.json`. El script revisa que se grabe lo mismo que dice la obra. **Si cambia el texto de un pedazo, cambia su id y toca grabarlo otra vez.**
+- Se graba sin los filtros del navegador y se guarda el original; la limpieza va después.
+- Lo que no se ha guardado queda en el dispositivo (IndexedDB `paleer-estudio`) y no entra en la copia de seguridad.
+- Los avisos miden volumen, ruido, velocidad y cortes (`medir` y `consejos`). No opinan de la actuación.
+- Ocupa cerca de 1,2 MB por minuto y cuenta en el espacio gratis del panel. En la app de Android no graba: falta el permiso del micrófono.
+
 ## Fundadores
 
 Quien ayuda a probar la app recibe un código. En Perfil, «Tengo un código de Fundador» activa la insignia y quita los anuncios para siempre (`js/fundadores.js`). No hay cuentas ni servidor.
