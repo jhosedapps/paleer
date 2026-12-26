@@ -18,7 +18,7 @@ export function invitarTinto() {
     <p class="meta">Pa'leer lo hace una sola persona, desde Colombia. Si te ha acompañado un rato, puedes invitarnos un tinto. Tú eliges cuánto.</p>
     <div class="apo-llave"><small>Llave Bre-B</small><b>${esc(LLAVE)}</b><button class="pri" data-copiar>Copiar llave</button></div>
     <ol class="tinto-pasos"><li>Copia la llave. Es un correo, pero funciona como llave.</li><li>Abre Nequi, Daviplata o la app de tu banco y busca Bre-B o «Enviar con llave».</li><li>Pega la llave y elige cuánto. Puede salirte el nombre de la persona que hace Pa'leer, en vez de Beltec Software.</li></ol>
-    <p class="meta apo-aviso">Es voluntario y no cambia nada en la app: leer es gratis para todos, invites o no. El envío lo hace tu banco; Pa'leer no ve ni guarda tus datos de pago. Si eres menor de edad, pregúntale antes a un adulto.</p>
+    <p class="meta apo-aviso">Es voluntario y no cambia nada en la app: leer es gratis para todos, invites o no. El envío lo hace tu banco: la app no ve ni guarda tus datos de pago. Si eres menor de edad, pregúntale antes a un adulto.</p>
     <div class="row" style="justify-content:flex-end"><button class="ghost" data-cerrar>Cerrar</button></div>`, { cls: 'apo' });
   m.querySelector('[data-cerrar]').onclick = closeModal;
   m.querySelector('[data-copiar]').onclick = async () => {
