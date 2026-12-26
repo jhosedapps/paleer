@@ -59,6 +59,10 @@ LIBROS = {   # id: (título, autor); original usado
     'cumbres-borrascosas': ('Cumbres borrascosas', 'Emily Brontë'),
     # Project Gutenberg 1342, en inglés.
     'orgullo-y-prejuicio': ('Orgullo y prejuicio', 'Jane Austen'),
+    # Aozora Bunko 92, 42, 179, 43015, 43017, 43016 y 60, en japonés.
+    'hilo-de-arana': ('El hilo de araña y otros cuentos', 'Ryunosuke Akutagawa'),
+    # Aozora Bunko 456, 473, 46605, 43752 y 470, en japonés.
+    'tren-nocturno': ('El tren nocturno de la Vía Láctea y otros cuentos', 'Kenji Miyazawa'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
