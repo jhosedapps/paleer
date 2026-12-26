@@ -119,8 +119,10 @@ const muestra = (o, i) => { const p = o.cat.episodios[i].paginas; return p[Math.
 async function vCuento(view, o, mio) {
   let c;
   try { c = await traer(`data/cuentos/${o.id}.json`); } catch {}
+  const g = await traer('data/voces.json').then(v => v.cuentos[o.id]).catch(() => null);
   if (mio !== turno) return;
   if (!c) { view.innerHTML = marco(sinRed(), { atras: '#/kids' }); conectar(view); return; }
+  const hayVoz = voz.ok || !!g; voz.grabada(g);
   const n = c.paginas.length, atras = peques.length > 1 ? '#/kids/peques' : '#/kids';
   let i = 0, oir = false, x0 = null; // i: 0 portada · 1..n pantallas · n + 1 final
   view.innerHTML = `<div class="kd kq"><a class="kbtn" href="${atras}" aria-label="Volver">${icono('atras')}</a>${botonSalir()}
@@ -131,15 +133,15 @@ async function vCuento(view, o, mio) {
     voz.parar();
     if (k <= n) { dib.innerHTML = k ? c.paginas[k - 1].d : c.portada; dib.className = 'kqd ' + (k < i ? 'vuelve' : 'pasa'); void dib.offsetWidth; dib.classList.add('ya'); }
     i = k; kd.classList.toggle('leyendo', i > 0 && i <= n); // «Volver a Pa'leer» se esconde entre pantallas: ahí un toque sin querer cortaría el cuento
-    if (!i) pie.innerHTML = `<h1>${esc(c.titulo)}</h1>${voz.ok ? `<button class="kleer pjc-tucuento" data-k="oir">${dibujo('tucuento')}<span>${icono('voz')}<b>Léemelo</b></span></button>` : ''}
-      <button class="kgr suave" data-k="ver">${voz.ok ? 'Leer sin voz' : 'Empezar'}</button>`;
+    if (!i) pie.innerHTML = `<h1>${esc(c.titulo)}</h1>${hayVoz ? `<button class="kleer pjc-tucuento" data-k="oir">${dibujo('tucuento')}<span>${icono('voz')}<b>Léemelo</b></span></button>` : ''}
+      <button class="kgr suave" data-k="ver">${hayVoz ? 'Leer sin voz' : 'Empezar'}</button>`;
     else if (i > n) {
       apuntar('cuento:' + o.id);
       pie.innerHTML = `<h2>¡Fin!</h2><button class="kgr" data-k="portada">${icono('otravez')} Otra vez</button><a class="kgr suave" href="${atras}">Elegir otro</a>`;
     } else {
       pie.innerHTML = `<div class="ktx"><p>${esc(c.paginas[i - 1].t)}</p></div>
-        <div class="kqb"><button class="kbtn" data-k="ant" aria-label="Pantalla anterior">${icono('atras')}</button>${voz.ok ? `<button class="kleer pjc-tucuento" data-k="voz" aria-pressed="false">${dibujo('tucuento')}<span>${icono('voz')}<b>Léeme</b></span></button>` : ''}<button class="kbtn sig" data-k="sig" aria-label="Pantalla siguiente">${icono('siguiente')}</button></div>`;
-      if (oir) voz.empezar(kd);
+        <div class="kqb"><button class="kbtn" data-k="ant" aria-label="Pantalla anterior">${icono('atras')}</button>${hayVoz ? `<button class="kleer pjc-tucuento" data-k="voz" aria-pressed="false">${dibujo('tucuento')}<span>${icono('voz')}<b>Léeme</b></span></button>` : ''}<button class="kbtn sig" data-k="sig" aria-label="Pantalla siguiente">${icono('siguiente')}</button></div>`;
+      if (oir) voz.empezar(kd, i - 1);
     }
   };
   // cada cuento tiene algo escondido que salta al tocarlo (las gafas, la cáscara, las letras): quien ya lo vio puede señalarlo
@@ -154,7 +156,7 @@ async function vCuento(view, o, mio) {
     if (Math.abs(dx) > 40) ir(i + (dx < 0 ? 1 : -1));
     else if (g) saltar(g);
     else if (i) ir(Math.min(i + 1, n + 1));
-    else { oir = voz.ok; ir(1); }
+    else { oir = hayVoz; ir(1); }
   };
   pie.onclick = e => {
     const k = e.target.closest('[data-k]')?.dataset.k;
@@ -162,7 +164,7 @@ async function vCuento(view, o, mio) {
     else if (k === 'ant') ir(i - 1);
     else if (k === 'sig') ir(i + 1);
     else if (k === 'portada') ir(0);
-    else if (k === 'voz') { oir = !voz.on; oir ? voz.empezar(kd) : voz.parar(); }
+    else if (k === 'voz') { oir = !voz.on; oir ? voz.empezar(kd, i - 1) : voz.parar(); }
     if (k) (pie.querySelector(`[data-k="${k}"]`) || pie.querySelector('.sig,button')).focus({ preventScroll: true });
   };
   ir(0);
@@ -170,6 +172,7 @@ async function vCuento(view, o, mio) {
 
 /* ---------- leer ---------- */
 async function vLeer(view, o, n, mio) {
+  voz.grabada(null);
   const [i, t] = o.caps[n], atras = o.caps.length > 1 ? `#/kids/ver/${o.id}` : `#/kids/${o.quien}`;
   let dentro;
   if (o.comic) {
@@ -291,8 +294,27 @@ function volver() { voz.parar(); marcar(false); location.replace('#/explorar'); 
    si no, queda resaltada la frase completa. */
 const voz = {
   on: false, tok: 0, ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
-  async empezar(kd) {
+  /* Algunos cuentos tienen una voz grabada (data/voces.json, la arma herramientas/estudio-armar.mjs): un solo archivo, y g.p dice
+     dónde empieza y termina cada pantalla. Se baja al abrir el cuento, y queda guardada para oírla sin internet. */
+  grabada(g) {
+    clearInterval(this.reloj); this.au?.pause(); if (this.au?.src.startsWith('blob:')) URL.revokeObjectURL(this.au.src); this.au = null; this.g = g; if (!g) return;
+    const a = this.au = new Audio(g.a); a.preload = 'none';
+    (async () => {
+      const caja = 'caches' in window ? await caches.open('paleer-kids').catch(() => null) : null; let r = await caja?.match(g.a);
+      if (!r) { r = await fetch(g.a); if (!r.ok) return; await caja?.put(g.a, r.clone()).catch(() => {}); }
+      const b = await r.blob(); if (this.au === a && a.paused) a.src = URL.createObjectURL(b);
+    })().catch(() => {});
+  },
+  sonar(n, tok) {
+    const a = this.au, [ini, fin] = this.g.p[n];
+    this.limpiar(); frases(this.kd.querySelector('.ktx > *')).forEach(f => f.p.forEach(p => p.el.classList.add('kf')));
+    clearInterval(this.reloj); a.currentTime = ini;
+    a.play().then(() => { this.reloj = setInterval(() => { if (tok === this.tok && (a.currentTime >= fin || a.ended)) this.parar(); }, 40); })
+      .catch(e => { if (tok !== this.tok || e.name === 'AbortError') return; this.g = null; if (this.ok) this.empezar(this.kd); else { this.parar(); toast('No se pudo bajar la voz. Revisa tu conexión'); } });
+  },
+  async empezar(kd, pantalla) {
     const tok = ++this.tok; this.on = true; this.kd = kd; this.fallos = 0; this.boton();
+    if (this.g && pantalla != null) { this.sonar(pantalla, tok); return; }
     const s = speechSynthesis;
     if (!s.getVoices().length) await new Promise(r => { s.addEventListener('voiceschanged', r, { once: true }); setTimeout(r, 1200); });
     if (tok !== this.tok) return;
@@ -313,7 +335,7 @@ const voz = {
   desde(b) { const i = this.bl?.indexOf(b); if (i >= 0) this.leer(i); },
   parar() {
     if (!this.on) { if (this.u) { this.u = null; speechSynthesis.cancel(); } return; }
-    this.on = false; this.tok++; speechSynthesis.cancel(); this.limpiar(); this.boton();
+    this.on = false; this.tok++; clearInterval(this.reloj); this.au?.pause(); if (this.ok) speechSynthesis.cancel(); this.limpiar(); this.boton();
   },
   limpiar() { this.kd?.querySelectorAll('.kf').forEach(x => x.classList.remove('kf', 'kp')); },
   boton() {

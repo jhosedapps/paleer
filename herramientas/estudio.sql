@@ -63,3 +63,27 @@ create policy "estudio: borrar" on storage.objects for delete to authenticated u
 
 revoke execute on function public.rev_tomas(), public.rev_toma_guardar(uuid, text, text, jsonb), public.rev_toma_elegir(uuid), public.rev_toma_borrar(uuid) from public, anon;
 grant execute on function public.rev_tomas(), public.rev_toma_guardar(uuid, text, text, jsonb), public.rev_toma_elegir(uuid), public.rev_toma_borrar(uuid) to authenticated;
+
+-- ---------- Parte 2: cómo se une cada guion y si ya está listo para publicarse ----------
+create table if not exists privado.guiones_voz (
+  guion text primary key check (guion ~ '^[a-z0-9-]{3,60}$'),
+  ajustes jsonb not null default '{}'::jsonb, -- pausas y fondo que escogió quien graba
+  lista timestamptz,                          -- cuándo dijo que estaba listo para publicarse
+  cambiada timestamptz not null default now()
+);
+alter table privado.guiones_voz enable row level security;
+revoke all on privado.guiones_voz from public, anon, authenticated;
+create or replace function public.rev_guiones_voz() returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform privado.solo_revisor();
+  return (select coalesce(jsonb_object_agg(guion, jsonb_build_object('ajustes', ajustes, 'lista', lista)), '{}'::jsonb) from privado.guiones_voz);
+end $$;
+create or replace function public.rev_guion_voz(p_guion text, p_ajustes jsonb, p_lista boolean) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  perform privado.solo_revisor();
+  if jsonb_typeof(p_ajustes) is distinct from 'object' or char_length(p_ajustes::text) > 1000 then raise exception 'Datos inválidos'; end if;
+  insert into privado.guiones_voz (guion, ajustes, lista) values (p_guion, p_ajustes, case when p_lista then now() end)
+    on conflict (guion) do update set ajustes = excluded.ajustes, lista = excluded.lista, cambiada = now();
+end $$;
+revoke execute on function public.rev_guiones_voz(), public.rev_guion_voz(text, jsonb, boolean) from public, anon;
+grant execute on function public.rev_guiones_voz(), public.rev_guion_voz(text, jsonb, boolean) to authenticated;

@@ -1140,3 +1140,6 @@ button.enl{min-height:0;padding:0 4px;text-decoration:underline;font-weight:400}
 /* en los textos largos el botón acompaña la lectura, para poder terminar sin buscarlo */
 .etxt.largo~.egra:not(:has(.enue)){position:sticky;bottom:calc(72px + var(--safe-b));z-index:6;grid-auto-flow:column;grid-auto-columns:auto;justify-content:center;align-items:center;gap:16px;padding:10px;border-radius:24px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 .etxt.largo~.egra .ferr{grid-row:1;grid-column:1/-1;margin:0}.etxt.largo~.egra>.meta{max-width:120px;text-align:left}.etxt.largo~.egra .erec{width:92px;height:92px}.etxt.largo~.egra .erec .ico{width:26px;height:26px}.etxt.largo~.egra .evol{width:130px}.etxt.largo~.egra .etpo{min-width:52px}
+.esc .eoir .elim{width:auto;min-height:36px;padding:0 12px;font-size:14px;background:var(--card2);color:var(--ink)}.esc .eoir .elim[aria-pressed=true]{background:var(--ok);color:#06231e}
+@media(max-width:480px){.eoir{flex-wrap:wrap;row-gap:6px}.eond{flex:1 1 140px}.eoir .elim{margin-inline-start:58px}}
+.etod{background:var(--card);border-radius:20px;padding:18px 20px;margin:16px 0}.etod .equi{margin:0}.etod .etxt{margin:8px 0 18px;min-height:3em}.etod [data-a="0"]{min-width:130px}.est1 .setsec h3:not(:first-child){margin-top:18px}.est1 .setsec .filt{margin-bottom:8px}.est1 .egr+.egr{margin-top:-12px}

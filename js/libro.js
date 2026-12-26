@@ -46,7 +46,7 @@ export async function abrirLibro(it, { ch, p, ultima, visita, onClose, onAsComic
   B.notas = await DB.notas(it.id);
   if (!it.prueba) stats.empezar(it);
   dicc.precargar();
-  await cargarCap(B.ch, pos);
+  await cargarCap(B.ch, pos); buscarGrabadas();
   mostrarBarras();
  
   if (!aj.libro.elegido) { aj.libro.elegido = true; guardar('libro'); toast('Cambia la forma de leer y el fondo en Aa'); }
@@ -592,9 +592,49 @@ const NOMBRE_TEMA = { oscuro: 'Noche', claro: 'Papel', sepia: 'Sepia', negro: 'N
 /* ---------- lectura en voz alta (voz del dispositivo, gratis) ----------
    En la app de Android, js/tts-nativo.js pone la voz nativa detrás de la misma API. */
 const VELS = [0.8, 1, 1.2, 1.5, 1.8];
+/* Algunos capítulos del catálogo los lee una persona (data/voces.json, lo arma herramientas/estudio-armar.mjs): un archivo por
+   capítulo, y `b` dice en qué segundo empieza cada párrafo. */
+let grabadas = null;
+async function buscarGrabadas() {
+  if (B.it.obra && !grabadas) grabadas = await fetch('data/voces.json').then(r => r.ok ? r.json() : null).then(v => v?.libros || null).catch(() => null);
+  if (B.it) pintarOir();
+}
 const voz = {
-  activo: false, pausado: false, i: 0, partes: [], k: 0, tok: 0,
-  callar() { this.tok++; try { speechSynthesis.cancel(); } catch {} },
+  activo: false, pausado: false, i: 0, partes: [], k: 0, tok: 0, malas: new Set(),
+  callar() { this.tok++; clearInterval(this.reloj); this.au?.pause(); try { speechSynthesis.cancel(); } catch {} },
+  hayGrabada(ch = B.ch) { const g = B.it?.obra && grabadas?.[B.it.obra]?.[ch]; return g && !this.malas.has(g.a) ? g : null; },
+  grabada() { return aj.libro.vozReal === false && this.ok ? null : this.hayGrabada(); },
+  /* Suena de corrido y el resaltado la sigue. `desde`: el párrafo donde empezar; sin él, sigue donde se pausó. */
+  sonar(g, desde) {
+    const tok = this.tok; if (this.au?.g !== g) { this.au = new Audio(g.a); this.au.g = g; }
+    const a = this.au, bl = this.bloques(), par = el => +el.dataset.i - 1; // el 0 es el título
+    if (desde != null) a.currentTime = g.b[par(bl[desde])] ?? 0;
+    a.playbackRate = aj.libro.vel || 1; a.volume = volumen();
+    a.play().then(() => {
+      if (tok !== this.tok) return;
+      this.reloj = setInterval(() => {
+        if (tok !== this.tok) return;
+        revisarSueno(); if (this.dormirse) { this.parar(); return; } // Modo dormir
+        a.volume = volumen();
+        if (a.error) { this.sinGrabada(g); return; }
+        if (a.ended) {
+          this.i = bl.length;
+          // si el capítulo que sigue no está grabado, para: que no cambie de voz a mitad de camino
+          if (B.ch < B.it.caps.length - 1 && !this.hayGrabada(B.ch + 1)) { capLeido(); this.parar(); } else this.leer();
+          return;
+        }
+        const k = bl.findLastIndex(el => g.b[par(el)] <= a.currentTime + .05); if (k >= 0 && k !== this.i) { this.i = k; this.seguir(bl[k]); }
+      }, 100);
+    }).catch(e => { if (tok === this.tok && e.name !== 'AbortError') this.sinGrabada(g); });
+  },
+  sinGrabada(g) {
+    this.malas.add(g.a);
+    if (this.ok) { toast('No se pudo bajar la voz grabada. Sigue la de tu dispositivo'); this.leer(); } else { this.parar(); toast('No se pudo bajar la voz grabada. Revisa tu conexión'); }
+  },
+  seguir(el) {
+    $$('.tts-on', tx).forEach(e => e.classList.remove('tts-on')); el.classList.add('tts-on');
+    if (pag()) irABloque(el); else { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  },
   ok: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
   voces() { return speechSynthesis.getVoices().filter(v => /^es(-|_|$)/i.test(v.lang)); },
   elegida() {
@@ -603,9 +643,10 @@ const voz = {
   },
   bloques() { return $$(':scope > [data-i]', tx).filter(el => el.textContent.trim()); },
   async empezar() {
-    if (!this.ok) { toast('Tu navegador no tiene voz para leer en voz alta'); return; }
-    if (!speechSynthesis.getVoices().length) await new Promise(r => { speechSynthesis.addEventListener('voiceschanged', r, { once: true }); setTimeout(r, 1200); });
-    if (!speechSynthesis.getVoices().length) { toast('Este dispositivo no tiene voces instaladas para leer en voz alta'); return; }
+    const real = !!this.grabada();
+    if (!this.ok && !real) { toast('Tu navegador no tiene voz para leer en voz alta'); return; }
+    if (!real && !speechSynthesis.getVoices().length) await new Promise(r => { speechSynthesis.addEventListener('voiceschanged', r, { once: true }); setTimeout(r, 1200); });
+    if (!real && !speechSynthesis.getVoices().length) { toast('Este dispositivo no tiene voces instaladas para leer en voz alta'); return; }
     this.fallos = 0;
     const p = bloqueActual();
     const bl = this.bloques(); this.i = Math.max(0, bl.findIndex(el => +el.dataset.i >= p));
@@ -624,8 +665,8 @@ const voz = {
       else this.parar();
       return;
     }
-    const el = bl[this.i]; el.classList.add('tts-on');
-    if (pag()) irABloque(el); else { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 140) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    const el = bl[this.i], g = this.grabada(); this.seguir(el);
+    if (g) { this.sonar(g, this.i); return; }
     // Chrome corta frases largas: se lee por oraciones
     this.partes = el.textContent.replace(/\s+/g, ' ').trim().match(/[^.!?;:…]+[.!?;:…»"”]*\s*|.+$/g) || [];
     this.k = 0; this.hablar();
@@ -633,6 +674,7 @@ const voz = {
   hablar() {
     revisarSueno(); if (this.dormirse) { this.parar(); return; } // Modo dormir: para al terminar la frase
     if (!this.activo) return;
+    const g = this.grabada(); if (g) { this.sonar(g); return; }
     if (this.k >= this.partes.length) { this.i++; this.leer(); return; }
     const u = new SpeechSynthesisUtterance(this.partes[this.k]), tok = this.tok;
     const v = this.elegida(); if (v) { try { u.voice = v; } catch {} u.lang = v.lang; } else u.lang = 'es-419';
@@ -669,8 +711,9 @@ function pintarOir() { // el botón de la barra y el del modo sencillo
   const b = $('#bOir'), t = voz.activo ? 'Dejar de escuchar' : 'Escuchar en voz alta';
   b.classList.toggle('on', voz.activo); b.title = t; b.setAttribute('aria-label', t);
   $('#bSen [data-s="oir"]').innerHTML = `${icono(voz.activo ? 'pausa' : 'voz')} ${voz.activo ? 'Parar' : 'Escuchar'}`;
+  $('#bSen [data-s="oir"]').hidden = b.hidden = !voz.ok && !voz.hayGrabada();
 }
-pintarOir(); $('#bSen [data-s="oir"]').hidden = $('#bOir').hidden = !voz.ok;
+pintarOir();
 $('#ttsVel').textContent = String(aj.libro.vel || 1).replace('.', ',') + '×';
 $('#ttsBar').addEventListener('click', e => {
   const a = e.target.closest('[data-tts]')?.dataset.tts; if (!a) return;
@@ -683,10 +726,10 @@ $('#ttsBar').addEventListener('click', e => {
     aj.libro.vel = v; guardar('libro'); $('#ttsVel').textContent = String(v).replace('.', ',') + '×';
     if (voz.activo && !voz.pausado) { voz.callar(); voz.hablar(); }
   } else if (a === 'voz') {
-    const vs = voz.voces();
-    if (!vs.length) { toast('No hay voces en español instaladas en este dispositivo'); return; }
-    const act = voz.elegida();
-    const box = openSheet(`<h3>Voz para leer</h3><ul class="list">${vs.map(v => `<li><button data-v="${esc(v.voiceURI)}" class="${act && v.voiceURI === act.voiceURI ? 'cur' : ''}">${esc(v.name)}<small>${esc(v.lang)}${v.localService ? ' · sin internet' : ''}</small></button></li>`).join('')}</ul>`);
-    box.onclick = ev => { const b = ev.target.closest('[data-v]'); if (!b) return; aj.libro.voz = b.dataset.v; guardar('libro'); closeSheet(); if (voz.activo && !voz.pausado) { voz.callar(); voz.hablar(); } };
+    const vs = voz.ok ? voz.voces() : [], real = voz.hayGrabada();
+    if (!vs.length && !real) { toast('No hay voces en español instaladas en este dispositivo'); return; }
+    const act = !voz.grabada() && voz.elegida();
+    const box = openSheet(`<h3>Voz para leer</h3><ul class="list">${real ? `<li><button data-real class="${voz.grabada() ? 'cur' : ''}">Voz grabada<small>Leída por una persona</small></button></li>` : ''}${vs.map(v => `<li><button data-v="${esc(v.voiceURI)}" class="${act && v.voiceURI === act.voiceURI ? 'cur' : ''}">${esc(v.name)}<small>${esc(v.lang)}${v.localService ? ' · sin internet' : ''}</small></button></li>`).join('')}</ul>`);
+    box.onclick = ev => { const b = ev.target.closest('[data-v],[data-real]'); if (!b) return; if (b.dataset.v) { aj.libro.voz = b.dataset.v; if (real) aj.libro.vozReal = false; } else aj.libro.vozReal = true; guardar('libro'); closeSheet(); if (voz.activo && !voz.pausado) { if (real) voz.leer(); else { voz.callar(); voz.hablar(); } } };
   }
 });

@@ -1,14 +1,16 @@
 /* Estudio de grabación (#/revisar/estudio): grabar los guiones de data/estudio.json, pedazo por pedazo, oírlos y guardarlos.
    Solo se abre desde el panel (js/revisar.js) y se baja cuando se usa. La base está en herramientas/estudio.sql.
-   Se graba sin los filtros del navegador: lo que se guarda es el original, y se limpia después.
+   Se graba sin los filtros del navegador y se guarda siempre el original. Para oírlo limpio o unido se arregla al vuelo
+   (js/sonido.js), con el mismo código que arma el archivo que se publica (herramientas/estudio-armar.mjs).
    Una grabación sin guardar queda en el celular (IndexedDB `paleer-estudio`): ni cerrar la página ni quedarse sin señal la pierde. */
 import { $, $$, esc, plural, toast, store } from './util.js';
 import { icono } from './iconos.js';
 import * as nube from './nube.js';
+import { HZ, arreglar, pausa, FONDO, MARGEN, NIVEL_FONDO } from './sonido.js';
 
 const MAXIMO = 240, KBPS = 160000, RITMO = { lento: ['Despacio', 118], normal: ['Ritmo normal', 145], rapido: ['Rápido', 172] };
 const FORMATOS = [['audio/webm;codecs=opus', 'webm'], ['audio/mp4', 'm4a'], ['audio/ogg;codecs=opus', 'ogg']];
-let view, guion = null, tomas = null, vez = 0, filtro = '', paso = null;
+let view, guion = null, tomas = null, voces = null, vez = 0, filtro = '', paso = null;
 const audios = new Map(); // las que ya se bajaron en esta visita
 const fallo = e => { console.warn('estudio', e); toast(e?.status ? e.message : 'No se pudo. Revisa tu conexión'); };
 const min = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -94,8 +96,18 @@ export function medir(x, hz) {
   return { dur: r1(dur), hubo: con.length > 8 && alto - ruido > 10, voz: r1(voz), ruido: r1(ruido), pico: r1(20 * Math.log10(pico || 1e-5)), satura: tope > hz / 4000, ini: r1(a), fin: r1(dur - b), habla: r1(b - a), ondas };
 }
 async function medirBlob(blob) {
-  const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000);
-  const b = await ctx.decodeAudioData(await blob.arrayBuffer()); return medir(b.getChannelData(0), b.sampleRate);
+  return medir(await muestras(blob), HZ);
+}
+async function muestras(blob) { // decodifica y deja todo a HZ
+  const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, HZ);
+  return (await ctx.decodeAudioData(await blob.arrayBuffer())).getChannelData(0);
+}
+function aWav(x) {
+  const v = new DataView(new ArrayBuffer(44 + x.length * 2)), t = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+  t(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, HZ, true); v.setUint32(28, HZ * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, x.length * 2, true);
+  for (let i = 0; i < x.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+  return new Blob([v], { type: 'audio/wav' });
 }
 /* Qué decirle a quien graba. Mide sonido y velocidad; si quedó con emoción, eso lo juzga la persona al oírse. */
 export function consejos(m, l) {
@@ -120,23 +132,32 @@ const LISTA = c => `<ul class="econ">${c.map(([k, t]) => `<li class="${k}">${ico
 /* ---------- oír ---------- */
 let sonando = null;
 export function callar() { if (sonando) { sonando.pause(); sonando = null; } }
-const reproductor = (m, t) => `<div class="eoir"><button type="button" data-oir aria-label="Oír ${esc(t)}">${icono('play')}</button><div class="eond" data-ir>${(m.ondas || []).map(o => `<i style="height:${Math.max(6, Math.round(Math.sqrt(o) * 100))}%"></i>`).join('')}</div><small>${min(m.dur || 0)}</small></div>`;
-function conectar(caja, traer, dur) {
-  const b = caja.querySelector('[data-oir]'), on = caja.querySelector('[data-ir]'), bar = [...on.children]; let a = null, url;
-  const pinta = () => { const k = a ? a.currentTime / dur * bar.length : 0; bar.forEach((x, i) => x.classList.toggle('ya', i < k)); if (a && !a.paused && caja.isConnected) requestAnimationFrame(pinta); };
+const reproductor = (m, t) => `<div class="eoir"><button type="button" data-oir aria-label="Oír ${esc(t)}">${icono('play')}</button><div class="eond" data-ir>${(m.ondas || []).map(o => `<i style="height:${Math.max(6, Math.round(Math.sqrt(o) * 100))}%"></i>`).join('')}</div><small>${min(m.dur || 0)}</small><button type="button" class="elim" data-lim aria-pressed="false">Oír limpio</button></div>`;
+function conectar(caja, traer) {
+  const b = caja.querySelector('[data-oir]'), lim = caja.querySelector('[data-lim]'), on = caja.querySelector('[data-ir]'), bar = [...on.children], hechos = {}; let a = null, limpia = false;
+  const largo = () => Number.isFinite(a?.duration) ? a.duration : 1;
+  const pinta = () => { const k = a ? a.currentTime / largo() * bar.length : 0; bar.forEach((x, i) => x.classList.toggle('ya', i < k)); if (a && !a.paused && caja.isConnected) requestAnimationFrame(pinta); };
   const estado = () => { b.innerHTML = icono(a && !a.paused ? 'pausa' : 'play'); pinta(); };
-  const tocar = async (desde) => {
-    if (a && !a.paused && desde == null) { a.pause(); return; }
-    b.disabled = true;
+  // las dos versiones, la original y la limpia; siempre en WAV, que deja saltar a cualquier parte
+  const version = async () => {
+    const k = limpia ? 'limpia' : 'original'; if (hechos[k]) return hechos[k];
+    const x = await (hechos.x ||= traer().then(muestras).catch(e => { hechos.x = null; throw e; })), n = new Audio(URL.createObjectURL(aWav(limpia ? await arreglar(x) : x)));
+    n.onplay = n.onpause = estado; n.onended = () => { n.currentTime = 0; estado(); };
+    await new Promise((ok, no) => { n.onloadedmetadata = ok; n.onerror = no; }); return hechos[k] = n;
+  };
+  const tocar = async (parte) => {
+    if (a && !a.paused && parte == null) { a.pause(); return; }
+    b.disabled = lim.disabled = true;
     try {
-      if (!a) { url = URL.createObjectURL(await traer()); a = new Audio(url); a.onplay = a.onpause = estado; a.onended = () => { a.currentTime = 0; estado(); }; }
-      if (!caja.isConnected) return;
-      if (sonando !== a) callar(); sonando = a; if (desde != null) a.currentTime = desde; await a.play();
+      const n = await version(); if (!caja.isConnected) return;
+      const p = parte ?? (a && a !== n ? a.currentTime / largo() : null);
+      if (sonando !== n) callar(); a = sonando = n; if (p != null) a.currentTime = p * largo(); await a.play();
     } catch (e) { fallo(e); }
-    b.disabled = false;
+    b.disabled = lim.disabled = false;
   };
   b.onclick = () => tocar();
-  on.onclick = e => { const r = on.getBoundingClientRect(); tocar((e.clientX - r.left) / r.width * dur); };
+  lim.onclick = () => { limpia = !limpia; lim.setAttribute('aria-pressed', limpia); tocar(a ? a.currentTime / largo() : 0); };
+  on.onclick = e => { const r = on.getBoundingClientRect(); tocar((e.clientX - r.left) / r.width); };
 }
 const bajar = async t => { if (!audios.has(t.id)) audios.set(t.id, await nube.bajarArchivo('estudio', t.archivo)); return audios.get(t.id); };
 
@@ -149,12 +170,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) salir
 export async function vEstudio(v, [gid, n] = []) {
   view = v; const yo = ++vez; paso?.(); callar();
   if (!guion) { const r = await fetch('data/estudio.json'); if (!r.ok) throw new Error('red'); guion = await r.json(); }
-  if (!tomas || !gid) tomas = await nube.rpc('rev_tomas');
+  if (!tomas || !voces || !gid) [tomas, voces] = await Promise.all([nube.rpc('rev_tomas'), nube.rpc('rev_guiones_voz')]);
   const sueltas = new Set(await idsSueltas().catch(() => []));
   if (yo !== vez) return;
   if (gid === 'microfono') return vMic();
   const g = deGuion(gid); if (!g) return vInicio(sueltas);
   soltarSiCambia(gid);
+  if (n === 'todo' && g.lineas.some(lista) && g.id !== 'voces') return vTodo(g);
   const l = /^\d+$/.test(n || '') && g.lineas[n - 1];
   l ? await vLinea(g, +n - 1, yo) : vGuion(g, sueltas);
 }
@@ -167,7 +189,7 @@ function vInicio(sueltas) {
   view.innerHTML = `<div class="wrap esc est1">${volver('', 'Panel')}<h1>Estudio de grabación</h1><p class="meta">Tú pones la voz. Va de a un pedazo: lo grabas, lo oyes y lo repites hasta que te guste.</p>
     <a class="escf revn" href="#/revisar/estudio/microfono">${icono('micro')}<span><b>${p ? 'Volver a probar el micrófono' : 'Primero, prueba tu micrófono'}</b><small>${p ? esc(p.ok ? 'La última vez se oyó bien' : 'La última vez hubo algo por mejorar') : 'Toma medio minuto'}</small></span>${icono('siguiente')}</a>
     ${falta ? `<section class="escav cambios"><b>${plural(falta, 'grabación', 'grabaciones')} sin guardar</b><p>Están solo en este celular. Ábrelas donde dice «Sin guardar».</p></section>` : ''}
-    <h2>Guiones</h2><div class="escl">${guion.guiones.map(g => { const h = g.lineas.filter(lista).length, s = g.lineas.some(l => sueltas.has(l.id)); return `<a class="escf revn egui" href="#/revisar/estudio/${g.id}">${icono(h === g.lineas.length ? 'check' : g.id === 'voces' ? 'mascara' : 'libro')}<span><b>${esc(g.t)}</b><small>${h} de ${g.lineas.length} grabados${s ? ' · <em>Sin guardar</em>' : ''}</small>${barra(h, g.lineas.length)}</span>${icono('siguiente')}</a>`; }).join('')}</div>
+    <h2>Guiones</h2><div class="escl">${guion.guiones.map(g => { const h = g.lineas.filter(lista).length, s = g.lineas.some(l => sueltas.has(l.id)); return `<a class="escf revn egui" href="#/revisar/estudio/${g.id}">${icono(h === g.lineas.length ? 'check' : g.id === 'voces' ? 'mascara' : 'libro')}<span><b>${esc(g.t)}</b><small>${h} de ${g.lineas.length} grabados${s ? ' · <em>Sin guardar</em>' : voces[g.id]?.lista ? ' · <em>Listo para publicar</em>' : ''}</small>${barra(h, g.lineas.length)}</span>${icono('siguiente')}</a>`; }).join('')}</div>
     <details class="setsec"><summary><b>Para que suene bien</b></summary><ul class="crreq"><li>Un cuarto con cama, cortinas o ropa: el sonido rebota menos.</li><li>El celular a una cuarta de la boca y un poco de lado, para que no se oiga el aire.</li><li>Modo avión no: las grabaciones se guardan por internet. Mejor «No molestar».</li><li>Graba el mismo personaje de corrido, para que la voz no cambie.</li><li>Si te equivocas, no pares: respira y repite la frase, o graba otra vez ese pedazo.</li></ul></details>
     <p class="meta">Todo queda privado. Nada sale en Pa'leer hasta que tú digas.</p></div>`;
 }
@@ -175,11 +197,74 @@ function vGuion(g, sueltas) {
   const quienes = [...new Set(g.lineas.map(l => l.q))]; if (!quienes.includes(filtro)) filtro = '';
   const l = g.lineas.map((x, i) => [x, i]).filter(([x]) => !filtro || x.q === filtro), h = g.lineas.filter(lista).length, sigue = l.find(([x]) => !lista(x)) || l[0];
   view.innerHTML = `<div class="wrap esc est1">${volver('/estudio', 'Estudio')}<h1>${esc(g.t)}</h1><p class="meta">${esc(g.intro)}</p>${barra(h, g.lineas.length)}<p class="meta">${h} de ${g.lineas.length} grabados</p>
-    <a class="btn pri egr" href="#/revisar/estudio/${g.id}/${sigue[1] + 1}">${icono('micro')} ${!h ? 'Empezar a grabar' : lista(sigue[0]) ? 'Oír desde el comienzo' : 'Seguir grabando'}</a>
+    <a class="btn pri egr" href="#/revisar/estudio/${g.id}/${sigue[1] + 1}">${icono('micro')} ${!h ? 'Empezar a grabar' : lista(sigue[0]) ? 'Repasar los pedazos' : 'Seguir grabando'}</a>
+    ${h && g.id !== 'voces' ? `<a class="btn egr" href="#/revisar/estudio/${g.id}/todo">${icono('audifonos')} ${h < g.lineas.length ? 'Oír cómo va' : 'Oír completo'}</a>` : ''}
     ${quienes.length > 1 && g.id !== 'voces' ? `<div class="filt">${['', ...quienes].map(q => `<button data-q="${q}" class="${q === filtro ? 'on' : ''}">${q ? esc(guion.voces[q].n) : 'Todos'}</button>`).join('')}</div>` : ''}
     <ol class="elin">${l.map(([x, i]) => `<li><a href="#/revisar/estudio/${g.id}/${i + 1}" class="vz-${x.q}">${lista(x) ? icono('check') : `<b>${i + 1}</b>`}<span><small><b>${esc(guion.voces[x.q].n)}</b>${sueltas.has(x.id) ? ' · <em>Sin guardar</em>' : ''}</small>${esc(limpio(x.t))}</span></a></li>`).join('')}</ol></div>`;
   view.querySelector('.filt')?.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { filtro = b.dataset.q; vGuion(g, sueltas); } });
 }
+
+/* Si cambia una grabación, el guion deja de estar listo: lo que oyó completo ya no es lo mismo */
+async function cambio(g) { const v = voces[g.id]; if (v?.lista) { v.lista = null; await nube.rpc('rev_guion_voz', { p_guion: g.id, p_ajustes: v.ajustes, p_lista: false }); } }
+
+/* ---------- oír todo unido ---------- */
+/* Suena pedazo por pedazo, arreglando el siguiente mientras tanto: así empieza rápido y no llena la memoria del celular */
+function vTodo(g) {
+  const yo = vez, vivo = () => yo === vez, v = voces[g.id] ||= { ajustes: {}, lista: null }, aj = v.ajustes, l = g.lineas.filter(lista), falta = g.lineas.length - l.length;
+  view.innerHTML = `<div class="wrap esc est1">${volver('/estudio/' + g.id, esc(g.t))}<h1>${falta ? 'Así va' : 'Así queda'}</h1><p class="meta">Con el ruido limpio, el volumen parejo y las pausas puestas.${falta ? ` ${falta === 1 ? 'Falta 1 pedazo' : `Faltan ${falta} pedazos`} por grabar, y aquí se ${falta === 1 ? 'salta' : 'saltan'}.` : ''}</p>
+    <div class="etod"><p class="equi" id="eQ"></p><p class="etxt" id="eT"></p><div class="row"><button data-a="-1" aria-label="Pedazo anterior">${icono('atras')}</button><button class="pri" data-a="0">${icono('play')} Oír</button><button data-a="1" aria-label="Pedazo siguiente">${icono('siguiente')}</button><small class="meta" id="eN"></small></div></div>
+    <section class="setsec"><h3>Pausas</h3><div class="filt" data-op="pausas">${[['corta', 'Cortas'], ['normal', 'Normales'], ['larga', 'Largas']].map(o => opcion(o, aj.pausas || 'normal')).join('')}</div>
+      ${g.obra ? `<h3>Sonido de fondo</h3><div class="filt" data-op="fondo">${[['', 'Ninguno'], ['lluvia', 'Lluvia'], ['bosque', 'Bosque'], ['fuego', 'Fuego']].map(o => opcion(o, aj.fondo || '')).join('')}</div>
+      <div class="filt" data-op="nivel"${aj.fondo ? '' : ' hidden'}>${[['suave', 'Suave'], ['medio', 'Más presente']].map(o => opcion(o, aj.nivel || 'suave')).join('')}</div>` : ''}</section>
+    <div id="eL"></div></div>`;
+  let ac = null, i = 0, n = 0, fuente = null, fondo = null, luego = 0, pausado = false; const listos = new Map();
+  const boton = view.querySelector('[data-a="0"]');
+  const pintar = () => { const x = l[i]; $('#eQ').textContent = guion.voces[x.q].n; $('#eQ').className = 'equi vz-' + x.q; $('#eT').innerHTML = marcado(x.t); $('#eT').classList.toggle('largo', palabras(x.t) > 30); $('#eN').textContent = `${i + 1} de ${l.length}`; boton.innerHTML = fuente && !pausado ? `${icono('pausa')} Pausar` : `${icono('play')} Oír`; };
+  const lista1 = () => {
+    $('#eL').innerHTML = falta ? '' : v.lista ? `<section class="escav aprobada"><b>Listo para publicar</b><p>Dile a Claude: «publica ${esc(g.t)}». Cuando salga, tu voz sonará ${g.cuento ? 'en Kids, al tocar «Léemelo»' : 'en el libro, al tocar los audífonos'}.</p><button data-l="">Todavía no</button></section>` : `<button class="pri egr" data-l="1">${icono('check')} Me gusta: está listo</button><p class="meta">Marcarlo no lo publica. Solo avisa que ya lo revisaste.</p>`;
+    const b = view.querySelector('[data-l]'); if (b) b.onclick = async () => { b.disabled = true; try { await guardarV(!!b.dataset.l); if (vivo()) lista1(); } catch (e) { b.disabled = false; fallo(e); } };
+  };
+  const guardarV = async si => { await nube.rpc('rev_guion_voz', { p_guion: g.id, p_ajustes: aj, p_lista: si }); v.lista = si ? new Date().toISOString() : null; };
+  const pieza = k => {
+    const t = tomas.find(t => t.linea === l[k].id && t.elegida); if (!t) throw new Error('sin toma');
+    if (!listos.has(k)) listos.set(k, bajar(t).then(muestras).then(arreglar).catch(e => { listos.delete(k); throw e; }));
+    for (const x of listos.keys()) if (x < k - 1 || x > k + 2) listos.delete(x);
+    return listos.get(k);
+  };
+  const parar = () => { n++; if (fuente) { fuente.onended = null; try { fuente.stop(); } catch {} } fuente = null; if (fondo) { try { fondo.stop(); } catch {} fondo = null; } pausado = false; if (sonando === yoSueno) sonando = null; if (vivo()) { boton.disabled = false; pintar(); } };
+  const yoSueno = { pause: () => { parar(); ac?.close().catch(() => {}); ac = null; } };
+  async function ponerFondo() {
+    if (fondo) { try { fondo.stop(); } catch {} fondo = null; } if (!g.obra || !aj.fondo) return;
+    const mio = n, id = aj.fondo, r = await fetch(`data/sonidos/${id}.mp3`); if (!r.ok) throw new Error('red');
+    const b = await ac.decodeAudioData(await r.arrayBuffer()); if (mio !== n || aj.fondo !== id || !ac) return;
+    const f = ac.createBufferSource(), v1 = ac.createGain(); f.buffer = b; f.loop = true; f.loopStart = MARGEN; f.loopEnd = MARGEN + FONDO[id]; v1.gain.setValueAtTime(0, ac.currentTime); v1.gain.linearRampToValueAtTime(NIVEL_FONDO[aj.nivel || 'suave'], ac.currentTime + 1.5);
+    f.connect(v1).connect(ac.destination); f.start(0, MARGEN); fondo?.stop(); fondo = f;
+  }
+  async function tocar(k, primero) {
+    const mio = n; i = k; boton.disabled = primero;
+    if (primero) { boton.textContent = 'Preparando…'; ponerFondo().catch(fallo); }
+    const x = await pieza(k); if (mio !== n || !ac) return;
+    const b = ac.createBuffer(1, x.length, HZ); b.getChannelData(0).set(x);
+    const f = ac.createBufferSource(), cuando = Math.max(ac.currentTime + .03, luego); f.buffer = b; f.connect(ac.destination); f.start(cuando); fuente = f;
+    luego = cuando + b.duration + pausa(l[k], l[k + 1], aj.pausas); boton.disabled = false; pintar();
+    if (l[k + 1]) pieza(k + 1).catch(() => {});
+    f.onended = () => { if (mio !== n) return; if (l[k + 1]) tocar(k + 1).catch(e => { parar(); fallo(e); }); else { i = 0; parar(); } };
+  }
+  const empezar = k => { parar(); if (sonando !== yoSueno) callar(); sonando = yoSueno; ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); luego = 0; const mio = n; tocar(k, true).catch(e => { if (mio === n) { parar(); fallo(e); } }); };
+  view.querySelector('.etod').onclick = e => {
+    const a = e.target.closest('[data-a]')?.dataset.a; if (a == null) return;
+    if (a !== '0') { const k = Math.max(0, Math.min(l.length - 1, i + +a)); if (fuente && !pausado) empezar(k); else { parar(); i = k; pintar(); } return; }
+    if (!fuente) empezar(i); else { pausado = !pausado; pausado ? ac.suspend() : ac.resume(); pintar(); }
+  };
+  view.querySelector('.setsec').onclick = async e => {
+    const b = e.target.closest('[data-v]'), op = b?.closest('[data-op]').dataset.op; if (!b) return;
+    aj[op] = b.dataset.v; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b));
+    if (op !== 'pausas') { const nv = view.querySelector('[data-op="nivel"]'); nv.hidden = !aj.fondo; if (fuente) ponerFondo().catch(fallo); }
+    try { await guardarV(false); if (vivo()) lista1(); } catch (x) { fallo(x); }
+  };
+  pintar(); lista1();
+}
+const opcion = ([k, t], ya) => `<button data-v="${k}" class="${k === ya ? 'on' : ''}">${t}</button>`;
 
 /* ---------- un pedazo ---------- */
 async function vLinea(g, i, yo) {
@@ -194,7 +279,7 @@ async function vLinea(g, i, yo) {
     ${tm ? `<div class="emue"><small class="meta">Así suena ${esc(voz.n)}</small>${reproductor(tm.datos, 'la muestra')}</div>` : ''}
     <div class="egra" id="eGra"></div><div id="eTom"></div>
     <div class="enav">${ant != null ? `<a class="btn" href="${ir(ant)}">${icono('atras')} Anterior</a>` : '<i></i>'}${sig != null ? `<a class="btn" href="${ir(sig)}">Siguiente ${icono('siguiente')}</a>` : ''}</div></div>`;
-  if (tm) conectar(view.querySelector('.emue .eoir'), () => bajar(tm), tm.datos.dur);
+  if (tm) conectar(view.querySelector('.emue .eoir'), () => bajar(tm));
   const caja = $('#eGra'), vivo = () => yo === vez;
 
   const quieto = (err = '') => {
@@ -205,7 +290,7 @@ async function vLinea(g, i, yo) {
       const m = nueva.medidas;
       caja.innerHTML = `<div class="enue" role="status"><b>${nueva.cortada ? 'El micrófono se desconectó. Esto alcanzó a grabar' : 'Así quedó'}</b>${m ? reproductor(m, 'lo que grabaste') + LISTA(consejos(m, l)) : '<p class="meta">No se pudo medir, pero está guardada en el celular.</p>'}
         ${err ? `<p class="ferr" role="alert">${esc(err)}</p>` : ''}<div class="row"><button data-g>${icono('otravez')} Repetir</button><button class="ghost" data-b>${icono('basura')} Borrar</button><button class="pri" data-s>${icono('check')} ${sig != null ? 'Guardar y seguir' : 'Guardar'}</button></div></div>`;
-      if (m) conectar(caja.querySelector('.eoir'), async () => nueva.blob, m.dur);
+      if (m) conectar(caja.querySelector('.eoir'), async () => nueva.blob);
       caja.querySelector('[data-s]').onclick = guardar;
       const b = caja.querySelector('[data-b]'); b.onclick = async () => { if (!b.dataset.s) { b.dataset.s = 1; b.textContent = '¿Borrar esta?'; return; } callar(); await quitarSuelta(l.id).catch(() => {}); nueva = null; quieto(); };
     }
@@ -239,7 +324,7 @@ async function vLinea(g, i, yo) {
       await nube.subirImagen('estudio', archivo, d.blob);
       await nube.rpc('rev_toma_guardar', { p_id: d.id, p_linea: l.id, p_archivo: archivo, p_datos: datos });
       if (!tomas.some(t => t.id === d.id)) { de(l.id).forEach(t => { t.elegida = false; }); tomas.push({ id: d.id, linea: l.id, archivo, datos, elegida: true, creada: new Date().toISOString() }); }
-      audios.set(d.id, d.blob); await quitarSuelta(l.id).catch(() => {});
+      cambio(g).catch(fallo); audios.set(d.id, d.blob); await quitarSuelta(l.id).catch(() => {});
       if (!vivo()) return; nueva = null; toast('Guardada');
       if (sig != null) location.hash = ir(sig); else { quieto(); vTomas(); }
     } catch (e) { console.warn('estudio', e); if (vivo()) quieto(e?.status ? e.message : 'No se pudo guardar. Sigue en este celular: intenta cuando vuelva la señal.'); }
@@ -249,15 +334,15 @@ async function vLinea(g, i, yo) {
     const l1 = de(l.id).slice().reverse(), c = $('#eTom'); if (!l1.length) { c.innerHTML = ''; return; }
     c.innerHTML = `<h2>${l1.length > 1 ? 'Tus grabaciones' : 'Tu grabación'}</h2>${l1.map(t => `<div class="etom${t.elegida ? ' on' : ''}" data-id="${t.id}">${reproductor(t.datos, 'esta grabación')}<div class="row">${t.elegida ? `<span class="est ok">La que vale</span>` : '<button data-e>Usar esta</button>'}<button class="ghost" data-b>Borrar</button></div></div>`).join('')}`;
     $$('.etom', c).forEach(x => {
-      const t = l1.find(y => y.id === x.dataset.id), b = x.querySelector('[data-b]'); conectar(x.querySelector('.eoir'), () => bajar(t), t.datos.dur);
-      x.querySelector('[data-e]')?.addEventListener('click', async e => { e.target.disabled = true; try { await nube.rpc('rev_toma_elegir', { p_id: t.id }); l1.forEach(y => { y.elegida = y === t; }); if (vivo()) vTomas(); } catch (er) { e.target.disabled = false; fallo(er); } });
+      const t = l1.find(y => y.id === x.dataset.id), b = x.querySelector('[data-b]'); conectar(x.querySelector('.eoir'), () => bajar(t));
+      x.querySelector('[data-e]')?.addEventListener('click', async e => { e.target.disabled = true; try { await nube.rpc('rev_toma_elegir', { p_id: t.id }); l1.forEach(y => { y.elegida = y === t; }); cambio(g).catch(fallo); if (vivo()) vTomas(); } catch (er) { e.target.disabled = false; fallo(er); } });
       b.onclick = async () => {
         if (!b.dataset.s) { b.dataset.s = 1; b.textContent = '¿Borrar para siempre?'; return; }
         b.disabled = true; callar();
         try {
           await nube.borrarImagenes('estudio', [t.archivo]); await nube.rpc('rev_toma_borrar', { p_id: t.id });
           tomas = tomas.filter(y => y !== t); audios.delete(t.id); if (t.elegida) { const o = de(l.id).at(-1); if (o) o.elegida = true; }
-          if (vivo()) { vTomas(); if (!nueva) quieto(); }
+          cambio(g).catch(fallo); if (vivo()) { vTomas(); if (!nueva) quieto(); }
         } catch (e) { b.disabled = false; fallo(e); }
       };
     });
@@ -294,7 +379,7 @@ function vMic() {
     let m; try { m = await medirBlob(r.blob); } catch (e) { console.warn('medir', e); inicio('No se pudo oír la prueba. Intenta otra vez.'); return; }
     const c = r.cortada ? [['mal', 'El micrófono se desconectó en plena prueba. Revisa el cable o usa el del celular.']] : consejos(m), ok = c.every(([k]) => k === 'ok'); store.set('estudioPrueba', { ok }); paso = null;
     caja.innerHTML = `<div class="enue" role="status"><b>Así te oyes</b>${reproductor(m, 'la prueba')}${LISTA(c)}<div class="row"><button data-g>${icono('otravez')} Probar otra vez</button><a class="btn pri" href="#/revisar/estudio">Ir a los guiones</a></div></div>`;
-    conectar(caja.querySelector('.eoir'), async () => r.blob, m.dur); caja.querySelector('[data-g]').onclick = probar;
+    conectar(caja.querySelector('.eoir'), async () => r.blob); caja.querySelector('[data-g]').onclick = probar;
   }
   inicio();
 }
