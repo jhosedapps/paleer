@@ -14,6 +14,7 @@ import { finCapitulo, celebrar } from './pandilla.js';
 import { compartible, compartirVineta } from './compartir.js';
 import { bajarPaginas, soltarPaginas } from './bajar.js';
 import { hayAmbiente, abrirAmbiente } from './ambiente.js';
+import { abrirDormir } from './dormir.js';
 import { contarProblema, leyendo } from './problema.js';
 
 const R = { s: null, ch: 0, urls: [], page: 0, mode: 'paged', dir: 'rtl', end: false, onClose: null };
@@ -218,7 +219,7 @@ $('#rMode').onclick = () => { R.mode = R.mode === 'vertical' ? 'paged' : 'vertic
 $('#rDir').onclick = () => { R.dir = R.dir === 'rtl' ? 'ltr' : 'rtl'; R.s.dir = R.dir; DB.put(R.s); render(false); showUI(); };
 $('#rFil').onclick = () => { aj.comic.filtro = FIL[(FIL.indexOf(aj.comic.filtro) + 1) % FIL.length]; guardar('comic'); applyFil(); showUI(); };
 $('#rFull').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await $('#rd').requestFullscreen(); } catch { toast('Pantalla completa no disponible aquí'); } };
-$('#rAmb').onclick = abrirAmbiente; $('#rAmb').hidden = !hayAmbiente;
+$('#rAmb').onclick = abrirAmbiente; $('#rAmb').hidden = !hayAmbiente; $('#rDor').onclick = abrirDormir;
 $('#rProb').onclick = () => contarProblema(leyendo(R.s, R.s.chapters[R.ch].name, `capítulo ${R.ch + 1}, ${R.end ? 'al final' : 'página ' + (R.page + 1)}, modo ${R.mode === 'vertical' ? 'vertical' : 'páginas'}${R.lang === 'en' ? ', en inglés' : ''}`));
 $('#rImg').onclick = () => { const im = imgActual(); compartirVineta(R.obra, R.urls, R.mode === 'vertical' && im?.dataset.i ? +im.dataset.i : R.page); };
 $('#rAsBook').onclick = () => { const s = R.s, f = R.onAsBook; cerrarComic(); f && f(s); };
