@@ -997,8 +997,10 @@ function creditos() {
 /* Versión de los términos y la privacidad. Al subirla, quien ya usaba la app ve un aviso corto una sola vez.
    2: quién es el responsable y lo que guarda «Contar un problema».
    3: en Kids el año se pregunta al entrar, no al salir.
-   4: nombra la velocidad de lectura, los juegos y «Para leer después», que se quedan en el dispositivo. */
-const TEXTOS = 5;
+   4: nombra la velocidad de lectura, los juegos y «Para leer después», que se quedan en el dispositivo.
+   5: las palabras buscadas de Mi cuaderno.
+   6: Mis listas y su enlace para compartir. */
+const TEXTOS = 6;
 function quienLee(inicio) {
   const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
     <div class="bvq">
