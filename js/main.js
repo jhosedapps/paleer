@@ -993,7 +993,7 @@ function creditos() {
    2: quién es el responsable y lo que guarda «Contar un problema».
    3: en Kids el año se pregunta al entrar, no al salir.
    4: nombra la velocidad de lectura, los juegos y «Para leer después», que se quedan en el dispositivo. */
-const TEXTOS = 4;
+const TEXTOS = 5;
 function quienLee(inicio) {
   const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
     <div class="bvq">
