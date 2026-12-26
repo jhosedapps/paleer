@@ -147,7 +147,7 @@ export function vCompartida(view, catalogo, nombre, ids, tarjeta) {
   if (!o.length) return false;
   const mia = () => listas().find(x => x.nombre === l.nombre && x.obras.join() === l.obras.join());
   view.innerHTML = `<div class="wrap vlis"><p class="kind">Una lista que te compartieron</p><h1>${esc(l.nombre)}</h1><p class="meta">${cuantas(o.length)}. Todo se lee gratis.</p>
-    <div class="row"><button class="pri" data-mia>${mia() ? 'Ver en Mis listas' : 'Guardar en Mis listas'}</button><a class="bot" href="#/explorar">Ver más obras</a></div>
+    <div class="row"><button class="pri" data-mia>${mia() ? 'Ver en Mis listas' : 'Guardar en Mis listas'}</button><a class="btn" href="#/explorar">Ver más obras</a></div>
     <div class="grid">${o.map(x => tarjeta(x)).join('')}</div>${faltan(l.obras.length - o.length)}</div>`;
   view.querySelector('[data-mia]').onclick = e => {
     const x = mia(); if (x) { location.hash = '#/lista/' + x.id; return; }
