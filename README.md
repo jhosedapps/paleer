@@ -176,6 +176,9 @@ En el panel, `#/revisar/estudio` (`js/estudio.js`, que solo se baja al abrirlo).
 - Se graba sin los filtros del navegador y se guarda el original; la limpieza va después.
 - Lo que no se ha guardado queda en el dispositivo (IndexedDB `paleer-estudio`) y no entra en la copia de seguridad.
 - Los avisos miden volumen, ruido, velocidad y cortes (`medir` y `consejos`). No opinan de la actuación.
+- **Limpiar y unir** (`js/sonido.js`): quita el ruido con RNNoise (`vendor/rnnoise`), empareja el volumen y pone las pausas. «Oír limpio» y «Oír completo» arreglan al vuelo; el original nunca se toca. El fondo (lluvia, bosque o fuego) es solo para libros.
+- **Publicar una voz:** cuando el guion está completo y marcado como listo, `node herramientas/estudio-armar.mjs <guion> <sesion.json>` arma `data/voces/<guion>-<huella>.m4a` con el mismo código y lo anota en `data/voces.json`. Borra la versión anterior si la había. Desde ahí suena sola: en Peques al tocar «Léemelo» (`js/kids.js`) y en el libro con los audífonos (`js/libro.js`), donde se puede cambiar por la del dispositivo. Los archivos van en el repositorio y no en Supabase: así no gastan sus descargas y Kids sigue sin conectarse a nada más.
+- Las voces de los cuentos quedan guardadas para oírlas sin internet. Las de los libros necesitan señal; sin ella lee la voz del dispositivo.
 - Ocupa cerca de 1,2 MB por minuto y cuenta en el espacio gratis del panel. En la app de Android no graba: falta el permiso del micrófono.
 
 ## Fundadores

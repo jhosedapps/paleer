@@ -30,7 +30,9 @@ self.addEventListener('fetch', e => {
   if (url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') { e.respondWith(cacheFirst(req, 'paleer-fuentes')); return; }
   if (url.origin !== location.origin) return;
   // el catálogo, los Fundadores y el código: red primero (para recibir novedades), caché si no hay conexión
-  if (/\/data\/(catalogo|fundadores|misterio|kids|cuentos\/\w+)\.json$/.test(url.pathname) || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req, e)); return; }
+  if (/\/data\/(catalogo|fundadores|misterio|kids|voces|cuentos\/\w+)\.json$/.test(url.pathname) || /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/')) { e.respondWith(networkFirst(req, e)); return; }
+  // las voces grabadas de los libros se oyen mientras bajan, por partes: así no se pueden guardar aquí
+  if (url.pathname.includes('/data/voces/')) return;
   // el traductor web se guarda aparte (js/traducir-web.js), para no perderlo al actualizar la app
   if (url.pathname.includes('/vendor/bergamot/modelos/')) return;
   // los libros del catálogo y sus resúmenes se guardan en IndexedDB al abrirlos: no duplicarlos aquí

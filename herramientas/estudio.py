@@ -56,7 +56,13 @@ def del_libro(g):
         cortes.append(h.index(l['t']))
     if cortes != sorted(cortes) or h[:cortes[0]] != '<p>':
         sys.exit(f"{g['id']}: los comienzos no van en orden o falta el principio")
+    parrafos = [(m.start(), m.end(), re.sub(r'<[^>]+>', '', m[1])) for m in re.finditer(r'<p[^>]*>(.*?)</p>', h, re.S)]
+    if re.sub(r'<p[^>]*>.*?</p>', '', h, flags=re.S).strip():
+        sys.exit(f"{g['id']}: el capítulo trae algo más que párrafos")
     for l, a, b in zip(g['lineas'], cortes, cortes[1:] + [len(h)]):
+        # b: qué párrafos cubre y cuántas letras de cada uno, para seguir la voz en el lector (js/libro.js)
+        letras = [(i, len(re.sub(r'<[^>]*>?|^[^<]*>', '', h[max(a, x):min(b, y)]))) for i, (x, y, _) in enumerate(parrafos) if x < b and y > a]
+        l['b'] = [[i, n] for i, n in letras if n]
         t = re.sub(r'</?i>', '*', h[a:b])
         l['t'] = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t))).strip()
         if l['t'].count('*') % 2:
@@ -71,7 +77,11 @@ def main():
         elif g['fuente'] == 'cuento':
             paginas = json.loads((RAIZ / f"data/cuentos/{g['id']}.json").read_text(encoding='utf-8'))['paginas']
             suyo, nuestro = ' '.join(p['t'] for p in paginas), ' '.join(sin_marcas(l['t']) for l in g['lineas'])
-            if suyo != nuestro:
+            faltan = [len(p['t'].split()) for p in paginas]
+            for l in g['lineas']:  # p: en qué pantalla del cuento va (js/kids.js)
+                l['p'] = next((i for i, n in enumerate(faltan) if n), 0)
+                faltan[l['p']] -= len(sin_marcas(l['t']).split())
+            if suyo != nuestro or any(faltan):
                 sys.exit(f"{g['id']}: el guion no dice lo mismo que el cuento\n  cuento: {suyo}\n  guion:  {nuestro}")
         for l in g['lineas']:
             l['id'] = g['id'] + '-' + hashlib.sha256(f"{l['q']}|{sin_marcas(l['t'])}".encode()).hexdigest()[:8]
@@ -80,6 +90,11 @@ def main():
             vistos.add(l['id'])
         largos = [len(sin_marcas(l['t']).split()) for l in g['lineas']]
         print(f"{g['id']}: {len(largos)} pedazos, {sum(largos)} palabras, el más largo de {max(largos)}")
+        if g['fuente'].startswith('libro:'):
+            _, g['obra'], cap = g['fuente'].split(':')
+            g['cap'] = int(cap)
+        elif g['fuente'] == 'cuento':
+            g['cuento'] = g['id']
         del g['fuente']
     datos = {'voces': {k: {'n': n, 'c': c} for k, (n, c) in VOCES.items()}, 'guiones': guiones}
     (RAIZ / 'data/estudio.json').write_text(json.dumps(datos, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
