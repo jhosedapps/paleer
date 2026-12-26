@@ -530,7 +530,7 @@ async function vBiblioteca() {
     return;
   }
   const lista = todos.filter(i => filtro === 'todo' || (filtro === 'comic' ? i.tipo === 'comic' : i.tipo === 'libro'));
-  const r = todos.find(i => progreso(i).leyendo);
+  const r = todos.length > 1 && todos.find(i => progreso(i).leyendo); // con un solo libro saldría dos veces
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Mi biblioteca</h1><button class="pri" data-add>+ Abrir archivos</button></div>
     ${r ? `<section class="hero" style="min-height:0;border-radius:20px;margin-bottom:28px"><div class="hbg" id="cBg"></div><div class="wrap" style="grid-template-columns:120px minmax(0,1fr);gap:24px;padding:28px">
@@ -858,18 +858,19 @@ function vPerfil() {
   const ultimas = ins.filter(b => b.hecho).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')).slice(0, 2);
   const cerca = new Set([...ultimas, ...ins.filter(b => !b.hecho).sort((a, b) => b.v / b.meta - a.v / a.meta), ...ins.filter(b => b.hecho)].slice(0, 4));
   const avisoRacha = ra.leyoHoy ? 'Leechuza está feliz: hoy ya leyeron juntos.' : 'Leechuza duerme. Se despierta cuando quieras leer.';
+  const leyo = ra.dias > 0 || r.caps > 0 || r.terminados > 0 || ganadas > 0; // sin nada leído, no se muestran ceros ni candados
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Perfil</h1></div>
     ${tarjetaFundador()}
     <button class="opinar" data-quien>${icono('lector')}<span><b>¿Quién va a leer?</b><small>Cambia a letra grande y pocos botones, o entra a Kids</small></span></button>
-    <section class="racha ${ra.leyoHoy ? 'on' : ''}">
+    ${leyo ? `<section class="racha ${ra.leyoHoy ? 'on' : ''}">
       <div class="rtop">${dibujo('leechuza', { pose: ra.leyoHoy ? '' : 'dormida', vivo: true })}<div><b>${plural(ra.racha, 'día')} de racha</b><span>${avisoRacha}</span></div></div>
       <div class="rsem">${ra.semana.map((d, i) => `<div class="${d.leido ? 'ok' : ''} ${d.hoy ? 'hoy' : ''}" role="img" aria-label="${DIAS[i]}${d.hoy ? ' (hoy)' : ''}: ${d.leido ? 'leíste' : d.futuro || d.hoy ? 'pendiente' : 'sin leer'}"><small>${d.l}</small><i>${d.leido ? icono('check') : ''}</i></div>`).join('')}</div>
       ${ra.mejor ? `<small class="rmejor">Tu mejor racha: ${plural(ra.mejor, 'día')}</small>` : ''}
-    </section>
+    </section>` : ''}
     ${tarjetaCompanero()}
     ${tarjetaCielo(catalogo)}
-    <div class="stats">
+    ${leyo ? `<div class="stats">
       <div class="stat"><b>${stats.fmtTiempo(r.total)}</b><span>leyendo en total</span></div>
       <div class="stat"><b>${ra.dias}</b><span>${ra.dias === 1 ? 'día de lectura' : 'días de lectura'}</span></div>
       <div class="stat"><b>${r.caps}</b><span>capítulos terminados</span></div>
@@ -883,7 +884,7 @@ function vPerfil() {
     </section>
     <div class="insh"><h2>Insignias</h2><small class="meta">${ganadas} de ${ins.length}</small></div>
     <div class="badges corta">${ins.map(b => `<div class="bdg ${b.hecho ? 'on' : ''}${cerca.has(b) ? '' : ' mas'}"><i>${icono(b.ico)}</i><b>${b.t}</b><small>${b.d}</small>${b.hecho ? '<em>Lograda</em>' : `<div class="pbar"><span style="width:${Math.round(b.v / b.meta * 100)}%"></span></div>${b.meta > 1 ? `<em>${b.fmt ? b.fmt(b.v) + ' de ' + b.fmt(b.meta) : b.v + ' de ' + b.meta}</em>` : ''}`}</div>`).join('')}</div>
-    <button data-insignias class="todas">Ver las ${ins.length} insignias</button>
+    <button data-insignias class="todas">Ver las ${ins.length} insignias</button>` : ''}
     <button class="opinar" data-escribenos>${icono('comentario')}<span><b>Escríbenos</b><small>Cuéntanos si algo falló, o qué te gusta y qué quieres que agreguemos</small></span></button>
     <section class="setsec copia"><h3>Copia de seguridad</h3>
       <p>Guarda tu progreso en un archivo, para cambiar de celular o pasar de la web a la app.</p>
@@ -908,7 +909,7 @@ function vPerfil() {
   view.querySelector('[data-quien]').onclick = () => quienLee();
   view.querySelector('[data-escribenos]').onclick = escribenos;
   view.querySelector('[data-creditos]').onclick = () => creditos();
-  view.querySelector('[data-insignias]').onclick = e => { view.querySelector('.badges').classList.remove('corta'); e.currentTarget.remove(); };
+  const vi = view.querySelector('[data-insignias]'); if (vi) vi.onclick = e => { view.querySelector('.badges').classList.remove('corta'); e.currentTarget.remove(); };
   view.querySelector('.links').onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (a === 'fundador') { ponerCodigo(); return; }
