@@ -44,6 +44,7 @@ En la ficha de cada obra. No salen en el modo sencillo ni en Kids.
 
 ## El lector de libros
 
+- **Mis listas** (`js/listas.js`, `#/listas`, desde Mi biblioteca y con «A una lista» en la ficha): listas de obras del catálogo con nombre propio. Viven en el dispositivo y en la copia de seguridad. Compartir no usa servidor: el enlace `#/compartida/<nombre>/<obra~obra>` lleva la lista adentro, así que no cambia si su dueño la edita después. Los archivos propios no entran.
 - **Minutos que quedan:** `stats.ritmo()` da la velocidad de esa persona. `medirRitmo()` (en `js/libro.js`) la aprende mientras lee: arranca en 230 palabras por minuto y no cuenta los saltos, la voz ni el libro abierto sin leer. Queda en el dispositivo y va en la copia de seguridad.
 - **Letra para dislexia:** en Aa. Es OpenDyslexic (licencia OFL) con la «ó» arreglada, que traía la tilde corrida. Como está cambiada no puede llevar ese nombre: se llama «Paleer Dislexia» y se arma con `herramientas/letra-dislexia.py`.
 - **Regla de lectura** (`js/regla.js`): también en Aa. Deja encendida la línea que se lee; se mueve con los botones, las flechas o tocando otra línea. Se esconde mientras suena la voz, y con ella la hoja no se dobla al pasar.
