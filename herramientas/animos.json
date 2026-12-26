@@ -104,5 +104,7 @@
  "ante-los-barbaros": {"animos": ["pensar"]},
  "cumbres-borrascosas": {"animos": ["amor", "misterio", "miedo"]},
  "orgullo-y-prejuicio": {"animos": ["amor", "reir", "calma"]},
- "orgullo-y-prejuicio": {"animos": ["amor", "reir", "calma"]}
+ "orgullo-y-prejuicio": {"animos": ["amor", "reir", "calma"]},
+ "hilo-de-arana": {"animos": ["misterio", "pensar", "miedo"]},
+ "tren-nocturno": {"animos": ["sonar", "calma", "pensar"]}
 }

@@ -100,5 +100,7 @@
 "ante-los-barbaros": {"frase": {"t": "Es un eco ya lejano...", "cap": 0}, "similares": ["ariel", "facundo", "zaratustra"]},
  "cumbres-borrascosas": {"frase": {"t": "1801. Acabo de volver de visitar a mi casero, el único vecino que me va a molestar.", "cap": 0}, "similares": ["frankenstein", "carmilla", "maria"]},
  "orgullo-y-prejuicio": {"frase": {"t": "Es una verdad reconocida por todo el mundo que un hombre soltero, dueño de una buena fortuna, tiene que estar necesitando una esposa.", "cap": 0}, "similares": ["cumbres-borrascosas", "pepita-jimenez", "maria"]},
- "orgullo-y-prejuicio": {"frase": {"t": "Es una verdad reconocida por todo el mundo que un hombre soltero, dueño de una buena fortuna, tiene que estar necesitando una esposa.", "cap": 0}, "similares": ["cumbres-borrascosas", "pepita-jimenez", "maria"]}
+ "orgullo-y-prejuicio": {"frase": {"t": "Es una verdad reconocida por todo el mundo que un hombre soltero, dueño de una buena fortuna, tiene que estar necesitando una esposa.", "cap": 0}, "similares": ["cumbres-borrascosas", "pepita-jimenez", "maria"]},
+ "hilo-de-arana": {"frase": {"t": "Sucedió un día. El Buda paseaba a solas, sin prisa, por la orilla del estanque de los lotos del paraíso.", "cap": 0}, "similares": ["rashomon", "restaurante-de-los-pedidos", "la-metamorfosis"]},
+ "tren-nocturno": {"frase": {"t": "—Entonces, ¿ustedes saben qué es en realidad esta cosa blanca y borrosa, que unos han llamado río, y otros, la huella de un chorro de leche?", "cap": 0}, "similares": ["restaurante-de-los-pedidos", "hilo-de-arana", "alicia"]}
 }
