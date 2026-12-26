@@ -17,11 +17,12 @@ const fallo = e => toast(e?.status ? e.message : 'No se pudo. Revisa tu conexió
 const foto = async (h, n) => { const u = URL.createObjectURL(await nube.bajarImagen(h, n)); urls.push(u); return u; };
 const MOTIVO = { copia: 'Derechos de autor', indebido: 'Contenido indebido', otro: 'Otro motivo' };
 
-export async function vRevisar(v, [id] = []) {
+export async function vRevisar(v, [id, ...mas] = []) {
   view = v; const yo = ++vez; urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   if (!revisa()) return vEntrar();
-  view.innerHTML = `<div class="wrap esc"><p class="meta" style="padding:40px 0">Cargando…</p></div>`;
+  if (!view.querySelector('.est1')) view.innerHTML = `<div class="wrap esc"><p class="meta" style="padding:40px 0">Cargando…</p></div>`;
   try {
+    if (id === 'estudio') { const m = await import('./estudio.js'); if (yo === vez) await m.vEstudio(v, mas); return; }
     if (id === 'lectores') { const n = await nube.rpc('rev_numeros', { p_mes: mes }); if (yo === vez) vNumeros(n); }
     else if (id === 'problemas') { problemas = await nube.rpc('rev_problemas'); if (yo === vez) vProblemas(); }
     else if (id === 'juntos') { parejas = await nube.rpc('rev_juntos'); if (yo === vez) vParejas(); }
@@ -31,7 +32,7 @@ export async function vRevisar(v, [id] = []) {
     if (yo !== vez) return; console.error(e);
     if (e.status === 401 || e.status === 403) { store.set('revisor', false); return vEntrar(); } // la cuenta de este celular cambió
     view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { cls: 'pjg' })}<h1>No se pudo cargar</h1><p>Revisa tu conexión.</p><button class="pri" data-r>Reintentar</button></div>`;
-    view.querySelector('[data-r]').onclick = () => vRevisar(v, [id]);
+    view.querySelector('[data-r]').onclick = () => vRevisar(v, [id, ...mas]);
   }
 }
 function vEntrar() {
@@ -59,6 +60,7 @@ function vLista() {
     <a class="escf revn" href="#/revisar/problemas">${icono('aviso')}<span><b>Problemas que contaron</b><small>${abiertos().length ? abiertos().length + ' por resolver' : 'Nada por resolver'}</small></span>${icono('siguiente')}</a>
     ${parejas.length ? `<a class="escf revn" href="#/revisar/juntos">${icono('dos')}<span><b>Reportes de «Leer juntos»</b><small>${parejas.some(p => !p.resuelto) ? parejas.filter(p => !p.resuelto).length + ' por revisar' : 'Nada por revisar'}</small></span>${icono('siguiente')}</a>` : ''}
     <a class="escf revn" href="#/revisar/lectores">${icono('ojo')}<span><b>Lectores por obra</b><small>Personas, capítulos leídos y anuncios</small></span>${icono('siguiente')}</a>
+    <a class="escf revn" href="#/revisar/estudio">${icono('micro')}<span><b>Estudio de grabación</b><small>Graba los cuentos con tu voz</small></span>${icono('siguiente')}</a>
     <div class="filt" id="rf">${FILTROS.map(([k, t]) => `<button data-f="${k}" class="${k === filtro ? 'on' : ''}">${t} · ${de(k).length}</button>`).join('')}</div>
     ${l.length ? `<div class="escl">${l.map(h => { const d = h.datos; return `<a class="escf" href="#/revisar/${h.id}"><i class="cover" data-cov="${h.id}"><span class="ph">${esc((d.titulo || '?')[0])}</span></i><span><b>${esc(d.titulo)}</b><small>${esc(d.nombre || '')}${d.clase ? ' · ' + esc(d.clase) : ''}${h.caps ? ' · ' + plural(h.caps, 'capítulo') : ''}</small><small>${h.estado === 'pendiente' ? `Llegó el ${fecha(h.enviada)}${h.publicada ? ' · <em>actualización</em>' : ''}` : ESTADO[h.estado]}</small></span>${icono('siguiente')}</a>`; }).join('')}</div>`
       : `<div class="nada">${dibujo('leechuza', { pose: filtro === 'pendiente' ? 'dormida' : '', cls: 'pjg' })}<p class="meta">${filtro === 'pendiente' ? 'No hay nada por revisar.' : 'Nada por aquí todavía.'}</p></div>`}
