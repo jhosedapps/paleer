@@ -3,6 +3,7 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const nat = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+export const uuid = () => crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 export const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;
 export const hoy = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 

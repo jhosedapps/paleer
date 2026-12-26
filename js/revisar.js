@@ -8,7 +8,7 @@ import * as nube from './nube.js';
 import { previa } from './historias.js';
 import { mesDe, mil, pintarNumeros } from './lecturas.js';
 
-let view, lectores, mes = null, datos = null, problemas = null, resueltos = false, filtro = 'pendiente', urls = [], vez = 0;
+let view, lectores, mes = null, datos = null, problemas = null, parejas = null, resueltos = false, filtro = 'pendiente', urls = [], vez = 0;
 export const usarLectores = l => { lectores = l; };
 export const revisa = () => store.get('revisor', false);
 const ESPACIO = 1e9;
@@ -24,8 +24,9 @@ export async function vRevisar(v, [id] = []) {
   try {
     if (id === 'lectores') { const n = await nube.rpc('rev_numeros', { p_mes: mes }); if (yo === vez) vNumeros(n); }
     else if (id === 'problemas') { problemas = await nube.rpc('rev_problemas'); if (yo === vez) vProblemas(); }
+    else if (id === 'juntos') { parejas = await nube.rpc('rev_juntos'); if (yo === vez) vParejas(); }
     else if (id) { const h = await nube.rpc('rev_historia', { p_id: id }); if (yo === vez) h ? await vFicha(h, yo) : location.replace('#/revisar'); }
-    else { [datos, problemas] = await Promise.all([nube.rpc('rev_lista'), nube.rpc('rev_problemas')]); if (yo === vez) { vLista(); limpiar(); } }
+    else { [datos, problemas, parejas] = await Promise.all([nube.rpc('rev_lista'), nube.rpc('rev_problemas'), nube.rpc('rev_juntos')]); if (yo === vez) { vLista(); limpiar(); } }
   } catch (e) {
     if (yo !== vez) return; console.error(e);
     if (e.status === 401 || e.status === 403) { store.set('revisor', false); return vEntrar(); } // la cuenta de este celular cambió
@@ -56,6 +57,7 @@ function vLista() {
   view.innerHTML = `<div class="wrap esc"><button class="back" data-volver>← Perfil</button><h1>Panel de administrador</h1>
     ${datos.reportes.length ? `<section class="escav cambios"><b>${plural(datos.reportes.length, 'reporte')} de lectores</b>${datos.reportes.map(r => `<div class="revr" data-r="${r.id}"><p><a href="#/obra/${esc(r.obra)}">${esc(r.titulo)}</a>: ${MOTIVO[r.motivo]}${r.texto ? `. «${esc(r.texto)}»` : ''}</p><div class="row"><button data-ver="${esc(r.historia)}">Abrir</button><button class="ghost" data-listo>Ya lo revisé</button></div></div>`).join('')}</section>` : ''}
     <a class="escf revn" href="#/revisar/problemas">${icono('aviso')}<span><b>Problemas que contaron</b><small>${abiertos().length ? abiertos().length + ' por resolver' : 'Nada por resolver'}</small></span>${icono('siguiente')}</a>
+    ${parejas.length ? `<a class="escf revn" href="#/revisar/juntos">${icono('dos')}<span><b>Reportes de «Leer juntos»</b><small>${parejas.some(p => !p.resuelto) ? parejas.filter(p => !p.resuelto).length + ' por revisar' : 'Nada por revisar'}</small></span>${icono('siguiente')}</a>` : ''}
     <a class="escf revn" href="#/revisar/lectores">${icono('ojo')}<span><b>Lectores por obra</b><small>Personas, capítulos leídos y anuncios</small></span>${icono('siguiente')}</a>
     <div class="filt" id="rf">${FILTROS.map(([k, t]) => `<button data-f="${k}" class="${k === filtro ? 'on' : ''}">${t} · ${de(k).length}</button>`).join('')}</div>
     ${l.length ? `<div class="escl">${l.map(h => { const d = h.datos; return `<a class="escf" href="#/revisar/${h.id}"><i class="cover" data-cov="${h.id}"><span class="ph">${esc((d.titulo || '?')[0])}</span></i><span><b>${esc(d.titulo)}</b><small>${esc(d.nombre || '')}${d.clase ? ' · ' + esc(d.clase) : ''}${h.caps ? ' · ' + plural(h.caps, 'capítulo') : ''}</small><small>${h.estado === 'pendiente' ? `Llegó el ${fecha(h.enviada)}${h.publicada ? ' · <em>actualización</em>' : ''}` : ESTADO[h.estado]}</small></span>${icono('siguiente')}</a>`; }).join('')}</div>`
@@ -147,6 +149,20 @@ function vProblemas() {
     } catch (x) { b.disabled = false; fallo(x); }
   });
 }
+/* ---------- reportes de «Leer juntos» (js/juntos.js). Solo llegan las notas que quien reportó ya podía leer ---------- */
+function vParejas() {
+  view.innerHTML = `<div class="wrap esc"><button class="back" data-volver>← Panel</button><h1>Reportes de «Leer juntos»</h1>
+    ${parejas.map(p => `<section class="setsec prob" data-id="${+p.id}"><small class="meta">${fecha(p.creado)}${p.resuelto ? ' · revisado' : ''}${p.vetado ? ' · ya no puede usar Leer juntos' : ''}</small><p><b>${esc(p.nombre)}</b>, en ${esc(p.obra)}</p>${p.texto ? `<p>${esc(p.texto)}</p>` : ''}
+      ${p.notas.length ? `<details><summary>Sus notas (${p.notas.length})</summary>${p.notas.map(n => `<p><small class="meta">Capítulo ${n.cap + 1}</small><br>${esc(n.texto)}</p>`).join('')}</details>` : '<p class="meta">No había notas suyas.</p>'}
+      <div class="row">${p.resuelto ? '' : '<button class="pri" data-q="resuelto">Ya lo revisé</button>'}<button data-q="${p.vetado ? 'permitir' : 'vetar'}">${p.vetado ? 'Dejar que vuelva' : 'No dejar que use Leer juntos'}</button><button class="ghost" data-q="borrar">Borrar</button></div></section>`).join('') || '<p class="meta">No hay reportes.</p>'}</div>`;
+  view.querySelector('[data-volver]').onclick = () => { location.hash = '#/revisar'; };
+  $$('.prob', view).forEach(s => s.querySelector('.row').onclick = async e => {
+    const b = e.target.closest('[data-q]'), q = b?.dataset.q; if (!b) return;
+    if (/borrar|vetar/.test(q) && !b.dataset.seguro) { b.dataset.seguro = 1; b.textContent = q === 'borrar' ? '¿Borrar para siempre?' : '¿Seguro? Se cierran sus lecturas'; return; }
+    b.disabled = true;
+    try { await nube.rpc('rev_juntos_decidir', { p_id: +s.dataset.id, p_que: q }); parejas = await nube.rpc('rev_juntos'); vParejas(); } catch (x) { b.disabled = false; fallo(x); }
+  });
+}
 const TEXTO = {
   aprobada: ['¿Publicar esta historia?', 'Sale en Explorar de una vez, para todos.', 'Un mensaje para su autor (opcional)', 'Publicar'],
   cambios: ['¿Qué debe cambiar?', 'Tu mensaje le aparece en la app. No se publica nada.', 'Ej: el capítulo 2 está cortado al final', 'Enviar'],
@@ -174,7 +190,7 @@ function decidir(h, que, leidos) {
   };
 }
 /* Para Perfil: cuántas esperan. Solo pregunta en el celular de quien revisa. */
-export async function porRevisar() { try { const [d, p] = await Promise.all([nube.rpc('rev_lista'), nube.rpc('rev_problemas')]); return d.historias.filter(h => h.estado === 'pendiente').length + d.reportes.length + p.filter(x => !x.resuelto).length; } catch { return 0; } }
+export async function porRevisar() { try { const [d, p, j] = await Promise.all([nube.rpc('rev_lista'), nube.rpc('rev_problemas'), nube.rpc('rev_juntos')]); return d.historias.filter(h => h.estado === 'pendiente').length + d.reportes.length + [...p, ...j].filter(x => !x.resuelto).length; } catch { return 0; } }
 
 /* ---------- «Reportar» en la ficha de una obra de creador (lo toca cualquier lector) ---------- */
 export function reportar(o) {

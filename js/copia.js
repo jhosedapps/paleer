@@ -1,6 +1,6 @@
 /* Copia de seguridad del progreso, en un archivo que guarda la propia persona (sin cuentas ni servidores).
    Lleva: estadísticas, velocidad de lectura, lo jugado (libro misterioso y personaje), rachas, insignias, el código de Fundador, por dónde iba cada obra, marcadores, subrayados, notas, ajustes, obras guardadas para después, listas, palabras buscadas y personas bloqueadas.
-   También las novelas que la persona está escribiendo y las claves de sus historias (js/historias.js).
+   También las novelas que la persona está escribiendo y las claves de sus historias (js/historias.js) y de «Leer juntos» (js/juntos.js).
    No lleva los archivos propios (pesan mucho) ni la cuenta anónima de comentarios (js/nube.js), que es una clave.
    Recuperar siempre SUMA a lo que ya hay: nunca borra ni pisa lo más reciente. */
 import { DB, persistir } from './db.js';
@@ -14,6 +14,7 @@ import * as bloq from './bloqueados.js';
 import * as guard from './guardadas.js';
 import * as listas from './listas.js';
 import * as palabras from './palabras.js';
+import * as juntos from './juntos.js';
 
 const FORMATO = 1, MAX = 30 * 1024 * 1024;
 /* Obras de una copia que aún no están en este dispositivo: archivos propios que falta volver a abrir
@@ -51,7 +52,7 @@ const limpiarNota = n => ({ id: txt(n.id, 60), libro: txt(n.libro, 120), cap: en
 async function crear(version) {
   const items = [...await DB.items(), ...pendientes()].map(resumir), ids = new Set(items.map(i => i.id));
   return { app: 'paleer', tipo: 'progreso', formato: FORMATO, version, creado: Date.now(),
-    stats: stats.datos(), ajustes: { libro: store.get('aj-libro', null), comic: store.get('aj-comic', null), sencillo: store.get('aj-sencillo', null) }, modo: modoElegido(), apodo: store.get('apodo', ''), bloqueados: bloq.bloqueados(), guardadas: guard.guardadas(), listas: listas.listas(), palabras: palabras.palabras(), fundador: fundador(),
+    stats: stats.datos(), ajustes: { libro: store.get('aj-libro', null), comic: store.get('aj-comic', null), sencillo: store.get('aj-sencillo', null) }, modo: modoElegido(), apodo: store.get('apodo', ''), bloqueados: bloq.bloqueados(), guardadas: guard.guardadas(), listas: listas.listas(), palabras: palabras.palabras(), juntos: juntos.paraCopia(), fundador: fundador(),
     historias: await historias.paraCopia(),
     items, notas: (await DB.todasNotas()).filter(n => ids.has(n.libro)) };
 }
@@ -81,7 +82,7 @@ export async function leerCopia(file) {
   let d; try { d = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); } catch { throw malo; }
   if (d?.app !== 'paleer' || d.tipo !== 'progreso') throw malo;
   if (!(d.formato <= FORMATO)) throw new Error("Esta copia es de una versión más nueva de Pa'leer. Actualiza la app e intenta otra vez");
-  return { creado: ent(d.creado, 1e14), stats: stats.limpiar(d.stats), ajustes: d.ajustes || {}, modo: d.modo === 'sencillo' ? 'sencillo' : null, apodo: txt(d.apodo, 40), bloqueados: bloq.limpiar(d.bloqueados), guardadas: guard.limpiar(d.guardadas), listas: listas.limpiar(d.listas), palabras: palabras.limpiar(d.palabras),
+  return { creado: ent(d.creado, 1e14), stats: stats.limpiar(d.stats), ajustes: d.ajustes || {}, modo: d.modo === 'sencillo' ? 'sencillo' : null, apodo: txt(d.apodo, 40), bloqueados: bloq.limpiar(d.bloqueados), guardadas: guard.limpiar(d.guardadas), listas: listas.limpiar(d.listas), palabras: palabras.limpiar(d.palabras), juntos: juntos.limpiar(d.juntos),
     fundador: { codigo: txt(d.fundador?.codigo, 40), desde: /^\d{4}-\d\d-\d\d$/.test(d.fundador?.desde) ? d.fundador.desde : '' },
     historias: d.historias, // se limpia en historias.deCopia
     items: lista(d.items).map(resumir).filter(i => i.id && (i.origen === 'propio' || i.id === 'cat-' + i.obra)),
@@ -146,7 +147,7 @@ export async function recuperar(d, catalogo, crearObra) {
   }
   if (d.modo && !modoElegido()) ponerModo(d.modo); else recargar();
   if (d.apodo && !store.get('apodo', '')) store.set('apodo', d.apodo);
-  bloq.unir(d.bloqueados); guard.unir(d.guardadas); listas.unir(d.listas); palabras.unir(d.palabras);
+  bloq.unir(d.bloqueados); guard.unir(d.guardadas); listas.unir(d.listas); palabras.unir(d.palabras); juntos.unir(d.juntos);
   if (d.fundador.codigo) await activar(d.fundador.codigo, d.fundador.desde).catch(() => {}); // si falla, lo demás se recupera igual
   await historias.deCopia(d.historias).catch(e => console.error(e));
   const aqui = new Map((await DB.todasNotas()).map(n => [n.id, n]));

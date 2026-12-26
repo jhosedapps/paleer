@@ -23,7 +23,7 @@ function reunir(cat) {
     const t = o.episodios?.length || o.capitulos || 1, l = e.ok ? t : Math.min(e.l, t), fig = figura(o.id, t), n = fig.p.length;
     // en las largas varios capítulos prenden una estrella y en las cortas uno prende varias; la última espera al final
     const lit = e.ok ? n : lim(Math.floor(l / t * n), 1, n - 1);
-    obras.push({ id: o.id, clave: id, o, fig, n, lit, l, t, ok: !!e.ok, fin: e.fin, visto: e.v || 0, pais: o.pais, titulo: o.titulo, ultimo: c.ultimo(id) });
+    obras.push({ id: o.id, clave: id, o, fig, n, lit, l, t, ok: !!e.ok, fin: e.fin, visto: e.v || 0, con: e.ok && e.con || '', pais: o.pais, titulo: o.titulo, ultimo: c.ultimo(id) });
   }
   const listas = obras.filter(x => x.ok);
   const secretas = SECRETAS.filter(s => c.secretas[s.id] || listas.filter(x => s.es(x.o)).length >= 5)
@@ -35,7 +35,7 @@ export const cuentaCielo = cat => { const { estrellas, completas } = reunir(cat)
 const lugar = x => x.secreta ? 'Constelación secreta' : `${x.pais} · ${x.ok ? 'completa' : `${x.l} de ${x.t}`}`;
 
 /* ---------- dibujos ---------- */
-const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="chal"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".16" stop-color="#d9ccff" stop-opacity=".6"/><stop offset=".45" stop-color="#8a6bff" stop-opacity=".22"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient></defs></svg>`;
+const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="chal"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".16" stop-color="#d9ccff" stop-opacity=".6"/><stop offset=".45" stop-color="#8a6bff" stop-opacity=".22"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient><radialGradient id="dor"><stop offset="0" stop-color="#fff3cf" stop-opacity=".9"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs></svg>`;
 /* Constelación en w×h píxeles. `anima`: dibuja lo que se prendió desde la última visita. */
 function dibujo(x, w, h, { r = 8.5, anima = false, brillos = false } = {}) {
   const { p, l, caja } = x.fig, m = r + 1;
@@ -49,9 +49,11 @@ function dibujo(x, w, h, { r = 8.5, anima = false, brillos = false } = {}) {
     ? `<g${anima && i >= x.visto ? ` class="cn" style="animation-delay:${((i - x.visto) * .07).toFixed(2)}s"` : ''}><circle cx="${a}" cy="${b}" r="${r}" fill="url(#chal)"/><circle cx="${a}" cy="${b}" r="${(r * .21).toFixed(1)}" fill="#fff"/></g>`
     : `<circle class="cx" cx="${a}" cy="${b}" r="${(r * .26).toFixed(1)}"/>`).join('');
   const img = caja ? `<image href="data/pandilla/${x.id}.svg" x="${x0 * k + dx}" y="${y0 * k + dy}" width="${bw * k}" height="${bh * k}"/>` : '';
+  // la estrella que se gana leyendo juntos: dos luces doradas, arriba a la derecha de la figura
+  const par = x.con ? `<g class="cpar${anima ? ' cn' : ''}"><circle cx="${w - r * 2.4}" cy="${r * 1.9}" r="${r * 1.7}" fill="url(#dor)"/><path d="M${w - r * 2.9} ${r * 1.9}L${w - r * 1.9} ${r * 1.6}"/><circle cx="${w - r * 2.9}" cy="${r * 1.9}" r="${(r * .3).toFixed(1)}"/><circle cx="${w - r * 1.9}" cy="${r * 1.6}" r="${(r * .24).toFixed(1)}"/></g>` : '';
   // titilan unas pocas, con opacidad y sin repintar
   const tw = brillos ? P.slice(0, x.lit).filter((_, i) => i % Math.ceil(x.lit / 4) === 1 % x.lit).map(([a, b], i) => `<i class="ctw" style="left:${a}px;top:${b}px;animation-delay:${-i * 1.3}s"></i>`).join('') : '';
-  return `<span class="cfig${nueva ? ' cnueva' : ''}" style="width:${w}px;height:${h}px"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${img}${lineas}${est}</svg>${tw}</span>`;
+  return `<span class="cfig${nueva ? ' cnueva' : ''}" style="width:${w}px;height:${h}px"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${img}${lineas}${est}${par}</svg>${tw}</span>`;
 }
 
 /* La luna de esta noche. Fórmula corta de Meeus: acierta la fase con un error de minutos a pocas horas. */
@@ -302,7 +304,7 @@ function htmlSello(x) {
   if (x.secreta) return `<img src="data/pandilla/${x.id}.svg" alt="" class="cper"><div><small>CONSTELACIÓN SECRETA</small><h2>${x.titulo}</h2><p>Apareció porque terminaste 5 obras de ${x.secreta.de}.<br>Descubierta el ${dia(x.fin || hoy())}</p></div>${cerrar}`;
   const falta = x.t - x.l;
   return `<img src="${esc(x.o.portada)}" alt="Portada de ${esc(x.titulo)}"><div><small>${x.ok ? 'SELLO ' + esc(dePais(x.pais)).toUpperCase() : 'EN CAMINO'}</small><h2>${esc(x.titulo)}</h2>
-    <p>${x.ok ? `${plural(x.t, 'capítulo')}, ${plural(x.n, 'estrella')}.<br>${x.fin ? `Terminada el ${dia(x.fin)}` : 'La terminaste antes de estrenar Tu cielo'}` : `${x.l} de ${plural(x.t, 'capítulo')}, ${plural(x.lit, 'estrella')}.<br>${falta === 1 ? 'Te falta 1 capítulo' : `Te faltan ${falta} capítulos`} para ${x.fig.suelta ? 'completarla' : 'ver su figura'}`}</p>
+    <p>${x.ok ? `${plural(x.t, 'capítulo')}, ${plural(x.n, 'estrella')}.<br>${x.fin ? `Terminada el ${dia(x.fin)}` : 'La terminaste antes de estrenar Tu cielo'}${x.con ? `<br><em class="csel2">La leíste con ${esc(x.con)}</em>` : ''}` : `${x.l} de ${plural(x.t, 'capítulo')}, ${plural(x.lit, 'estrella')}.<br>${falta === 1 ? 'Te falta 1 capítulo' : `Te faltan ${falta} capítulos`} para ${x.fig.suelta ? 'completarla' : 'ver su figura'}`}</p>
     <a href="#/obra/${esc(x.id)}">${x.ok ? 'Ver la obra' : 'Seguir leyendo'}</a></div>${cerrar}`;
 }
 

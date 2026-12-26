@@ -42,7 +42,7 @@ export function sumarRitmo(p, s) {
 }
 
 /* Tu cielo (js/cielo.js): lo leído de cada obra, aparte de la biblioteca para que no se apague si se elimina la obra.
-   l: capítulos leídos · ok: terminada · fin: día en que se terminó (falta si fue antes de que existiera Tu cielo) · v: estrellas que la persona ya vio prenderse.
+   l: capítulos leídos · con: con quién la terminó · ok: terminada · fin: día en que se terminó (falta si fue antes de que existiera Tu cielo) · v: estrellas que la persona ya vio prenderse.
    S.secretas: constelaciones secretas descubiertas y su fecha. */
 const enCielo = id => (S.cielo = S.cielo || {})[id] || (S.cielo[id] = { l: 0 });
 export function sincronizarCielo(items) {
@@ -56,6 +56,8 @@ export function sincronizarCielo(items) {
   for (const id of S.terminados) enCielo(id).ok = 1;
   if (JSON.stringify(S.cielo) !== antes) save();
 }
+/* `con`: con quién la leyó, si los dos la terminaron en «Leer juntos». Queda aunque después dejen de leer juntos. */
+export function compartida(id, nombre) { const c = enCielo(id); if (!c.con) { c.con = nombre; save(); } }
 export const cielo = () => ({ obras: S.cielo || {}, secretas: S.secretas || {}, ultimo: id => S.obras[id]?.ultimo || '' });
 export function cieloVisto(id, estrellas) { const c = enCielo(id); if ((c.v || 0) < estrellas) { c.v = estrellas; save(); } }
 export function descubrir(id) { S.secretas = S.secretas || {}; if (!S.secretas[id]) { S.secretas[id] = hoy(); save(); } }
@@ -178,11 +180,11 @@ export function limpiar(x) {
     personaje: /^\w{1,20}$/.test(x?.personaje) ? x.personaje : '', misterio: mapa(x?.misterio, DIA, limpiarMisterio), ritmo: limpiarRitmo(x?.ritmo),
     compa: /^\w{1,20}$/.test(x?.compa) ? x.compa : '',
     insignias: mapa(x?.insignias, /^\w{1,30}$/, fecha), secretas: mapa(x?.secretas, /^\w{1,30}$/, fecha),
-    cielo: mapa(x?.cielo, /^.{1,120}$/, c => c && typeof c === 'object' && { l: num(c.l, 1e5), ...(c.ok && { ok: 1 }), ...(fecha(c.fin) && { fin: c.fin }), ...(num(c.v, 27) && { v: num(c.v, 27) }) })
+    cielo: mapa(x?.cielo, /^.{1,120}$/, c => c && typeof c === 'object' && { l: num(c.l, 1e5), ...(c.ok && { ok: 1 }), ...(fecha(c.fin) && { fin: c.fin }), ...(num(c.v, 27) && { v: num(c.v, 27) }), ...(t(c.con) && { con: t(c.con).slice(0, 24) }) })
   };
 }
 const menor = (a, b) => a && b ? (a < b ? a : b) : a || b, mayor = (a, b) => (a || '') > (b || '') ? a : b;
-const juntarCielo = (a, b) => { const fin = menor(a?.fin, b.fin), v = Math.max(a?.v || 0, b.v || 0); return { l: Math.max(a?.l || 0, b.l), ...((a?.ok || b.ok) && { ok: 1 }), ...(fin && { fin }), ...(v && { v }) }; };
+const juntarCielo = (a, b) => { const fin = menor(a?.fin, b.fin), v = Math.max(a?.v || 0, b.v || 0); return { l: Math.max(a?.l || 0, b.l), ...((a?.ok || b.ok) && { ok: 1 }), ...(fin && { fin }), ...(v && { v }), ...((a?.con || b.con) && { con: a?.con || b.con }) }; };
 const juntarObra = (a, b) => a ? { ...a, seg: Math.max(a.seg, b.seg), primero: menor(a.primero, b.primero), ultimo: mayor(a.ultimo, b.ultimo) } : { ...b };
 /* Junta con lo de este dispositivo. Se queda con el mayor, no suma: recuperar dos veces la misma copia no infla nada. */
 export function unir(c) {
