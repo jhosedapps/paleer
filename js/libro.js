@@ -15,6 +15,8 @@ import { finCapitulo, celebrar } from './pandilla.js';
 import { compartible, compartirFrase, textoDeRango } from './compartir.js';
 import { hayAmbiente, abrirAmbiente, bajarAmbiente } from './ambiente.js';
 import { crearRegla } from './regla.js';
+import { abrirDormir, estadoDormir, revisarSueno, volumen } from './dormir.js';
+import * as palabras from './palabras.js';
 import { hayRecuerdo, tocaRecordar, abrirRecuerdo } from './recuerdo.js';
 
 const B = { it: null, ch: 0, notas: [], urls: [], onClose: null, onAsComic: null };
@@ -24,13 +26,15 @@ const regla = crearRegla({ bk, sc, tx, pag: () => pag(), pasar: d => pasar(d), c
 
 const totalPal = it => it.caps.reduce((a, c) => a + (c.n || 1), 0);
 
-export async function abrirLibro(it, { ch, p, ultima, onClose, onAsComic } = {}) {
+export async function abrirLibro(it, { ch, p, ultima, visita, onClose, onAsComic } = {}) {
   B.it = it; if (onClose) B.onClose = onClose; if (onAsComic !== undefined) B.onAsComic = onAsComic;
   const pr = it.progress || {};
   B.ch = ch ?? (pr.started ? pr.ch : 0);
   const pos = p ?? (pr.started && B.ch === pr.ch ? pr.p : 0);
+  // `visita`: vino a ver una frase de Mi cuaderno. Por dónde iba no se mueve hasta que lea más allá de las dos.
+  B.visita = visita && pr.started ? (pr.ch > B.ch || pr.ch === B.ch && pr.p > pos + 2 ? { ch: pr.ch, p: pr.p } : { ch: B.ch, p: pos + 2 }) : null;
   // si vuelve después de varios días a donde iba, primero se le recuerda qué pasó (`ultima`: la última vez que lo leyó)
-  const recordar = B.ch === pr.ch && tocaRecordar(it, ultima ?? it.updated);
+  const recordar = !visita && B.ch === pr.ch && tocaRecordar(it, ultima ?? it.updated);
   entrarLector(cerrarLibro);
   bk.hidden = false; document.body.style.overflow = 'hidden';
   aplicarLibro(bk);
@@ -295,12 +299,16 @@ function actualizarPos() {
   const restan = Math.max(0, Math.round((total - antes - frac * (it.caps[B.ch].n || 1)) / ppm));
   $('#bPos').textContent = `${pct}% del libro${capMin >= 1 ? ` · quedan ${capMin} min del capítulo` : restan ? ` · ${restan < 60 ? restan + ' min' : Math.round(restan / 60) + ' h'} en total` : ''}`
     + (pag() ? ` · pág. ${paginaActual() + 1} de ${paginas()}` : '');
-  it.pct = pct;
+  if (!B.visita) it.pct = pct;
   marcaActiva();
 }
 function guardarPos(ya) {
   clearTimeout(saveT);
-  const f = () => { const it = B.it; if (!it) return; it.progress = { ch: B.ch, p: bloqueActual(), started: true }; it.updated = Date.now(); DB.put(it); };
+  const f = () => {
+    const it = B.it, v = B.visita; if (!it) return;
+    if (v) { if (B.ch < v.ch || B.ch === v.ch && bloqueActual() <= v.p) return; B.visita = null; }
+    it.progress = { ch: B.ch, p: bloqueActual(), started: true }; it.updated = Date.now(); DB.put(it);
+  };
   if (ya) f(); else saveT = setTimeout(f, 600);
 }
 function capLeido() {
@@ -404,7 +412,7 @@ selBar.addEventListener('pointerdown', e => e.preventDefault());
 selBar.addEventListener('click', async e => {
   const b = e.target.closest('[data-sel]'); if (!b || !sel) return;
   const a = b.dataset.sel, s = sel;
-  if (a === 'def') { definir(s.texto); }
+  if (a === 'def') { definir(s.texto, s); }
   else if (a === 'tr') { traducirSel(s.texto); }
   else if (a === 'copy') { try { await navigator.clipboard.writeText(s.texto); toast('Copiado'); } catch { toast('No se pudo copiar'); } }
   else if (a === 'img') compartirFrase(B.imagen, s.completo);
@@ -417,12 +425,12 @@ async function nuevaNota(s, color) {
   B.notas.push(n); await DB.putNota(n); recargarNotas();
   return n;
 }
-function editarNota(n) {
+export function editarNota(n, luego = recargarNotas) {
   const b = openModal(`<h2>Nota</h2><p class="meta" style="font-style:italic;margin:0 0 12px">«${esc(n.texto.slice(0, 220))}${n.texto.length > 220 ? '…' : ''}»</p>
     <textarea id="nTxt" rows="5" placeholder="Escribe lo que pensaste…" autofocus>${esc(n.nota)}</textarea>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-c>Cancelar</button><button class="pri" data-ok>Guardar</button></div>`);
   b.querySelector('[data-c]').onclick = closeModal;
-  b.querySelector('[data-ok]').onclick = async () => { n.nota = b.querySelector('#nTxt').value.trim(); n.editada = Date.now(); await DB.putNota(n); recargarNotas(); closeModal(); toast('Nota guardada'); };
+  b.querySelector('[data-ok]').onclick = async () => { n.nota = b.querySelector('#nTxt').value.trim(); n.editada = Date.now(); await DB.putNota(n); luego(); closeModal(); toast('Nota guardada'); };
 }
 tx.addEventListener('click', e => {
   if (e.target.closest('.pjcielo')) return;
@@ -452,10 +460,14 @@ hlBar.addEventListener('click', async e => {
 });
 
 /* ---------- diccionario ---------- */
-async function definir(palabra) {
+async function definir(palabra, s) {
   const w = dicc.limpiarPalabra(palabra).split(/\s+/)[0];
   const box = openSheet(`<div id="dRes"><p class="meta">Buscando «${esc(w)}»…</p></div>`);
-  try { box.querySelector('#dRes').innerHTML = dicc.html(await dicc.buscar(w)); }
+  const it = B.it, donde = { l: it.id, t: it.titulo, c: B.ch, p: s.p, x: palabras.oracion(tx.querySelector(`[data-i="${s.p}"]`)?.textContent || '', s.s, s.e) };
+  try {
+    const d = await dicc.buscar(w); box.querySelector('#dRes').innerHTML = dicc.html(d);
+    if (d.res.length && !it.prueba) palabras.anotar(d.res[0].p, donde); // queda en Mi cuaderno
+  }
   catch { box.querySelector('#dRes').innerHTML = '<p class="meta">No se pudo abrir el diccionario. Si es la primera vez, necesitas internet para descargarlo.</p>'; }
 }
 
@@ -518,6 +530,7 @@ function panel(tab = 'caps') {
   if (tab === 'caps') body = `<ul class="list">${it.caps.map((c, i) => `<li><button data-go="${i}:0" class="${i === B.ch ? 'cur' : ''}">${esc(c.t)}${c.leido ? '<small>Leído</small>' : ''}</button></li>`).join('')}</ul>`;
   if (tab === 'marks') body = (it.marks || []).length ? `<ul class="list">${[...it.marks].sort((a, b) => a.ch - b.ch || a.p - b.p).map(m => `<li><button data-go="${m.ch}:${m.p}">${esc(m.t || 'Marcador')}<small>${esc(it.caps[m.ch]?.t || '')}</small></button></li>`).join('')}</ul>` : '<p class="meta">Toca el ícono de marcador arriba para guardar el punto donde vas.</p>';
   if (tab === 'notas') body = B.notas.length ? `<ul class="list">${[...B.notas].sort((a, b) => a.cap - b.cap || a.p - b.p).map(n => `<li><button data-go="${n.cap}:${n.p}" style="box-shadow:inset 3px 0 0 ${esc(n.color)}">«${esc(n.texto.slice(0, 120))}»${n.nota ? `<small>${esc(n.nota)}</small>` : ''}<small>${esc(it.caps[n.cap]?.t || '')}</small></button></li>`).join('')}</ul>` : '<p class="meta">Selecciona un texto y elige un color para subrayarlo o toca «Nota» para escribir algo.</p>';
+  if (tab === 'notas') body += `<a class="btn cuver" href="#/cuaderno">${icono('cuaderno')} Ver todo en Mi cuaderno</a>`;
   const box = openSheet(`<h3>${esc(it.titulo)}</h3>${tabs}${body}`);
   box.onclick = e => {
     const t = e.target.closest('[data-t]'); if (t) { panel(t.dataset.t); return; }
@@ -532,12 +545,14 @@ $('#bMas').onclick = () => {
     ${hayRecuerdo(B.it, pos) ? `<li><button data-m="recuerdo">${icono('recordar')} ¿En qué iba?</button></li>` : ''}
     <li><button data-m="indice">${icono('indice')} Índice, marcadores y notas</button></li>
     ${hayAmbiente ? `<li><button data-m="ambiente">${icono('sonido')} Ambiente<small>Lluvia, bosque o fuego</small></button></li>` : ''}
+    <li><button data-m="dormir">${icono('dormir')} Modo dormir<small>${estadoDormir()}</small></button></li>
     <li><button data-m="fondo">${fondo()}</button></li>
     <li><button data-m="problema">${icono('aviso')} Contar un problema</button></li></ul>`);
   box.onclick = e => {
     const b = e.target.closest('[data-m]'); if (!b) return;
     if (b.dataset.m === 'indice') panel();
     else if (b.dataset.m === 'ambiente') abrirAmbiente();
+    else if (b.dataset.m === 'dormir') abrirDormir();
     else if (b.dataset.m === 'problema') { closeSheet(); contarProblema(leyendo(B.it, B.it.caps[pos.ch]?.t || `capítulo ${pos.ch + 1}`, `capítulo ${pos.ch + 1}, párrafo ${pos.p + 1}`)); }
     else if (b.dataset.m === 'recuerdo') abrirRecuerdo(B.it, { pos }).then(ok => ok || toast('Todavía no hay nada que recordar.'));
     else { // sigue abierto, para ver cada fondo detrás
@@ -631,11 +646,12 @@ const voz = {
     this.k = 0; this.hablar();
   },
   hablar() {
+    revisarSueno(); if (this.dormirse) { this.parar(); return; } // Modo dormir: para al terminar la frase
     if (!this.activo) return;
     if (this.k >= this.partes.length) { this.i++; this.leer(); return; }
     const u = new SpeechSynthesisUtterance(this.partes[this.k]), tok = this.tok;
     const v = this.elegida(); if (v) { try { u.voice = v; } catch {} u.lang = v.lang; } else u.lang = 'es-419';
-    u.rate = aj.libro.vel || 1;
+    u.rate = aj.libro.vel || 1; u.volume = volumen();
     u.onend = () => { if (tok === this.tok && this.activo && !this.pausado) { this.k++; this.hablar(); } };
     u.onerror = e => {
       if (tok !== this.tok || e.error === 'interrupted' || e.error === 'canceled' || !this.activo || this.pausado) return;
@@ -654,13 +670,14 @@ const voz = {
   saltar(d) { if (!this.activo) return; this.i = Math.max(0, this.i + d); this.pausado = false; $('#ttsPlay').textContent = '⏸'; this.leer(); },
   parar() {
     if (!this.activo && $('#ttsBar').hidden) return;
-    this.activo = false; this.pausado = false;
+    this.activo = false; this.pausado = false; this.dormirse = false; clearTimeout(this.sueno);
     this.ult = { it: B.it?.id, ch: B.ch, i: this.i }; pintarOir();
     this.callar();
     $$('.tts-on', tx).forEach(e => e.classList.remove('tts-on'));
     $('#ttsBar').hidden = true; $('#ttsPlay').textContent = '⏸';
   }
 };
+addEventListener('paleer:dormir', () => { if (!bk.hidden) guardarPos(true); if (voz.activo) { if (voz.pausado) voz.parar(); else { voz.dormirse = true; voz.sueno = setTimeout(() => voz.parar(), 20000); } } });
 $('#bOir').onclick = () => { voz.activo ? voz.parar() : voz.empezar(); };
 function pintarOir() { // el botón de la barra y el del modo sencillo
   bajarAmbiente(voz.activo); regla.luego(); if (voz.activo) regla.pintar();
