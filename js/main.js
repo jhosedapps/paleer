@@ -114,12 +114,12 @@ const etiqueta = it => it.tipo === 'comic' ? (it.origen === 'catalogo' ? claseCo
 function tarjetaObra(o, extra = '') {
   const it = items.find(i => i.id === 'cat-' + o.id);
   const p = it ? progreso(it) : null;
-  return `<a class="card" href="#/obra/${esc(o.id)}"><div class="cover"><img src="${esc(mini(o.portada))}" alt="Portada de ${esc(o.titulo)}" loading="lazy">${p && p.pct ? `<div class="bar"><i style="width:${p.pct}%"></i></div>` : ''}</div><b>${esc(o.titulo)}</b><small>${esc(o.autor)}${extra}</small></a>`;
+  return `<a class="card" href="#/obra/${esc(o.id)}"><div class="cover"><img src="${esc(mini(o.portada))}" alt="Portada de ${esc(o.titulo)}" loading="lazy">${p && p.pct ? `<div class="bar"><i style="width:${p.pct}%"></i></div>` : ''}</div><small>${esc(o.autor)}${extra}</small></a>`;
 }
 function tarjetaItem(it) {
   const p = progreso(it);
   const href = it.origen === 'catalogo' && it.obra ? `#/obra/${esc(it.obra)}` : `#/item/${esc(it.id)}`;
-  return `<a class="card" href="${href}"><div class="cover"><img data-cv="${esc(it.id)}" alt="Portada de ${esc(it.titulo)}" hidden>${placeholderCover(it.titulo)}<span class="tag">${esc(etiqueta(it))}</span><div class="bar"><i style="width:${p.pct}%"></i></div></div><b>${esc(it.titulo)}</b><small>${esc(p.txt)}</small></a>`;
+  return `<a class="card" href="${href}"><div class="cover"><img data-cv="${esc(it.id)}" alt="Portada de ${esc(it.titulo)}" hidden>${placeholderCover(it.titulo)}<span class="tag">${esc(etiqueta(it))}</span><div class="bar"><i style="width:${p.pct}%"></i></div></div>${it.origen === 'catalogo' ? '' : `<b>${esc(it.titulo)}</b>`}<small>${esc(p.txt)}</small></a>`;
 }
 async function pintarPortadas(root) {
   for (const im of $$('img[data-cv]', root)) {

@@ -60,19 +60,21 @@ export const cielo = () => ({ obras: S.cielo || {}, secretas: S.secretas || {}, 
 export function cieloVisto(id, estrellas) { const c = enCielo(id); if ((c.v || 0) < estrellas) { c.v = estrellas; save(); } }
 export function descubrir(id) { S.secretas = S.secretas || {}; if (!S.secretas[id]) { S.secretas[id] = hoy(); save(); } }
 
+const MINIMO = 120; // segundos de lectura para que el día cuente en la racha
+const cuenta = k => (S.dias[k] || 0) >= MINIMO;
 /* Racha: días seguidos con lectura. Si hoy aún no se ha leído, sigue viva hasta la medianoche. */
 export function rachas() {
-  let racha = 0; const d = new Date(), leyoHoy = !!S.dias[hoy(d)];
+  let racha = 0; const d = new Date(), leyoHoy = cuenta(hoy(d));
   if (!leyoHoy) d.setDate(d.getDate() - 1);
-  while (S.dias[hoy(d)]) { racha++; d.setDate(d.getDate() - 1); }
+  while (cuenta(hoy(d))) { racha++; d.setDate(d.getDate() - 1); }
   let mejor = 0, n = 0, espera = '';
-  for (const k of Object.keys(S.dias).sort()) {
+  for (const k of Object.keys(S.dias).filter(cuenta).sort()) {
     n = k === espera ? n + 1 : 1; mejor = Math.max(mejor, n);
     const s = new Date(k + 'T12:00'); s.setDate(s.getDate() + 1); espera = hoy(s);
   }
   // la semana actual, de lunes a domingo
   const lunes = new Date(); lunes.setHours(12, 0, 0, 0); lunes.setDate(lunes.getDate() - (lunes.getDay() + 6) % 7);
-  const semana = [...'LMMJVSD'].map((l, i) => { const x = new Date(lunes); x.setDate(x.getDate() + i); const k = hoy(x); return { l, k, leido: !!S.dias[k], hoy: k === hoy(), futuro: k > hoy() }; });
+  const semana = [...'LMMJVSD'].map((l, i) => { const x = new Date(lunes); x.setDate(x.getDate() + i); const k = hoy(x); return { l, k, leido: cuenta(k), hoy: k === hoy(), futuro: k > hoy() }; });
   // conHoy: la racha contando hoy, para el fin de capítulo (el tiempo de hoy puede no estar guardado todavía)
   return { racha, mejor, leyoHoy, dias: Object.keys(S.dias).length, semana, conHoy: racha + (leyoHoy ? 0 : 1) };
 }
@@ -99,8 +101,9 @@ export function retos() {
   const seg = dias.reduce((a, [, s]) => a + s, 0);
   const delMes = Object.values(S.obras).filter(o => (o.ultimo || '').startsWith(m) && o.origen === 'catalogo');
   const { racha } = resumen();
+  const leidos = dias.filter(([d]) => cuenta(d)).length;
   return [
-    { ico: 'calendario', t: '10 días', d: 'Lee 10 días distintos este mes', v: dias.length, meta: 10 },
+    { ico: 'calendario', t: '10 días', d: 'Lee 10 días distintos este mes', v: leidos, meta: 10 },
     { ico: 'libro', t: '15 capítulos', d: 'Termina 15 capítulos', v: (S.capsMes || {})[m] || 0, meta: 15 },
     { ico: 'reloj', t: '3 horas', d: 'Suma 3 horas de lectura', v: Math.floor(seg / 60), meta: 180, fmt: v => fmtTiempo(v * 60) },
     { ico: 'llama', t: 'Racha de 7', d: 'Lee 7 días seguidos', v: racha, meta: 7 },
