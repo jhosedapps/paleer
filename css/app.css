@@ -86,7 +86,7 @@ main{outline:none;padding-bottom:64px}
 .viva .hcov::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);animation:hbrillo 9s ease-in-out infinite}
 .viva .hbg{animation:hfondo 26s ease-in-out infinite}
 .viva:is(.quieta,.lejos) :is(.hbg,.hcov),.viva:is(.quieta,.lejos) .hcov::after{animation-play-state:paused}
-body:has(#rd:not([hidden])) .viva *,body:has(#bk:not([hidden])) .viva *{animation-play-state:paused}
+body:has(:is(#rd,#bk):not([hidden])) .viva :is(.hbg,.hcov),body:has(:is(#rd,#bk):not([hidden])) .viva .hcov::after{animation-play-state:paused}
 .hmov{position:absolute;z-index:2;top:12px;right:clamp(16px,4vw,48px);width:44px;padding:0;display:grid;place-items:center;background:rgba(10,10,15,.45)}
 .hmov svg{width:18px;height:18px}
 @keyframes hflota{0%,100%{transform:rotate(3deg)}50%{transform:translateY(-10px) rotate(1deg) scale(1.015)}}
