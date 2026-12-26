@@ -163,6 +163,21 @@ function leidoDe(o, c) {
   if (c !== undefined) return (it.tipo === 'comic' ? it.chapters[c]?.read : it.caps[c]?.leido) ? 2 : 0;
   const p = progreso(it); return p.pct === 100 ? 2 : p.leyendo ? 1 : 0;
 }
+/* Portada viva: la del destacado se mueve despacio (css/app.css, «Portada viva») y se puede dejar quieta.
+   Fuera de la pantalla también se detiene, para no gastar batería. */
+let miraPortada = null;
+function portadaViva(h) {
+  const b = h.querySelector('[data-mov]');
+  const pintar = () => {
+    const quieta = store.get('portadaQuieta', false), t = quieta ? 'Mover la portada' : 'Dejar quieta la portada';
+    h.classList.toggle('quieta', quieta); b.innerHTML = icono(quieta ? 'play' : 'pausa'); b.title = t; b.setAttribute('aria-label', t);
+  };
+  b.onclick = () => { store.set('portadaQuieta', !store.get('portadaQuieta', false)); pintar(); };
+  pintar();
+  miraPortada?.disconnect();
+  miraPortada = new IntersectionObserver(([e]) => h.classList.toggle('lejos', !e.isIntersecting));
+  miraPortada.observe(h);
+}
 async function vExplorar() {
   const obras = catalogo.obras;
   if (!obras.length) { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<h1>Sin conexión</h1><p>Conéctate a internet una vez para cargar el catálogo. Mientras tanto puedes leer lo que tienes en Mi biblioteca.</p><a href="#/biblioteca"><button class="pri">Ir a Mi biblioteca</button></a></div>`; return; }
@@ -171,14 +186,14 @@ async function vExplorar() {
   const dest = obras[dia % obras.length];
   const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
   view.innerHTML = `
-  <section class="hero"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
+  <section class="hero viva"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
     <div class="wrap"><div>
       <small>${dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + (dest.propia ? ' original' : ' libre') : 'Clásico gratis'} · ${esc(dest.pais)}</small>
       <h1>${esc(dest.titulo)}</h1>
       <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)}${dest.tipo === 'comic' ? '' : ' de lectura'}</span></div>
       <p>${esc(dest.sinopsis)}</p>
       <div class="row"><a href="#/leer/${esc(dest.id)}"><button class="pri">Leer gratis</button></a><a href="#/obra/${esc(dest.id)}"><button>Más información</button></a></div>
-    </div><img class="hcov" loading="lazy" src="${esc(dest.portada)}" alt=""></div></section>
+    </div><div class="hcov"><img loading="lazy" src="${esc(dest.portada)}" alt=""></div></div><button class="hmov" data-mov></button></section>
   <div class="wrap">
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
     <div class="puertas"><a class="puerta" href="#/descubrir">${icono('cartas')}<span><b>Descubrir</b><small>Desliza y encuentra tu próxima lectura</small></span></a>
@@ -193,6 +208,7 @@ async function vExplorar() {
     <p class="lic">Todo el catálogo es de dominio público, tiene licencia libre, lo publica su propio autor o es nuestro. Textos de Project Gutenberg y Wikisource, cómics de autores que permiten compartirlos y portadas con pinturas e ilustraciones de dominio público.${WEB ? '' : ' <a href="/catalogo/">Ver la lista completa</a>.'}</p>
   </div>`;
   view.querySelector('[data-kids]').onclick = entrarKids;
+  portadaViva(view.querySelector('.hero'));
   conectarQueLeer(obras, leidoDe);
   pintarPortadas(view);
 }

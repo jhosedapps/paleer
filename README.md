@@ -64,6 +64,10 @@ Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como 
 
 `FILAS`, en `js/main.js`. Cada una muestra 10 obras que cambian cada día y ninguna obra sale en dos filas el mismo día. «Ver todas» abre la fila completa (`#/catalogo/<clave>`) y `#/catalogo` es la lista entera por género. Una obra nueva entra sola en su fila por su región y su tipo.
 
+## Portada viva
+
+La carátula del destacado de Explorar flota, le pasa un brillo y el fondo se mueve apenas. Es solo CSS («Portada viva», en `css/app.css`). El botón de pausa la deja quieta y se recuerda en el dispositivo (`paleer-portadaQuieta`; no va en la copia de seguridad). También se detiene fuera de la pantalla y al leer, y no se mueve si el celular pide menos movimiento. Kids y el modo sencillo no la usan.
+
 ## Descubrir
 
 Una obra por pantalla con su primera frase, para pasar deslizando (`js/descubrir.js`, `#/descubrir`). Entra desde Explorar, al lado de Kids. Usa la `frase` de cada ficha; los cómics salen con portada y sinopsis. El orden cambia cada día y no hay banners.
