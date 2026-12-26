@@ -37,6 +37,7 @@ import * as escribir from './escribir.js';
 import * as revisar from './revisar.js';
 import { bajarPaginas, soltarPaginas } from './bajar.js';
 import { contarProblema, mandarPendientes } from './problema.js';
+import * as juntos from './juntos.js';
 
 const view = $('#view');
 let items = [], catalogo = { obras: [], masLeidos: [], creadores: [] };
@@ -74,7 +75,7 @@ async function pedirCreadas() {
   if (pedidas || enKids() || !propias.obras.length) return; pedidas = true;
   const antes = catalogo; await historias.traerPublicadas(sumarCreadas); await cargarItems();
   // la pantalla se repinta solo si las muestra y nadie está leyendo ni respondiendo algo
-  if (catalogo !== antes && /^#\/(explorar|catalogo|obra|creador|listas?|compartida)(\/|$)/.test(location.hash) && $('#modal').hidden && $('#rd').hidden && $('#bk').hidden && scrollY < 200) { primera = true; render(); }
+  if (catalogo !== antes && /^#\/(explorar|catalogo|obra|creador|listas?|compartida|juntos|invitacion)(\/|$)/.test(location.hash) && $('#modal').hidden && $('#rd').hidden && $('#bk').hidden && scrollY < 200) { primera = true; render(); }
 }
 addEventListener('paleer:publicadas', () => { pedidas = false; pedirCreadas(); });
 const propios = () => items.filter(i => i.origen === 'propio');
@@ -301,6 +302,7 @@ async function vObra(id) {
       <div class="row"><button class="pri" data-leer>${cont}</button>${iba ? botonRecuerdo() : ''}${apoyo ? `<button class="apoyar" data-apoyo>${ico('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>')} Apoyar al autor</button>` : ''}${p ? `<span class="meta">${esc(p.txt)}</span>` : ''}</div>
     </div></div>
     ${sencillo() ? '' : `<div class="acciones">${botonGuardar(id)}${botonLista(id)}<button data-enlace>${icono('compartir')} Compartir</button>${it ? `<button data-quitar>${icono('basura')} Quitar</button>` : ''}</div>`}
+    <div id="fJun"></div>
     <p class="syn">${esc(o.sinopsis)}</p>
     ${f ? `<figure class="frase"><figcaption>Así empieza${f.de ? ` «${esc(f.de)}»` : ''}</figcaption><blockquote>${esc(f.t).replace(/\n/g, '<br>')}</blockquote>${pr?.started ? '' : '<button class="ghost" data-frase>Seguir leyendo desde aquí</button>'}</figure>` : ''}
     ${lista ? `<ul class="chs${corta ? ' corta' : ''}">${lista}</ul>` : ''}
@@ -325,6 +327,7 @@ async function vObra(id) {
   view.querySelector('[data-iba]')?.addEventListener('click', () => { it.dueno = dueno(o); it.recuerdos = o.recuerdos; recordar(it, () => leerObra(id)); });
   view.querySelector('[data-frase]')?.addEventListener('click', () => leerObra(id, f.cap));
   view.querySelector('[data-reportar]')?.addEventListener('click', () => revisar.reportar(o));
+  juntos.enFicha($('#fJun'), o, it);
   if (corta) $$('.chs li', view).forEach((li, i) => li.classList.toggle('mas', i < desde || i >= desde + 5));
   view.querySelector('[data-lista]')?.addEventListener('click', e => { view.querySelector('.chs').classList.remove('corta'); e.target.remove(); });
   if (!sencillo()) comentariosFicha($('#fCom'), { obra: id, quien: dueno(o),
@@ -743,6 +746,7 @@ function vComunidad() {
   view.innerHTML = `<div class="wrap">
     <div class="libh"><h1>Comunidad</h1></div>
     ${tarjetaJuegos()}
+    <a class="verlista" href="#/juntos">${icono('dos')}<span><b>Leer juntos</b><small>${esc(juntos.resumen())}</small></span>${icono('siguiente')}</a>
     <section class="votos" id="votos"></section>
     <section class="retos"><div class="sh"><h2>Retos de ${mes}</h2><small class="meta">${hechos} de ${rs.length} logrados</small></div>
       <p class="meta" style="margin-top:-4px">Se cuentan solo en este dispositivo, sin cuenta. Cada mes empiezan de nuevo.</p>
@@ -913,7 +917,7 @@ function vPerfil() {
       <div class="row"><button class="pri" data-copia="guardar">${icono('descargar')} Guardar copia</button><button data-copia="recuperar">${icono('subir')} Recuperar copia</button></div>
       <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia">
       <details><summary>Qué lleva la copia</summary>
-        <p>Tu racha, insignias, tu cielo, notas, palabras buscadas, marcadores, por dónde ibas, las obras guardadas para después, tus listas y las novelas que estés escribiendo.</p>
+        <p>Tu racha, insignias, tu cielo, notas, palabras buscadas, marcadores, por dónde ibas, las obras guardadas para después, tus listas, con quién lees y las novelas que estés escribiendo.</p>
         <p>Tus propios libros y cómics no van porque pesan mucho. Guárdalos aparte: cuando los abras en el otro celular, siguen donde ibas.</p></details></section>
     <details class="setsec plega"><summary><h3>Ajustes de lectura</h3><small>Letra, fondo y forma de pasar las páginas</small></summary>
       <section><h4>Para libros</h4><div data-aj id="ajL">${htmlLibro()}</div></section>
@@ -944,18 +948,22 @@ function vPerfil() {
     else if (a === 'borrar') {
       const b = openModal(`<h2>¿Borrar todo?</h2><p class="meta">Se borran de este dispositivo tus archivos, tu progreso, notas, marcadores, estadísticas y las historias que estés escribiendo. No se puede deshacer. Si quieres conservar tu progreso, guarda antes una copia de seguridad.${fundador() ? ' También se quita tu insignia de Fundador: guarda tu código para volver a activarla.' : ''}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button data-c>Cancelar</button><button class="pri" data-ok>Sí, borrar todo</button></div>`);
       b.querySelector('[data-c]').onclick = closeModal;
-      b.querySelector('[data-ok]').onclick = async () => { await DB.borrarTodo(); await historias.borrarTodo(); try { Object.keys(localStorage).filter(k => k.startsWith('paleer-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
+      b.querySelector('[data-ok]').onclick = async () => { await juntos.borrarTodo(); await DB.borrarTodo(); await historias.borrarTodo(); try { Object.keys(localStorage).filter(k => k.startsWith('paleer-')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
     }
   };
 }
 /* ---------- Personas bloqueadas en los comentarios (js/bloqueados.js) ---------- */
 function verBloqueados() {
-  const m = openModal(`<h2>Personas bloqueadas</h2><p class="meta">No ves sus comentarios en ninguna obra. Ellas no saben que las bloqueaste.</p>
+  const m = openModal(`<h2>Personas bloqueadas</h2><p class="meta">No ves sus comentarios, o no pueden volver a leer contigo en «Leer juntos». Ellas no saben que las bloqueaste.</p>
     <div class="bloqs">${bloqueados().map(b => `<div><b>${esc(b.apodo || 'Sin apodo')}</b><button data-des="${esc(b.autor)}">Desbloquear</button></div>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="pri" data-ok>Listo</button></div>`, { onClose: () => { if (location.hash === '#/perfil') { const y = scrollY; vPerfil(); scrollTo(0, y); } } });
   m.querySelector('[data-ok]').onclick = closeModal;
-  m.querySelector('.bloqs').onclick = e => {
-    const b = e.target.closest('[data-des]'); if (!b) return;
+  m.querySelector('.bloqs').onclick = async e => {
+    const b = e.target.closest('[data-des]'); if (!b || b.disabled) return;
+    if (bloqueados().find(x => x.autor === b.dataset.des)?.juntos) {
+      b.disabled = true;
+      try { await juntos.desbloquear(b.dataset.des); } catch { b.disabled = false; toast('No se pudo. Revisa tu conexión'); return; }
+    }
     desbloquear(b.dataset.des); b.parentElement.remove();
     if (!bloqueados().length) closeModal();
   };
@@ -1018,8 +1026,9 @@ function creditos() {
    3: en Kids el año se pregunta al entrar, no al salir.
    4: nombra la velocidad de lectura, los juegos y «Para leer después», que se quedan en el dispositivo.
    5: las palabras buscadas de Mi cuaderno.
-   6: Mis listas y su enlace para compartir. */
-const TEXTOS = 6;
+   6: Mis listas y su enlace para compartir.
+   7: Leer juntos. */
+const TEXTOS = 7;
 function quienLee(inicio) {
   const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
     <div class="bvq">
@@ -1106,7 +1115,7 @@ async function render() {
   const [, arg, ...mas] = location.hash.replace(/^#\/?/, '').split('/');
   if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
-  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', cuaderno: 'biblioteca', listas: 'biblioteca', lista: 'biblioteca', comunidad: 'comunidad', personaje: 'comunidad', misterio: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
+  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', cuaderno: 'biblioteca', listas: 'biblioteca', lista: 'biblioteca', comunidad: 'comunidad', juntos: 'comunidad', invitacion: 'comunidad', personaje: 'comunidad', misterio: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
   document.body.classList.toggle('encielo', ruta === 'cielo' || ruta === 'descubrir');
@@ -1124,6 +1133,9 @@ async function render() {
   else if (ruta === 'lista') { if (!listas.vLista(view, catalogo, leerUrl(arg), tarjetaObra)) vNoExiste(); }
   else if (ruta === 'compartida') { if (!listas.vCompartida(view, catalogo, leerUrl(arg), leerUrl(mas[0]), tarjetaObra)) vNoExiste(); }
   else if (ruta === 'comunidad') vComunidad();
+  else if (ruta === 'juntos' && !arg) juntos.vJuntos(view, catalogo);
+  else if (ruta === 'juntos') { if (!await juntos.vPareja(view, catalogo, leerUrl(arg), leerObra)) location.replace('#/juntos'); }
+  else if (ruta === 'invitacion' && catalogo.obras.length) await juntos.vInvitacion(view, catalogo, leerUrl(arg));
   else if (ruta === 'descubrir' && catalogo.obras.length) vDescubrir(view, catalogo, { dur, compartir: compartirObra, abierta: o => items.some(i => i.id === 'cat-' + o.id), guardada: si => toast(si ? 'Guardada. La encuentras en Mi biblioteca' : 'Ya no está guardada') });
   else if (ruta === 'misterio' && catalogo.obras.length) await misterio.vMisterio(view, catalogo, { arg, avisar: avisarInsignias });
   else if (ruta === 'personaje' && catalogo.obras.length) personaje.vPersonaje(view, catalogo);
@@ -1141,8 +1153,12 @@ async function render() {
   primera = false;
   if (pendiente) { const x = pendiente; pendiente = null; abrirItem(x); }
 }
-addEventListener('hashchange', render); addEventListener('hashchange', pedirCreadas); if (!enKids()) { mandarLecturas(); mandarPendientes(); } // lo que se leyó sin conexión
+addEventListener('hashchange', render); addEventListener('hashchange', pedirCreadas); if (!enKids()) { mandarLecturas(); mandarPendientes(); juntos.alDia(contarJuntos); } // lo que se leyó sin conexión
 [escribir, revisar].forEach(m => m.usarLectores({ abrirLibro, abrirComic: abrirComicBase }));
+/* Lo que pasó en «Leer juntos» mientras la app estaba cerrada. No interrumpe a quien lee. */
+function contarJuntos(n) { if ($('#rd').hidden && $('#bk').hidden && $('#modal').hidden && !location.hash.startsWith('#/juntos')) toast(n.t); }
+const revisarJuntos = () => { if (!document.hidden && juntos.tocaRevisar()) juntos.alDia(contarJuntos); };
+document.addEventListener('visibilitychange', revisarJuntos); addEventListener('online', () => juntos.alDia(contarJuntos));
 /* El saludo del día (js/companero.js). Quien llega por primera vez ya tiene la bienvenida. */
 let porSaludar = false;
 function saludo() {
@@ -1164,7 +1180,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
     history.replaceState(null, '', propios().length && !sencillo() ? '#/biblioteca' : '#/explorar');
   }
   // quien llega directo a leer (desde Google) o a jugar (con el enlace de alguien) no ve la bienvenida encima: sale en la próxima visita
-  const directo = /^#\/(leer|personaje|misterio|descubrir|compartida)(\/|$)/.test(location.hash);
+  const directo = /^#\/(leer|personaje|misterio|descubrir|compartida|juntos|invitacion)(\/|$)/.test(location.hash);
   await render();
   // y quien ya venía leyendo tampoco la necesita
   if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);

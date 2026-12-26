@@ -10,6 +10,7 @@ import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
 import { entreCapitulos } from './ads.js';
 import * as lecturas from './lecturas.js';
+import * as juntos from './juntos.js';
 import * as stats from './stats.js';
 import { finCapitulo, celebrar } from './pandilla.js';
 import { compartible, compartirFrase, textoDeRango } from './compartir.js';
@@ -73,7 +74,7 @@ async function idiomaLibro(it) {
   if (l && B.it === it) { it.idioma = l; DB.put(it); poner(); }
 }
 async function cargarCap(ch, p = 0) {
-  const it = B.it; B.ch = ch; liberar(); lecturas.abrio(it, ch);
+  const it = B.it; B.ch = ch; liberar(); lecturas.abrio(it, ch); juntos.abrio(it, ch);
   const html = await DB.blob(`${it.id}:c:${ch}`);
   const c = it.caps[ch];
   const ult = ch >= it.caps.length - 1;
@@ -82,7 +83,7 @@ async function cargarCap(ch, p = 0) {
   tx.innerHTML = `<h2 class="cht" data-num="${esc(num)}">${esc(c.t)}</h2>${html || '<p>(No se pudo cargar este capítulo)</p>'}
     <div class="chend" data-fin><h3>${ult ? '¡Terminaste el libro!' : 'Capítulo terminado'}</h3>
     ${finCapitulo(it, ch, ult, ult)}
-    <div class="chst"><span><b>${dr}</b>${dr === 1 ? 'día de racha' : 'días de racha'}</span><span><b>${Math.round((ch + 1) / it.caps.length * 100)}%</b>del libro</span></div>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+    <div class="chst"><span><b>${dr}</b>${dr === 1 ? 'día de racha' : 'días de racha'}</span><span><b>${Math.round((ch + 1) / it.caps.length * 100)}%</b>del libro</span></div>${ult ? '<button data-nav="close">Cerrar libro</button>' : `<button class="pri" data-nav="next">Siguiente: ${esc(it.caps[ch + 1].t)}</button>`}${ch > 0 ? '<button data-nav="prev">Capítulo anterior</button>' : ''}${juntos.botonFin(it, ch)}${it.obra ? '<button data-nav="coment">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
   idiomaLibro(it);
   const prim = tx.children[1];
   const norm = x => (x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
@@ -314,7 +315,7 @@ function guardarPos(ya) {
 function capLeido() {
   celebrar(); lecturas.termino(B.it, B.ch);
   const c = B.it.caps[B.ch];
-  if (!c.leido) { c.leido = true; if (B.it.prueba) return; stats.capituloLeido(); if (B.ch === B.it.caps.length - 1) { B.it.terminado = true; stats.terminado(B.it.id); } DB.put(B.it); }
+  if (!c.leido) { c.leido = true; if (B.it.prueba) return; stats.capituloLeido(); if (B.ch === B.it.caps.length - 1) { B.it.terminado = true; stats.terminado(B.it.id); } DB.put(B.it); juntos.termino(B.it); }
 }
 sc.addEventListener('scroll', () => {
   regla.luego();

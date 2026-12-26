@@ -140,6 +140,19 @@ Cualquiera puede escribir una novela o subir un cómic en `#/escribir`. Nada sal
 - **Límites del plan gratis:** 1 GB guardado y 5 GB de descargas al mes. El panel muestra el espacio y borra solo las imágenes que ya nadie usa. Si se queda corto, toca mover los cómics a otro lugar.
 - `prueba: true` marca la obra de una vista previa: los lectores la abren, pero no se guarda ni cuenta para estadísticas.
 
+## Leer juntos
+
+Dos personas leen la misma obra del catálogo (`js/juntos.js`, `#/juntos`). Una invita desde la ficha y manda el enlace `#/invitacion/<código>`; la otra lo abre, pone un nombre y ya. La base está en `herramientas/juntos.sql`.
+
+- **Notas, no chat:** una por persona y capítulo, al terminarlo. El texto no sale de la base hasta que la otra persona termina ese capítulo; antes solo se le dice que hay una.
+- **Se sincroniza** al abrir la app, la ficha o un capítulo y al terminarlo (`juntos_al_dia`). Lo leído solo se suma. Una nota escrita sin internet espera en `porEnviar`.
+- **Privado:** el enlace sirve para una persona y vence a los 7 días. Cada quien entra con una clave de su dispositivo (va en la copia de seguridad) y la base solo guarda su huella. Salir o bloquear borra todo lo de los dos; sin movimiento, se borra a los 6 meses.
+- **Reportar** manda al panel (`#/revisar/juntos`) las notas que quien reporta ya podía leer. Desde ahí se le puede quitar «Leer juntos» a una cuenta.
+- **Estrella compartida:** si los dos terminan la obra, su figura en Tu cielo lleva una estrella doble dorada (`con` en `S.cielo`). Queda aunque dejen de leer juntos.
+- No está en Kids ni con archivos propios. En el modo sencillo no se ofrece invitar, pero quien acepta una invitación lo usa completo.
+- Las notas van por número de capítulo: si una edición nueva de un libro mueve los capítulos, las de antes quedan en el número viejo.
+- Si se guarda un dato más en la base, tiene que salir en la política de privacidad.
+
 ## Contar un problema
 
 El botón está en Perfil (dentro de «Escríbenos»), en la ayuda, en el menú del lector de libros y en los controles del lector de cómics (`js/problema.js`). El aviso llega al panel, en `#/revisar/problemas`. La base está en `herramientas/problemas.sql`.

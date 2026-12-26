@@ -5,6 +5,7 @@ import * as tr from './traducir.js';
 import { abrirComentarios } from './comentarios.js';
 import { icono } from './iconos.js';
 import * as lecturas from './lecturas.js';
+import * as juntos from './juntos.js';
 import { entreCapitulos, pideAnuncioTraducir, primeraTraduccionUsada, verAnuncioTraducir } from './ads.js';
 import { finVenta } from './venta.js';
 import { DB } from './db.js';
@@ -34,7 +35,7 @@ export async function abrirComic(s, ch = 0, page = 0, { onClose, onAsBook, bajar
   R.s = s; R.ch = ch; R.page = page || 0; R.end = false; R.mode = modoEfectivo(s); R.dir = s.dir;
   freeUrls();
   const c = s.chapters[ch];
-  entrarLector(cerrarComic); lecturas.abrio(s, ch);
+  entrarLector(cerrarComic); lecturas.abrio(s, ch); juntos.abrio(s, ch);
   const rd = $('#rd'); rd.hidden = false; document.body.style.overflow = 'hidden';
   $('#rTitle').textContent = s.titulo; $('#rCh').textContent = c.name;
   // ya en español (obra del catálogo o detectado al traducir antes): no hay nada que traducir
@@ -115,7 +116,7 @@ export function cerrarComic() {
 }
 function endHTML() {
   const s = R.s, last = R.ch >= s.chapters.length - 1, fin = R.finalDe?.(R.ch); // botón propio del episodio
-  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p>${finCapitulo(s, R.ch, last, s.chapters.every((c, i) => c.read || i === R.ch))}<p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p>${fin ? `<a class="clasicof" href="${esc(fin.ir)}">${icono(fin.ico)} ${esc(fin.t)}</a>` : ''}<div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
+  return `<div class="endc"><h2>${last ? (s.chapters.length > 1 ? '¡Terminaste la serie!' : '¡Terminaste!') : 'Capítulo terminado'}</h2><p>${esc(s.chapters[R.ch].name)}</p>${finCapitulo(s, R.ch, last, s.chapters.every((c, i) => c.read || i === R.ch))}<p class="erac">${icono('llama')} ${plural(stats.rachas().conHoy, 'día')} de racha</p>${fin ? `<a class="clasicof" href="${esc(fin.ir)}">${icono(fin.ico)} ${esc(fin.t)}</a>` : ''}<div class="row" style="justify-content:center">${last ? '' : `<button class="pri" data-act="next">Siguiente: ${esc(s.chapters[R.ch + 1].name)}</button>`}<button data-act="close">Volver</button></div>${juntos.botonFin(s, R.ch)}${finVenta(R.venta, R.autor)}${s.obra ? '<button data-act="coment" style="margin-top:12px">' + icono('comentario') + ' Comentarios del capítulo</button>' : ''}</div>`;
 }
 const WEB = window.Capacitor?.isNativePlatform?.() ? 'https://leer.beltec.me/' : '';
 const idiomaDe = s => s.idioma || (s.origen === 'catalogo' ? 'es' : null);
@@ -154,7 +155,7 @@ function saveProg() { clearTimeout(saveT); saveT = setTimeout(() => { R.s.progre
 function markRead() {
   celebrar(); lecturas.termino(R.s, R.ch);
   const c = R.s.chapters[R.ch];
-  if (!c.read) { c.read = true; if (R.s.prueba) return; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); }
+  if (!c.read) { c.read = true; if (R.s.prueba) return; R.s.updated = Date.now(); DB.put(R.s); stats.capituloLeido(); if (R.s.chapters.every(x => x.read)) stats.terminado(R.s.id); juntos.termino(R.s); }
 }
 function showPage() {
   quitarTraduccion();

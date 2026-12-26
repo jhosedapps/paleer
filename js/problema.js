@@ -1,7 +1,7 @@
 /* «Contar un problema»: la persona escribe qué falló y llega al panel de administrador (#/revisar/problemas; base en
    herramientas/problemas.sql). Se envía solo al tocar «Enviar», y antes se le muestra todo lo que va.
    De los archivos propios nunca va el título, solo qué clase de archivo es. No se usa en Kids. */
-import { esc, toast, store, openModal, closeModal, VERSION_APP, PRIVACIDAD } from './util.js';
+import { esc, uuid, toast, store, openModal, closeModal, VERSION_APP, PRIVACIDAD } from './util.js';
 import { sencillo } from './ajustes.js';
 import { enKids } from './kids.js';
 import * as nube from './nube.js';
@@ -12,7 +12,7 @@ const anotar = e => { const t = String(e?.message || e || '').replace(/[«"'][^�
 addEventListener('error', e => { if (e.message) anotar(e.message); });
 addEventListener('unhandledrejection', e => anotar(e.reason));
 
-const PANTALLA = { explorar: 'Explorar', catalogo: 'Catálogo completo', obra: 'Ficha de una obra', creador: 'Página de un autor', item: 'Ficha de un archivo propio', biblioteca: 'Mi biblioteca', cuaderno: 'Mi cuaderno', comunidad: 'Comunidad', descubrir: 'Descubrir', misterio: 'El libro misterioso', personaje: '¿Qué personaje eres?', perfil: 'Perfil', cielo: 'Tu cielo', estante: 'Un estante', escribir: 'Escribir mi historia', revisar: 'Panel', buscar: 'Buscador' };
+const PANTALLA = { explorar: 'Explorar', catalogo: 'Catálogo completo', obra: 'Ficha de una obra', creador: 'Página de un autor', item: 'Ficha de un archivo propio', biblioteca: 'Mi biblioteca', cuaderno: 'Mi cuaderno', comunidad: 'Comunidad', descubrir: 'Descubrir', misterio: 'El libro misterioso', personaje: '¿Qué personaje eres?', perfil: 'Perfil', cielo: 'Tu cielo', juntos: 'Leer juntos', invitacion: 'Invitación a leer juntos', estante: 'Un estante', escribir: 'Escribir mi historia', revisar: 'Panel', buscar: 'Buscador' };
 function pantalla() { // sin lo que la persona buscó ni el nombre de sus archivos
   const [r, id] = location.hash.replace(/^#\/?/, '').split('/');
   return (PANTALLA[r] || 'Explorar') + (r === 'obra' && id ? ': ' + id.slice(0, 60) : '');
@@ -53,7 +53,7 @@ addEventListener('online', mandarPendientes);
 export async function contarProblema(donde) {
   if (enKids()) return;
   try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
-  const d = await datos(donde), id = crypto.randomUUID?.() || '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  const d = await datos(donde), id = uuid();
   const m = openModal(`<h2>Contar un problema</h2>
     <p class="meta" style="margin-top:-4px">Lo lee directamente quien hace Pa'leer.</p>
     <form class="crform">
