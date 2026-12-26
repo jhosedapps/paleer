@@ -206,7 +206,7 @@ create or replace function privado.faltan(h public.historias) returns jsonb lang
   where not exists (select 1 from storage.objects o where o.bucket_id = 'historias' and o.name = h.id::text || '/' || p);
 $$;
 create or replace function privado.espacio() returns bigint language sql stable security definer set search_path = '' as $$
-  select coalesce(sum((metadata ->> 'size')::bigint), 0)::bigint from storage.objects where bucket_id in ('historias', 'portadas');
+  select coalesce(sum((metadata ->> 'size')::bigint), 0)::bigint from storage.objects where bucket_id in ('historias', 'portadas', 'estudio');
 $$;
 -- La historia, si la clave es la del creador. De paso queda a nombre de la cuenta de este celular.
 create or replace function privado.mia(p_id uuid, p_clave text) returns public.historias language plpgsql security definer set search_path = '' as $$

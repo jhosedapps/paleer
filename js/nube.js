@@ -89,6 +89,12 @@ export const borrarImagenes = async (cubo, nombres) => {
   const r = await fetch(`${URL_NUBE}/storage/v1/object/${cubo}`, { method: 'DELETE', headers: { ...await cabeceras(), 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: nombres }) });
   if (!r.ok) throw new Error('Error ' + r.status);
 };
+/* Un archivo de un espacio privado: el servidor decide si esta cuenta lo puede bajar */
+export async function bajarArchivo(cubo, nombre) {
+  const r = await fetch(`${URL_NUBE}/storage/v1/object/authenticated/${cubo}/${encodeURIComponent(nombre)}`, { headers: await cabeceras() });
+  if (!r.ok) throw new Error('red');
+  return r.blob();
+}
 /* Una imagen de una historia, publicada o por revisar: el servidor decide si esta cuenta la puede ver */
 export async function bajarImagen(historia, n) {
   const r = await fetch(urlPagina(historia, n), { headers: await cabeceras() });

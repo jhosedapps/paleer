@@ -44,6 +44,7 @@ En la ficha de cada obra. No salen en el modo sencillo ni en Kids.
 
 ## El lector de libros
 
+- **Mis listas** (`js/listas.js`, `#/listas`, desde Mi biblioteca y con «A una lista» en la ficha): listas de obras del catálogo con nombre propio. Viven en el dispositivo y en la copia de seguridad. Compartir no usa servidor: el enlace `#/compartida/<nombre>/<obra~obra>` lleva la lista adentro, así que no cambia si su dueño la edita después. Los archivos propios no entran.
 - **Minutos que quedan:** `stats.ritmo()` da la velocidad de esa persona. `medirRitmo()` (en `js/libro.js`) la aprende mientras lee: arranca en 230 palabras por minuto y no cuenta los saltos, la voz ni el libro abierto sin leer. Queda en el dispositivo y va en la copia de seguridad.
 - **Letra para dislexia:** en Aa. Es OpenDyslexic (licencia OFL) con la «ó» arreglada, que traía la tilde corrida. Como está cambiada no puede llevar ese nombre: se llama «Paleer Dislexia» y se arma con `herramientas/letra-dislexia.py`.
 - **Regla de lectura** (`js/regla.js`): también en Aa. Deja encendida la línea que se lee; se mueve con los botones, las flechas o tocando otra línea. Se esconde mientras suena la voz, y con ella la hoja no se dobla al pasar.
@@ -63,6 +64,10 @@ Una frase seleccionada o subrayada, o la viñeta que se está viendo, sale como 
 ## Filas de Explorar
 
 `FILAS`, en `js/main.js`. Cada una muestra 10 obras que cambian cada día y ninguna obra sale en dos filas el mismo día. «Ver todas» abre la fila completa (`#/catalogo/<clave>`) y `#/catalogo` es la lista entera por género. Una obra nueva entra sola en su fila por su región y su tipo.
+
+## Portada viva
+
+La carátula del destacado de Explorar flota, le pasa un brillo y el fondo se mueve apenas. Es solo CSS («Portada viva», en `css/app.css`). El botón de pausa la deja quieta y se recuerda en el dispositivo (`paleer-portadaQuieta`; no va en la copia de seguridad). También se detiene fuera de la pantalla y al leer, y no se mueve si el celular pide menos movimiento. Kids y el modo sencillo no la usan.
 
 ## Descubrir
 
@@ -102,7 +107,7 @@ Todos los campos son opcionales. `llave` es una llave Bre-B, que se paga desde N
 
 ## Invítanos un tinto
 
-El apoyo voluntario a Pa'leer: un botón en Perfil que muestra una llave Bre-B (`js/tinto.js`). Es aparte de «Apoyar al autor», que va completo para el creador. No desbloquea nada, no sale solo y no aparece en Android, en Kids ni en el modo sencillo. La llave va en `LLAVE`; si está vacía, el botón no sale. **Como este repositorio es público, usa una llave alfanumérica y nunca un celular, una cédula ni un correo.**
+El apoyo voluntario a Pa'leer: un botón en Perfil que muestra una llave Bre-B (`js/tinto.js`). Es aparte de «Apoyar al autor», que va completo para el creador. No desbloquea nada, no sale solo y no aparece en Android, en Kids ni en el modo sencillo. La llave va en `LLAVE`; si está vacía, el botón no sale. **Como este repositorio es público, usa el correo público de Beltec o una llave alfanumérica, nunca un celular ni una cédula.**
 
 ## Comprar los cómics
 
@@ -143,6 +148,16 @@ El botón está en Perfil (dentro de «Escríbenos»), en la ayuda, en el menú 
 - De los archivos propios nunca va el título. En Kids no existe el botón.
 - Sin internet, el aviso queda en el dispositivo y se envía solo cuando vuelve la señal.
 - Los resueltos se borran a los 90 días y todos al año.
+
+## Estudio de grabación
+
+En el panel, `#/revisar/estudio` (`js/estudio.js`, que solo se baja al abrirlo). Sirve para grabar los cuentos con voz propia, de a un pedazo: grabar, oír, repetir, borrar y guardar. Nada sale al público. La base y el espacio privado de los audios están en `herramientas/estudio.sql`.
+
+- Los guiones y las indicaciones de voz se escriben en `herramientas/estudio/guiones.txt`, y `python3 herramientas/estudio.py` arma `data/estudio.json`. El script revisa que se grabe lo mismo que dice la obra. **Si cambia el texto de un pedazo, cambia su id y toca grabarlo otra vez.**
+- Se graba sin los filtros del navegador y se guarda el original; la limpieza va después.
+- Lo que no se ha guardado queda en el dispositivo (IndexedDB `paleer-estudio`) y no entra en la copia de seguridad.
+- Los avisos miden volumen, ruido, velocidad y cortes (`medir` y `consejos`). No opinan de la actuación.
+- Ocupa cerca de 1,2 MB por minuto y cuenta en el espacio gratis del panel. En la app de Android no graba: falta el permiso del micrófono.
 
 ## Fundadores
 

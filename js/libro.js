@@ -48,7 +48,7 @@ export async function abrirLibro(it, { ch, p, ultima, visita, onClose, onAsComic
   await cargarCap(B.ch, pos);
   mostrarBarras();
  
-  if (!aj.libro.elegido) elegirModo();
+  if (!aj.libro.elegido) { aj.libro.elegido = true; guardar('libro'); toast('Cambia la forma de leer y el fondo en Aa'); }
   else if (recordar) abrirRecuerdo(it, { pos: { ch: B.ch, p: pos }, espera: 1500, vigente: () => !bk.hidden && B.it === it && $('#sheet').hidden });
 }
 
@@ -584,25 +584,9 @@ document.addEventListener('keydown', e => {
   else if (pag() && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); pasar(-1); }
 });
 
-/* ---------- elegir cómo leer ---------- */
+
 const TEMAS = ['oscuro', 'claro', 'sepia', 'negro'];
 const NOMBRE_TEMA = { oscuro: 'Noche', claro: 'Papel', sepia: 'Sepia', negro: 'Negro' };
-function elegirModo() {
-  const box = openSheet(`<h3>¿Cómo quieres leer?</h3><p class="meta" style="margin-top:-4px">Puedes cambiarlo cuando quieras en Aa (ajustes).</p>
-    <div class="elegir" data-g="modo" style="grid-template-columns:repeat(3,1fr)"><button data-v="scroll"><b>Deslizar</b><small>Hacia abajo, como una web</small></button><button data-v="paginas"><b>Pasar página</b><small>A los lados, rápido</small></button><button data-v="hoja"><b>Hoja de libro</b><small>La hoja se dobla al pasar</small></button></div>
-    <div class="elegir" data-g="tema" style="grid-template-columns:repeat(4,1fr)">${TEMAS.map(t => `<button data-v="${t}"><b>${NOMBRE_TEMA[t]}</b></button>`).join('')}</div>
-    <button class="pri" data-ok style="width:100%">Empezar a leer</button>`, { onClose: () => { aj.libro.elegido = true; guardar('libro'); } });
-  const marcar = () => box.querySelectorAll('.elegir').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', aj.libro[g.dataset.g] === b.dataset.v)));
-  marcar();
-  box.addEventListener('click', e => {
-    const b = e.target.closest('.elegir button');
-    if (b) {
-      const g = b.closest('.elegir').dataset.g; aj.libro[g] = b.dataset.v; guardar('libro'); marcar();
-      const blq = bloqueActual(); aplicarLibro(bk); cargarCap(B.ch, blq);
-    }
-    if (e.target.closest('[data-ok]')) closeSheet();
-  });
-}
 
 /* ---------- lectura en voz alta (voz del dispositivo, gratis) ----------
    En la app de Android, js/tts-nativo.js pone la voz nativa detrás de la misma API. */

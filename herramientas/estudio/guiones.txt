@@ -1,0 +1,206 @@
+# Guiones del Estudio de grabación. Después de cambiarlos: python3 herramientas/estudio.py
+#
+# == id | título | de dónde sale el texto | una línea de presentación
+#    de dónde: propio (se escribe aquí) · cuento (data/cuentos/<id>.json) · libro:<obra>:<capítulo>
+# > quién (lento, normal o rápido): cómo decirlo
+#   Debajo va el texto. *así* se resalta una palabra y / marca una pausa.
+#   En los libros, debajo va solo el comienzo del pedazo, tal cual: el resto sale del libro hasta el siguiente.
+# Las voces están en VOCES, en herramientas/estudio.py.
+
+== voces | Las voces de la pandilla | propio | Una muestra de cada voz. Óyela antes de grabar a ese personaje, para que siempre suene igual.
+> narrador (normal): Tu voz de siempre, cálida. Como si le contaras algo a un niño que tienes al lado.
+Había una vez cinco amigos / que vivían rodeados de libros. / Y cada noche, / antes de dormir, / abrían uno *nuevo*.
+> leechuza (lento): Suave y soñadora, con mucho aire. Alarga un poquito las vocales.
+Estaba contando *estrellas*. / Voy por mil. / Shh... / escucha qué tranquilo quedó todo.
+> anteojo (lento): Abuelo distraído: voz grave y sin prisa. Empieza muy seguro y termina confundido.
+¡Mis gafas! / ¿Dónde están mis *gafas*? / Ah... / las tenía puestas.
+> tucuento (rapido): Agudo y con mucha energía. Sonríe mientras hablas: se nota en la voz.
+¡Uy, se me volaron las *letras*! / ¡Agarra esa ñ, que se escapa! / ¡Otra vez, otra vez!
+> topoema (lento): Bajito y tímido. Suspira de verdad antes de empezar.
+Ay... / qué *suspiro* me sacaste. / Cuidado, / tengo el corazón blandito.
+> anonimono (normal): Casi en secreto, como un detective. Baja la voz, pero no te alejes del micrófono.
+Yo no estuve aquí. / Tú *tampoco*. / Mi capa no es de adorno. / Creo.
+
+== gafas | ¿Dónde están mis gafas? | cuento | Anteojo busca sus gafas por todas partes. El chiste es que el niño lo sabe antes que él.
+> narrador (normal): Presenta el problema con un poquito de preocupación.
+Anteojo quiere leer, / pero no encuentra *sus gafas*.
+> narrador (normal): Empieza con esperanza y termina con decepción.
+Debajo de la cama / solo hay un *zapato*.
+> narrador (normal): Igual que la anterior, un poco más extrañado.
+En la olla / solo hay *sopa*.
+> narrador (lento): Más dulce: la mariposa es bonita, aunque no sean las gafas.
+Entre las flores / solo hay una *mariposa*.
+> narrador (normal): Con un poquito de cosquilla en «lombriz».
+En el túnel de Topoema / solo hay una *lombriz*.
+> narrador (normal): Ya cansado de buscar.
+En la mochila de Tucuento / solo hay *letras*.
+> narrador (normal): Cambia el ánimo: aquí alguien ya sabe la verdad. Termina con risa contenida.
+Anónimono mira con su lupa / y *se ríe*.
+> narrador (normal): Corta y neutra. Deja la frase arriba, porque sigue Leechuza.
+Leechuza dice:
+> leechuza (lento): Dulce y divertida, como quien da una pista.
+«¡Mira hacia *arriba*!».
+> narrador (lento): Con asombro en «arriba» y ternura al final.
+Anteojo mira hacia arriba / y solo ve *estrellas*.
+> narrador (normal): ¡La sorpresa! Haz una pausa antes de «en su cabeza» y suéltalo con risa.
+¡Las gafas estaban / en su *cabeza*!
+> narrador (normal): Feliz, como invitando al que escucha.
+Ahora sí, / ¡a leer todos *juntos*!
+
+== estrella | Leechuza y la estrella dormida | cuento | Un cuento para dormir. Todo va bajito, salvo cuando la estrella se enciende.
+> narrador (lento): Muy tranquilo, casi arrullando.
+Es de noche / y las estrellas *brillan*.
+> narrador (lento): Con ternura. Baja la voz en «dormida».
+Todas, / menos una / que sigue *dormida*.
+> narrador (lento): Esperanza y luego un poquito de pesar.
+Leechuza la saluda, / pero no *despierta*.
+> narrador (lento): «Canta» con alegría, el resto bajito.
+Tucuento le *canta*, / pero no despierta.
+> narrador (lento): Haz sonar juguetona la palabra «cosquillas».
+Anónimono le hace *cosquillas*, / pero no despierta.
+> narrador (lento): Abrigadito. El final, con una sonrisa.
+Topoema le presta su bufanda, / y duerme *más*.
+> narrador (lento): Como una idea bonita que acaba de llegar.
+Entonces / Leechuza abre un *libro*.
+> narrador (lento): La más suave de todas, casi un susurro.
+Le lee un cuento, / muy *bajito*.
+> narrador (lento): Con sorpresa contenida: no la vayas a asustar.
+La estrella / abre un *ojo*.
+> narrador (normal): Aquí sí sube: es el momento más alegre del cuento.
+¡Y se *enciende* / para escuchar el final!
+> narrador (lento): Vuelve a bajar. El «buenas noches» es para el niño que escucha.
+Ahora duerme Leechuza. / ¡Buenas *noches*!
+
+== letras | La mochila de Tucuento | cuento | A Tucuento se le vuelan las letras. Di cada letra clara y sola, para que el niño la repita.
+> narrador (normal): Alegre, con paso de caminata.
+Tucuento lleva su mochila / llena de *letras*.
+> narrador (rapido): Un «¡ay!» de verdad. Luego, rápido, como las letras volando.
+*¡Ay!* / Tropieza, / y las letras salen volando.
+> narrador (lento): Separa la letra: «la A», pausa, y el resto.
+La *A* / está en el árbol.
+> narrador (lento): Mismo juego. Alarga un poco la M.
+La *M* / está en la montaña.
+> narrador (lento): Mismo juego, con aire de playa.
+La *I* / está en la isla.
+> narrador (lento): Mismo juego. Sonríe con el gato.
+La *G* / está con el gato.
+> narrador (lento): La última: con brillo, porque es el sol.
+La *O* / está en el sol.
+> narrador (normal): ¡Lo logró! Celebra.
+¡Ya las encontró *todas*!
+> narrador (normal): Baja un poco y crea expectativa.
+Tucuento las pone / en *fila*.
+> narrador (normal): Pausa antes de «amigo» y dilo con cariño.
+¡Las letras dicen / *«amigo»*!
+> narrador (normal): Feliz y abierto: es el final.
+Y llegan todos sus amigos / a *jugar*.
+
+== miedo | Topoema tiene miedo | cuento | Va de chiquito a grande: empieza bajito y encogido, y termina respirando tranquilo.
+> narrador (lento): Tranquilo y recogido.
+Topoema vive tranquilo / en su *túnel*.
+> narrador (normal): Más luz: afuera hay fiesta.
+Afuera / juegan sus *amigos*.
+> narrador (lento): Baja en «miedo», sin dramatizar.
+Topoema quiere salir, / pero tiene *miedo*.
+> topoema (lento): Es lo que él piensa. Bajito y con la voz un poquito temblorosa.
+¿Y si allá afuera / todo es muy *grande*?
+> narrador (lento): Paciente y cariñoso. Que no suene a regaño.
+Sus amigos lo esperan / *sin apuro*.
+> narrador (lento): Despacio, como si saliera la mano.
+Primero, / Topoema saca una *mano*.
+> narrador (lento): Un poquito más valiente.
+Después, / saca la *cabeza*.
+> narrador (lento): Respira de verdad después de «hondo» y suelta el «sale» con alegría.
+Respira hondo, / ¡y *sale*!
+> narrador (lento): Asombro: es la primera vez que ve una.
+Entonces ve / su primera *flor*.
+> topoema (lento): Suspira y dilo enamorado de la flor.
+*«¡Qué bonita!»*,
+> narrador (lento): Corta y con ternura. Entra bajito, justo después de su voz.
+suspira Topoema.
+> narrador (lento): Es lo que queda del cuento. Dilo despacio y con cariño.
+Salir da menos miedo / con *amigos*.
+
+== banano | ¿Quién se comió el banano? | cuento | Un caso de detectives. Pon cara de misterio hasta que se descubre el culpable.
+> narrador (normal): ¡Noticia! Con alarma de juego.
+¡El banano de Anteojo / *no está*!
+> narrador (normal): Voz de detective. «A investigar» con ganas.
+Anónimono saca su lupa: / ¡a *investigar*!
+> narrador (normal): Como quien descarta una pista.
+Las huellas azules son de Tucuento, / que come *uvas*.
+> narrador (normal): Otra pista descartada, un poco más intrigado.
+Las rosadas son de Topoema, / que come *zanahoria*.
+> narrador (normal): Y otra más. Ya se acaban los sospechosos.
+Las naranjas son de Leechuza, / que come *galletas*.
+> narrador (lento): Misterio total. Alarga la pausa antes de la pregunta.
+Quedan otras huellas. / ¿De *quién* serán?
+> narrador (normal): Va subiendo hasta «Anónimono».
+¡Llegan hasta la hamaca / de *Anónimono*!
+> narrador (normal): Sorpresa y risa. Lo de «medio dormido», más lento.
+¡Fue *él*! / Se lo comió / medio dormido.
+> narrador (normal): Con risa de verdad.
+Todos se ríen, / y Anónimono *también*.
+> narrador (normal): Cierre cálido y contento.
+Y ahora / comparten *muchos* bananos.
+
+== delator | El corazón delator | libro:cuentos-poe-terror:0 | De Edgar Allan Poe, para grandes. Quien habla jura que no está loco: empieza calmado y se va rompiendo.
+> nervioso (normal): Arranca de golpe, pero sin gritar. Quiere convencerte de que está cuerdo.
+¡Es cierto! Nervioso, muy,
+> nervioso (lento): Baja a confidencia. «Fue su ojo» es un descubrimiento: dilo con asco.
+Es imposible decir cómo me entró
+> nervioso (normal): Orgulloso, casi presumiendo.
+Ahora bien, este es el punto.
+> nervioso (lento): Lento como sus movimientos. La risa, chiquita y rara.
+Y cada noche, hacia la medianoche
+> nervioso (lento): En secreto. Estira cada «con cuidado».
+Y entonces, cuando tenía la cabeza
+> nervioso (normal): Cínico y muy amable al recordar los saludos de la mañana.
+Y cada mañana, cuando amanecía
+> nervioso (normal): Se siente un genio. Saborea «triunfo».
+La octava noche fui más cauteloso
+> nervioso (lento): Con la risita que se le escapa y, luego, la oscuridad.
+La idea me hizo soltar una risita
+> nervioso (normal): Sube la tensión y corta en seco: ahí grita el viejo.
+Ya tenía la cabeza adentro
+> viejo (rapido): Un grito de anciano recién despertado, con miedo. Aléjate un paso del micrófono.
+—¿Quién anda ahí?
+> nervioso (lento): Quieto. Deja silencios entre las frases.
+Me quedé muy quieto y no dije nada.
+> nervioso (lento): Lo entiende demasiado bien. Baja casi a susurro.
+Al rato oí un leve gemido
+> nervioso (lento): Lástima falsa, con una risa por dentro.
+Digo que lo conocía bien.
+> nervioso (lento): Imita la voz del viejo cuando se intenta calmar.
+Se había dicho: «No es más
+> nervioso (lento): Oscuro y solemne. La Muerte entra al cuarto.
+<i>Todo en vano</i>, porque la Muerte
+> nervioso (lento): Paciencia de cazador. Suelta «el ojo de buitre» muy despacio.
+Después de esperar mucho rato
+> nervioso (normal): Empieza la rabia, todavía por debajo.
+Estaba abierto, muy, muy abierto
+> nervioso (lento): Escucha antes de hablar. Marca el ritmo del latido con la voz.
+¿Y no les he dicho que
+> nervioso (rapido): De quieto a desesperado. Cada «más» sube un escalón.
+Pero aun entonces me contuve
+> nervioso (rapido): El momento del crimen. Rápido hasta la sonrisa, que es helada.
+Y sin embargo, unos minutos más
+> nervioso (lento): Todo se calma de golpe. Frío, como dando un informe.
+Pero durante muchos minutos el corazón
+> nervioso (lento): Sin emoción: eso es lo que da miedo.
+Si todavía me creen loco
+> nervioso (normal): Orgulloso de su trabajo. La risa, seca.
+Luego levanté tres tablas
+> nervioso (normal): Ligero, casi de buen humor. No sospecha nada.
+Cuando terminé aquellas tareas
+> nervioso (normal): Encantador y demasiado confiado.
+Sonreí, porque ¿<i>qué</i> tenía que temer?
+> nervioso (normal): Empieza tranquilo y se incomoda poco a poco.
+Los agentes estaban satisfechos.
+> nervioso (rapido): Se acelera y le falta el aire. No dejes pausas largas.
+Sin duda me puse entonces <i>muy</i> pálido
+> nervioso (rapido): Pierde el control. Más fuerte en cada frase, sin pegarte al micrófono.
+¿Por qué no <i>querían</i> irse?
+> nervioso (rapido): Paranoia total: cree que se burlan de él.
+Y los hombres seguían charlando
+> nervioso (rapido): El grito final. Aléjate un paso del micrófono y suéltalo todo.
+—¡Miserables! —aullé—.
