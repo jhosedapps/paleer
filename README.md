@@ -98,6 +98,10 @@ Una obra del catálogo puede llevar `apoyo` en `data/catalogo.json`. Si lo tiene
 
 Todos los campos son opcionales. `llave` es una llave Bre-B, que se paga desde Nequi, Daviplata o cualquier banco. El aporte va directo al creador: Pa'leer no cobra comisión, no procesa pagos y no guarda saldos.
 
+## Invítanos un tinto
+
+El apoyo voluntario a Pa'leer: un botón en Perfil que muestra una llave Bre-B (`js/tinto.js`). Es aparte de «Apoyar al autor», que va completo para el creador. No desbloquea nada, no sale solo y no aparece en Android, en Kids ni en el modo sencillo. La llave va en `LLAVE`; si está vacía, el botón no sale. **Como este repositorio es público, usa una llave alfanumérica y nunca un celular, una cédula ni un correo.**
+
 ## Comprar los cómics
 
 Si un autor vende sus cómics por su cuenta, su ficha en `catalogo.creadores` puede llevar `venta`. El botón sale en su página y al terminar cada capítulo de sus cómics:
