@@ -57,6 +57,8 @@ LIBROS = {   # id: (título, autor); original usado
     'ante-los-barbaros': ('Ante los bárbaros', 'José María Vargas Vila'),
     # Project Gutenberg 768, en inglés.
     'cumbres-borrascosas': ('Cumbres borrascosas', 'Emily Brontë'),
+    # Project Gutenberg 1342, en inglés.
+    'orgullo-y-prejuicio': ('Orgullo y prejuicio', 'Jane Austen'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

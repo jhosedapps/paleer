@@ -102,5 +102,7 @@
  "fantasma-de-la-opera": {"animos": ["misterio", "miedo", "amor"]},
  "walden": {"animos": ["calma", "pensar"]},
  "ante-los-barbaros": {"animos": ["pensar"]},
- "cumbres-borrascosas": {"animos": ["amor", "misterio", "miedo"]}
+ "cumbres-borrascosas": {"animos": ["amor", "misterio", "miedo"]},
+ "orgullo-y-prejuicio": {"animos": ["amor", "reir", "calma"]},
+ "orgullo-y-prejuicio": {"animos": ["amor", "reir", "calma"]}
 }
