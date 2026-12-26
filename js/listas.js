@@ -71,7 +71,7 @@ function pedirNombre({ titulo, valor = '', boton, listo }) {
 /* Desde la ficha de una obra: en cuáles listas va. `luego` se llama al cerrar. */
 export function elegirListas(o, luego) {
   if (!listas().length) {
-    pedirNombre({ titulo: 'Tu primera lista', boton: 'Crear', listo: n => { const l = crear(n, [o.id]); if (l) { closeModal(); toast(`Quedó en «${l.nombre}». Está en Mi biblioteca, en «Mis listas»`); luego(); } } });
+    pedirNombre({ titulo: 'Tu primera lista', boton: 'Crear', listo: n => { const l = crear(n, [o.id]); if (l) { closeModal(); toast(`Quedó en «${l.nombre}», en Mi biblioteca`); luego(); } } });
     return;
   }
   const m = openModal(`<h2>¿A cuál lista va?</h2><p class="meta">${esc(o.titulo)}</p><div class="lele"></div>${formulario('', 'Crear')}<div class="row lfin"><button data-ok>Listo</button></div>`, { onClose: luego });

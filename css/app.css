@@ -1067,7 +1067,7 @@ button.enl{min-height:0;padding:0 4px;text-decoration:underline;font-weight:400}
 .labn img{width:74px;aspect-ratio:2/3;object-fit:cover;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.5);position:relative;z-index:1}
 .labn img:nth-child(2){z-index:0;order:-1;margin-right:-42px;transform:rotate(-8deg) scale(.9)}.labn img:nth-child(3){z-index:0;margin-left:-42px;transform:rotate(8deg) scale(.9)}
 .labn .ico{width:28px;height:28px}
-.lnue{display:flex;gap:8px;margin:16px 0 0}.lnue input{flex:1;min-width:0}.lide{margin-top:14px}.lfin{justify-content:flex-end;margin-top:16px}
+.lnue{display:flex;gap:8px;margin:16px 0 0}.lnue input{flex:1;min-width:0}.lide{margin-top:14px}.genres.lide button{background:var(--card2)}.lfin{justify-content:flex-end;margin-top:16px}
 .lele{display:grid;gap:8px;margin-top:14px}
 .lele button{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:56px;padding:8px 16px 8px 12px;border-radius:14px;text-align:start;font-weight:400}
 .lele span{flex:1;display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}.lele b{font-weight:600;line-height:1.25}.lele small{color:var(--mute);font-size:14px}
@@ -1076,4 +1076,5 @@ button.enl{min-height:0;padding:0 4px;text-decoration:underline;font-weight:400}
 .lele [aria-pressed=true]{background:rgba(124,92,255,.22)}.lele [aria-pressed=true] .ico{background:var(--acc);border-color:var(--acc);color:#fff}
 .lcab{display:flex;align-items:center;justify-content:space-between;gap:12px}.lq{width:100%;margin-top:14px}
 .acciones:has([data-lis]){max-width:640px}
-@media(max-width:620px){.acciones:has([data-lis]){flex-wrap:wrap}.acciones:has([data-lis]) button{flex:1 1 calc(50% - 4px)}}
+@media(max-width:620px){.acciones:has([data-lis]) button{padding:0 6px;white-space:nowrap}.acciones:has([data-lis]):has([data-quitar]){flex-wrap:wrap}.acciones:has([data-lis]):has([data-quitar]) button{flex:1 1 calc(50% - 4px)}}
+@media(max-width:350px){.acciones:has([data-lis]){flex-wrap:wrap}}
