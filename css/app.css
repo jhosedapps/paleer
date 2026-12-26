@@ -78,7 +78,7 @@ main{outline:none;padding-bottom:64px}
 .hero p{max-width:52ch;font-size:clamp(16px,2vw,18px);opacity:.88;margin:0 0 22px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .chip{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500}
-@media(max-width:700px){.hero .wrap{grid-template-columns:1fr;gap:20px}.hero .hcov{display:none}.hero{min-height:440px}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr;gap:18px;padding-top:24px}.hero .hcov{order:-1;width:150px;justify-self:center}.hero{min-height:0}}
 
 .shelf{margin:34px 0 8px}
 .shelf .sh,.retos .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
