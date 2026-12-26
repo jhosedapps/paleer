@@ -781,6 +781,7 @@ button.opinar small{color:var(--mute);font-weight:400}
 .qlr .rowc{--b:clamp(16px,2.4vw,26px);padding-top:12px;margin:10px calc(-1*var(--b)) 0;padding-inline:var(--b);scroll-padding-inline:var(--b)}
 .qlr>button{display:flex;align-items:center;gap:8px}.qlr>button .ico{width:18px;height:18px}
 .qlr>p{margin:18px 0 0;color:#c4c0d4}
+.ql .qlm{margin-top:10px;padding:0;background:none;color:var(--acc2);text-decoration:underline;text-underline-offset:4px}.ql .qlm:hover{background:none}
 
 /* Bienvenida */
 .bvbox{width:min(520px,100%);background:radial-gradient(circle at 50% 0,rgba(106,72,255,.38),transparent 55%),var(--card)}
