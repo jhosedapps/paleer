@@ -3,6 +3,7 @@
    Se usa Web Audio y no <audio>: el <audio> deja un silencio cada vez que repite. */
 import { store, toast, openSheet } from './util.js';
 import { icono } from './iconos.js';
+import { volumen } from './dormir.js';
 
 const MARGEN = .25; // igual que en herramientas/sonidos.py
 const SONIDOS = { lluvia: { n: 'Lluvia', dura: 37 }, bosque: { n: 'Bosque', dura: 43 }, fuego: { n: 'Fuego', dura: 35 } };
@@ -10,7 +11,7 @@ const BAJO = .35; // mientras suena la voz
 let ctx = null, vol = null, fuente = null, suena = '', turno = 0, conVoz = false;
 const listos = {};
 
-const nivel = () => { const v = store.get('ambiente', 70); return (Math.min(100, Math.max(0, v)) / 100) ** 2 * 1.3 * (conVoz ? BAJO : 1); };
+const nivel = () => { const v = store.get('ambiente', 70); return (Math.min(100, Math.max(0, v)) / 100) ** 2 * 1.3 * (conVoz ? BAJO : 1) * volumen(); };
 const ajustar = (seg = .4) => { if (vol) { vol.gain.cancelScheduledValues(ctx.currentTime); vol.gain.setTargetAtTime(suena ? nivel() : 0, ctx.currentTime, seg / 3); } };
 
 function callar() {
@@ -47,4 +48,5 @@ export function abrirAmbiente() {
   box.querySelector('input').oninput = e => { store.set('ambiente', +e.target.value); ajustar(.1); };
 }
 addEventListener('paleer:lector', e => { if (!e.detail) callar(); });
+addEventListener('paleer:dormirse', () => ajustar(1)); addEventListener('paleer:dormir', callar); // Modo dormir
 document.addEventListener('visibilitychange', () => { if (ctx && suena) document.hidden ? ctx.suspend() : ctx.resume(); });

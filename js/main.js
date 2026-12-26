@@ -4,7 +4,7 @@ import { DB, persistir } from './db.js';
 import { aj, htmlLibro, htmlComic, conectar, sencillo, ponerModo } from './ajustes.js';
 import * as imp from './importar.js';
 import { abrirComic as abrirComicBase, cerrarComic } from './manga.js';
-import { abrirLibro, cerrarLibro } from './libro.js';
+import { abrirLibro, cerrarLibro, editarNota } from './libro.js';
 import * as stats from './stats.js';
 import { slot, enRuta, hayBonificado, verBonificado } from './ads.js';
 import * as nube from './nube.js';
@@ -25,6 +25,7 @@ import { seccionQueLeer, conectarQueLeer } from './queleer.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { mandar as mandarLecturas } from './lecturas.js';
 import { vDescubrir } from './descubrir.js';
+import * as cuaderno from './cuaderno.js';
 import * as misterio from './misterio.js';
 import * as personaje from './personaje.js';
 import { compartirEnlace } from './compartir.js';
@@ -536,6 +537,7 @@ async function vBiblioteca() {
     ${r ? `<section class="hero" style="min-height:0;border-radius:20px;margin-bottom:28px"><div class="hbg" id="cBg"></div><div class="wrap" style="grid-template-columns:120px minmax(0,1fr);gap:24px;padding:28px">
       <div class="cover"><img id="cImg" alt="" hidden>${placeholderCover(r.titulo)}</div>
       <div><small>Seguir leyendo</small><h1 style="font-size:clamp(26px,4vw,42px);margin:6px 0 8px">${esc(r.titulo)}</h1><p style="margin:0 0 14px">${esc(progreso(r).txt)}</p><button class="pri" data-cont>Continuar</button></div></div></section>` : ''}
+    <a class="verlista" href="#/cuaderno">${icono('cuaderno')}<span><b>Mi cuaderno</b><small>${esc(await cuaderno.resumen())}</small></span>${icono('siguiente')}</a>
     ${fila('Para leer después', despues.map(o => tarjetaObra(o, dur(o))))}
     ${todos.length ? `<div class="filt" id="filt"><button data-f="todo" class="${filtro === 'todo' ? 'on' : ''}">Todo · ${todos.length}</button><button data-f="comic" class="${filtro === 'comic' ? 'on' : ''}">Manga y cómic</button><button data-f="libro" class="${filtro === 'libro' ? 'on' : ''}">Libros</button></div>` : ''}
     ${!todos.length ? '' : lista.length ? `<div class="grid">${lista.map(tarjetaItem).join('')}</div>` : `<div class="nada">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<p class="meta">Nada por aquí todavía.</p></div>`}
@@ -555,6 +557,15 @@ async function vBiblioteca() {
 
 /* ---------- Ficha de un archivo propio ---------- */
 let delArm = false;
+/* Las frases, notas y palabras de todos los libros (js/cuaderno.js) */
+function vCuaderno() {
+  const titulos = new Map([...store.get('pendientes', []), ...items].map(i => [i.id, i.titulo]));
+  return cuaderno.vCuaderno(view, { titulos, tiene: id => items.find(i => i.id === id), editar: editarNota, async abrir(id, ch, p) {
+    let it = items.find(i => i.id === id); if (!it) return;
+    try { if (it.obra) { it = await asegurarObra(it.obra); const o = obra(it.obra); if (o) it.dueno = dueno(o); } } catch { return; }
+    if (ch < it.caps.length) abrirLibro(it, { ch, p, visita: true, onClose: alCerrar, onAsComic: null });
+  } });
+}
 async function vItem(id) {
   const it = items.find(i => i.id === id); if (!it) return vNoExiste();
   delArm = false;
@@ -881,7 +892,7 @@ function vPerfil() {
       <div class="row"><button class="pri" data-copia="guardar">${icono('descargar')} Guardar copia</button><button data-copia="recuperar">${icono('subir')} Recuperar copia</button></div>
       <input type="file" id="copiaF" hidden aria-label="Elegir el archivo de la copia">
       <details><summary>Qué lleva la copia</summary>
-        <p>Tu racha, insignias, tu cielo, notas, marcadores, por dónde ibas, las obras guardadas para después y las novelas que estés escribiendo.</p>
+        <p>Tu racha, insignias, tu cielo, notas, palabras buscadas, marcadores, por dónde ibas, las obras guardadas para después y las novelas que estés escribiendo.</p>
         <p>Tus propios libros y cómics no van porque pesan mucho. Guárdalos aparte: cuando los abras en el otro celular, siguen donde ibas.</p></details></section>
     <details class="setsec plega"><summary><h3>Ajustes de lectura</h3><small>Letra, fondo y forma de pasar las páginas</small></summary>
       <section><h4>Para libros</h4><div data-aj id="ajL">${htmlLibro()}</div></section>
@@ -985,7 +996,7 @@ function creditos() {
    2: quién es el responsable y lo que guarda «Contar un problema».
    3: en Kids el año se pregunta al entrar, no al salir.
    4: nombra la velocidad de lectura, los juegos y «Para leer después», que se quedan en el dispositivo. */
-const TEXTOS = 4;
+const TEXTOS = 5;
 function quienLee(inicio) {
   const b = openModal(`<div class="bv">${dibujo('leechuza', { vivo: true })}<h2 tabindex="-1" autofocus>¿Quién va a leer?</h2><p>${inicio ? 'Hola, soy Leechuza. Dime y te acomodo todo.' : 'Dime y te acomodo todo.'}</p>
     <div class="bvq">
@@ -1072,7 +1083,7 @@ async function render() {
   const [, arg, ...mas] = location.hash.replace(/^#\/?/, '').split('/');
   if (!$('#modal').hidden && !pendiente) closeModal();
   if (ruta !== 'leer' && (!$('#rd').hidden || !$('#bk').hidden)) { olvidarLector(); cerrarComic(); cerrarLibro(); }
-  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', comunidad: 'comunidad', personaje: 'comunidad', misterio: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
+  const tab = { explorar: 'explorar', obra: 'explorar', creador: 'explorar', biblioteca: 'biblioteca', item: 'biblioteca', cuaderno: 'biblioteca', comunidad: 'comunidad', personaje: 'comunidad', misterio: 'comunidad', perfil: 'perfil', cielo: 'perfil', escribir: 'explorar', revisar: 'perfil', buscar: '' }[ruta] ?? 'explorar';
   $$('#tabs a').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); a.toggleAttribute('aria-current', a.dataset.tab === tab); });
   $('#searchBtn').classList.toggle('on', ruta === 'buscar');
   document.body.classList.toggle('encielo', ruta === 'cielo' || ruta === 'descubrir');
@@ -1085,6 +1096,7 @@ async function render() {
   else if (ruta === 'creador') vCreador(leerUrl(arg));
   else if (ruta === 'item') await vItem(leerUrl(arg));
   else if (ruta === 'biblioteca') await vBiblioteca();
+  else if (ruta === 'cuaderno') await vCuaderno();
   else if (ruta === 'comunidad') vComunidad();
   else if (ruta === 'descubrir' && catalogo.obras.length) vDescubrir(view, catalogo, { dur, compartir: compartirObra, abierta: o => items.some(i => i.id === 'cat-' + o.id), guardada: si => toast(si ? 'Guardada. La encuentras en Mi biblioteca' : 'Ya no está guardada') });
   else if (ruta === 'misterio' && catalogo.obras.length) await misterio.vMisterio(view, catalogo, { arg, avisar: avisarInsignias });

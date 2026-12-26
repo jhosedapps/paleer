@@ -586,7 +586,24 @@ body:has(.desc) #toast{bottom:calc(200px + var(--safe-b))}
 .ambi button{display:grid;justify-items:center;gap:8px;height:auto;padding:16px 4px 12px;border-radius:18px;font-size:14px;line-height:1.2;color:var(--mute)}
 .ambi .ico{width:28px;height:28px}.ambi button[aria-pressed="true"],.ambi button[aria-pressed="true"]:hover{background:var(--acc);color:#fff}
 .ambv{display:flex;align-items:center;gap:14px;margin:18px 2px 6px;color:var(--mute)}.ambv input{flex:1;accent-color:var(--acc);height:44px}
-.sencillo #rAmb{display:none}
+.sencillo #rAmb,.sencillo #rDor{display:none}
+.ambi.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.dorq{margin:14px 0 0;min-height:1.5em;text-align:center}
+/* Modo dormir (js/dormir.js): tiñe todo de cálido sin tapar los toques */
+.dormir{position:fixed;inset:0;z-index:110;pointer-events:none;mix-blend-mode:multiply;background:#e18c4b;transition:opacity 1s linear}
+body:has(#bk:is(.t-claro,.t-sepia):not([hidden])) .dormir,body:has(#rd:not([hidden])) .dormir{background:#b07646}
+/* Mi cuaderno (js/cuaderno.js) */
+.verlista[href="#/cuaderno"]{margin:0 0 26px}
+.cuad{max-width:760px}.cuad .seg{background:var(--card)}.cuad .seg button{padding:0 6px;font-size:15px;white-space:nowrap}.cuad #cuQ{width:100%;margin-bottom:8px}.cuad section h2{font-size:20px;line-height:1.25;margin:26px 0 12px}
+.cul ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cul li[data-n]{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:inset 4px 0 0 var(--c)}
+.cuf{display:grid;gap:8px;width:100%;height:auto;min-height:0;padding:14px 16px 4px 20px;text-align:start;background:none;border-radius:0;font-weight:400;line-height:1.5}
+.cuf q{quotes:'«' '»';font-family:'Literata',Georgia,serif;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}.cuf span{color:#c9bfff;font-size:15.5px;white-space:pre-line;overflow-wrap:anywhere}
+.cua{display:flex;justify-content:flex-end;padding:0 6px 4px}.cua button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;background:none;color:var(--mute)}.cua .ico{width:19px;height:19px}
+.cup button{display:grid;gap:3px;width:100%;height:auto;padding:13px 16px;text-align:start;background:var(--card);border-radius:16px;font-weight:400;line-height:1.4}
+.cup b{font-size:18px}.cup span{color:#cfcadd;font-size:15.5px;overflow-wrap:anywhere}.cup small{color:var(--mute);font-size:14px}
+.cul li.cud{background:none;box-shadow:none}.cud{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 18px;border:1px solid var(--line);border-radius:16px;color:var(--mute)}
+.cux{margin:16px 0;padding:12px 16px;border-radius:14px;background:var(--bg);font-family:'Literata',Georgia,serif;font-size:16px;line-height:1.5}.cux small{display:block;margin-top:4px;color:var(--mute);font-family:'Outfit',sans-serif;font-size:14px}
+.cuver{width:100%;margin-top:14px}
 /* Regla de lectura (js/regla.js): el final del capítulo queda por encima, sin apagar */
 .regla{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .regla i{position:absolute;inset-inline:0;background:color-mix(in srgb,var(--rbg) 74%,transparent)}
