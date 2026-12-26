@@ -23,6 +23,7 @@ import { vCielo, vCieloTodo, tarjetaCielo, cuentaCielo } from './cielo.js';
 import { PANDILLA, IDS, dibujo, dueno, frase, recomendados, tarjetaReco, asomar, esconder, conocer, callados } from './pandilla.js';
 import { saludar, tarjetaCompanero, precargar as precargarGestos } from './companero.js';
 import { seccionQueLeer, conectarQueLeer } from './queleer.js';
+import { temporada, QUITA } from './temporadas.js';
 import { hayRecuerdo, abrirRecuerdo, traerResumenes } from './recuerdo.js';
 import { mandar as mandarLecturas } from './lecturas.js';
 import { vDescubrir } from './descubrir.js';
@@ -149,15 +150,19 @@ const FILAS = [
   { id: 'creadores', t: 'Historias de creadores', va: o => o.origen === 'creador', extra: o => ` · ${esc(o.pais)}` }
 ];
 const deFila = f => { const l = catalogo.obras.filter(f.va); return f.orden ? l.sort(f.orden) : l; };
-function filasCortas(dia) {
-  const vistas = new Set();
-  return FILAS.map(f => {
+function filasCortas(dia, temp) {
+  const vistas = new Set(temp ? [temp.dest, ...temp.resto].map(o => o.id) : []);
+  return FILAS.filter(f => !temp || f.id !== QUITA).map(f => {
     const todas = deFila(f), n = todas.length, nuevas = todas.filter(o => !vistas.has(o.id));
     const giro = n > MUESTRA ? dia * 7 % nuevas.length || 0 : 0; // las filas que caben enteras no cambian de orden
     const l = [...nuevas.slice(giro), ...nuevas.slice(0, giro)].slice(0, MUESTRA); if (f.orden) l.sort(f.orden);
     l.forEach(o => vistas.add(o.id));
     return fila(f.t, l.map(o => tarjetaObra(o, f.extra(o))), n > l.length ? `<a class="vertodas" href="#/catalogo/${f.id}" aria-label="Ver todas: ${f.t}">Ver todas · ${n}</a>` : '');
   }).join('');
+}
+function filaTemporada({ fila: titulo, resto, suelto: s }) {
+  const primera = s ? [`<a class="card" href="#/leer/${esc(s.o.id)}/${s.c}"><div class="cover"><img src="${esc(mini(s.o.portada))}" alt="" loading="lazy"><span class="tag">${s.o.tipo === 'comic' ? 'Episodio' : 'Cuento'}</span></div><b>${esc(s.t)}</b><small>${esc(s.o.titulo)}</small></a>`] : [];
+  return fila(titulo, [...primera, ...resto.map(o => tarjetaObra(o, dur(o)))]);
 }
 let genero = 'Todo', generoDe = '';
 // 0 sin abrir, 1 empezada, 2 leída; con capítulo, solo si ya leyó ese
@@ -186,12 +191,12 @@ async function vExplorar() {
   if (!obras.length) { view.innerHTML = `<div class="wrap soon">${dibujo('leechuza', { pose: 'dormida', cls: 'pjg' })}<h1>Sin conexión</h1><p>Conéctate a internet una vez para cargar el catálogo. Mientras tanto puedes leer lo que tienes en Mi biblioteca.</p><a href="#/biblioteca"><button class="pri">Ir a Mi biblioteca</button></a></div>`; return; }
   if (sencillo()) { sen.vInicio(view, paraSencillo()); return; }
   const dia = Math.floor(Date.now() / 864e5);
-  const dest = obras[dia % obras.length];
+  const temp = temporada(obras), dest = temp ? temp.dest : obras[dia % obras.length];
   const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
   view.innerHTML = `
   <section class="hero viva"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
     <div class="wrap"><div>
-      <small>${dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + (dest.propia ? ' original' : ' libre') : 'Clásico gratis'} · ${esc(dest.pais)}</small>
+      <small>${temp ? esc(temp.lema) : (dest.origen === 'creador' ? `${esc(dest.clase)} gratis` : dest.tipo === 'comic' ? claseComic(dest) + (dest.propia ? ' original' : ' libre') : 'Clásico gratis') + ' · ' + esc(dest.pais)}</small>
       <h1>${esc(dest.titulo)}</h1>
       <div class="chips">${dest.generos.map(g => `<span class="chip">${esc(g)}</span>`).join('')}<span class="chip">${dest.anio}</span><span class="chip">${dur(dest).slice(3)}${dest.tipo === 'comic' ? '' : ' de lectura'}</span></div>
       <p>${esc(dest.sinopsis)}</p>
@@ -202,9 +207,10 @@ async function vExplorar() {
     <div class="puertas"><a class="puerta" href="#/descubrir">${icono('cartas')}<span><b>Descubrir</b><small>Desliza y encuentra tu próxima lectura</small></span></a>
       <button class="puerta kentra" data-kids>${dibujo('tucuento')}<span><b>Kids</b><small>Cuentos y cómics de 3 a 12 años</small></span></button></div>
     ${seccionQueLeer(obras)}
+    ${temp ? filaTemporada(temp) : ''}
     ${callados() ? '' : fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
-    ${filasCortas(dia)}
+    ${filasCortas(dia, temp)}
     <a class="verlista" href="#/catalogo">${icono('biblioteca')}<span><b>Ver todo el catálogo</b><small>${plural(obras.length, 'obra')}, por género. Gratis y legales.</small></span>${icono('siguiente')}</a>
     <section class="shelf"><div class="promo"><div><h3>¿Tienes una historia?</h3><p>Escribe tu novela o sube tu cómic, manga o manhwa. Gratis para leer, y con un botón para que tus lectores te apoyen.</p><a href="#/escribir"><button class="pri" style="margin-top:14px">Escribir mi historia</button></a></div></div></section>
     ${slot('explorar')}
