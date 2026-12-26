@@ -63,6 +63,8 @@ LIBROS = {   # id: (título, autor); original usado
     'hilo-de-arana': ('El hilo de araña y otros cuentos', 'Ryunosuke Akutagawa'),
     # Aozora Bunko 456, 473, 46605, 43752 y 470, en japonés.
     'tren-nocturno': ('El tren nocturno de la Vía Láctea y otros cuentos', 'Kenji Miyazawa'),
+    # Wikisource en griego (Τα εις εαυτόν), los doce libros.
+    'meditaciones': ('Meditaciones', 'Marco Aurelio'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
