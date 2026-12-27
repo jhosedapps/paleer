@@ -65,6 +65,8 @@ LIBROS = {   # id: (título, autor); original usado
     'tren-nocturno': ('El tren nocturno de la Vía Láctea y otros cuentos', 'Kenji Miyazawa'),
     # Wikisource en griego (Τα εις εαυτόν), los doce libros.
     'meditaciones': ('Meditaciones', 'Marco Aurelio'),
+    # Wikisource en italiano, edición de 1814, completa.
+    'el-principe': ('El príncipe', 'Nicolás Maquiavelo'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

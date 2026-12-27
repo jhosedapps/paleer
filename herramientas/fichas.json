@@ -103,5 +103,6 @@
  "orgullo-y-prejuicio": {"frase": {"t": "Es una verdad reconocida por todo el mundo que un hombre soltero, dueño de una buena fortuna, tiene que estar necesitando una esposa.", "cap": 0}, "similares": ["cumbres-borrascosas", "pepita-jimenez", "maria"]},
  "hilo-de-arana": {"frase": {"t": "Sucedió un día. El Buda paseaba a solas, sin prisa, por la orilla del estanque de los lotos del paraíso.", "cap": 0}, "similares": ["rashomon", "restaurante-de-los-pedidos", "la-metamorfosis"]},
  "tren-nocturno": {"frase": {"t": "—Entonces, ¿ustedes saben qué es en realidad esta cosa blanca y borrosa, que unos han llamado río, y otros, la huella de un chorro de leche?", "cap": 0}, "similares": ["restaurante-de-los-pedidos", "hilo-de-arana", "alicia"]},
- "meditaciones": {"frase": {"t": "De mi abuelo Vero aprendí el buen carácter y a no dejarme llevar por la ira.", "cap": 0}, "similares": ["manual-de-vida", "brevedad-de-la-vida", "tao-te-ching"]}
+ "meditaciones": {"frase": {"t": "De mi abuelo Vero aprendí el buen carácter y a no dejarme llevar por la ira.", "cap": 0}, "similares": ["manual-de-vida", "brevedad-de-la-vida", "tao-te-ching"]},
+ "el-principe": {"frase": {"t": "Los que quieren ganarse el favor de un príncipe casi siempre se le presentan con aquellas de sus cosas que más aprecian, o con las que ven que a él más le gustan.", "cap": 0}, "similares": ["arte-de-la-guerra", "arte-de-prudencia", "el-hombre-mediocre"]}
 }

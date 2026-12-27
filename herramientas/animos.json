@@ -107,5 +107,6 @@
  "orgullo-y-prejuicio": {"animos": ["amor", "reir", "calma"]},
  "hilo-de-arana": {"animos": ["misterio", "pensar", "miedo"]},
  "tren-nocturno": {"animos": ["sonar", "calma", "pensar"]},
- "meditaciones": {"animos": ["pensar", "calma"]}
+ "meditaciones": {"animos": ["pensar", "calma"]},
+ "el-principe": {"animos": ["pensar"]}
 }
