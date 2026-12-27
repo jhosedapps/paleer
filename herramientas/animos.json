@@ -108,5 +108,6 @@
  "hilo-de-arana": {"animos": ["misterio", "pensar", "miedo"]},
  "tren-nocturno": {"animos": ["sonar", "calma", "pensar"]},
  "meditaciones": {"animos": ["pensar", "calma"]},
- "el-principe": {"animos": ["pensar"]}
+ "el-principe": {"animos": ["pensar"]},
+ "noches-blancas": {"animos": ["amor", "sonar"]}
 }

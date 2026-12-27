@@ -67,6 +67,8 @@ LIBROS = {   # id: (título, autor); original usado
     'meditaciones': ('Meditaciones', 'Marco Aurelio'),
     # Wikisource en italiano, edición de 1814, completa.
     'el-principe': ('El príncipe', 'Nicolás Maquiavelo'),
+    # Wikisource en ruso, completa.
+    'noches-blancas': ('Noches blancas', 'Fiódor Dostoievski'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
