@@ -69,6 +69,8 @@ LIBROS = {   # id: (título, autor); original usado
     'el-principe': ('El príncipe', 'Nicolás Maquiavelo'),
     # Wikisource en ruso, completa.
     'noches-blancas': ('Noches blancas', 'Fiódor Dostoievski'),
+    # Wikisource en danés; selección de quince cuentos completos.
+    'cuentos-andersen': ('La sirenita y otros cuentos', 'Hans Christian Andersen'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
