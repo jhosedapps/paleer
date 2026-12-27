@@ -71,6 +71,8 @@ LIBROS = {   # id: (título, autor); original usado
     'noches-blancas': ('Noches blancas', 'Fiódor Dostoievski'),
     # Wikisource en danés; selección de quince cuentos completos.
     'cuentos-andersen': ('La sirenita y otros cuentos', 'Hans Christian Andersen'),
+    # Project Gutenberg 17989 a 17992, completa.
+    'montecristo': ('El conde de Montecristo', 'Alexandre Dumas'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
