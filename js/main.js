@@ -300,7 +300,7 @@ async function vObra(id) {
   const apoyo = o.apoyo || cr?.apoyo;
   view.innerHTML = `<div class="det"><div class="dbg" style="background-image:url('${esc(mini(o.portada))}')"></div><div class="wrap">
     <button class="back" data-back>← Volver</button>
-    <div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
+    <div class="dcol"><div class="dpri"><div class="dh"><div class="cover"><img src="${esc(o.portada)}" alt="Portada de ${esc(o.titulo)}"></div><div>
       <span class="kind">${cr && o.nube ? esc(o.clase) : comic ? claseComic(o) + (o.propia ? ' original' : ' libre') : 'Clásico'} · ${esc(o.pais)} · ${o.anio}</span>
       <h1>${esc(o.titulo)}</h1>
       <p class="meta" style="margin:0 0 16px;font-size:18px">${cr ? `<a class="autor" href="#/creador/${esc(cr.id)}">${esc(o.autor)} ›</a>` : esc(o.autor)}</p>
@@ -313,11 +313,13 @@ async function vObra(id) {
     ${f ? `<figure class="frase"><figcaption>Así empieza${f.de ? ` «${esc(f.de)}»` : ''}</figcaption><blockquote>${esc(f.t).replace(/\n/g, '<br>')}</blockquote>${pr?.started ? '' : '<button class="ghost" data-frase>Seguir leyendo desde aquí</button>'}</figure>` : ''}
     ${lista ? `<ul class="chs${corta ? ' corta' : ''}">${lista}</ul>` : ''}
     ${lista && (corta || comic && faltan) ? `<div class="row chsb">${corta ? `<button data-lista>Ver los ${total} ${comic ? 'episodios' : 'capítulos'}</button>` : ''}${comic && faltan ? '<button data-todo>Descargar todo para leer sin conexión</button>' : ''}</div>` : ''}
-    ${similares.length ? `<section class="fsec"><h2>Si te gustó esta, lee también</h2><div class="simil">${similares.map(x => tarjetaObra(x)).join('')}</div></section>` : ''}
+    ${similares.length ? `<section class="fsec fsim"><h2>Si te gustó esta, lee también</h2><div class="simil">${similares.map(x => tarjetaObra(x, `<b>${esc(x.titulo)}</b>`)).join('')}</div></section>` : ''}
     <section class="fsec"><h2>Lo que dice la gente</h2><div id="fCom"><p class="meta">Cargando…</p></div></section>
     <p class="lic">${o.nube ? `© ${o.anio} ${esc(o.autor)}, que la publica gratis en Pa'leer. No se puede copiar ni volver a subir sin su permiso. <button class="ghost enl" data-reportar>Reportar esta obra</button>` : comic ? esc(o.credito) + (o.versiones?.en ? ' ' + esc(o.versiones.en.credito) + ' Dentro del lector puedes cambiar entre español e inglés.' : '') + licCC(o) : `${esc(o.licencia)}. Texto de ${esc(o.fuente)}${o.traduccion ? ', traducción de ' + esc(o.traduccion) : ''}, adaptado para leer en pantalla. Puedes leerlo, compartirlo y descargarlo libremente.`}
     ${cp ? `<br>Portada: <a href="${esc(cp.url)}" target="_blank" rel="noopener">${esc(cp.obra)}</a>${cp.autor ? ', de ' + esc(cp.autor) : ''} (${esc(cp.licencia)}, ${esc(cp.fuente || 'Wikimedia Commons')}).` : ''}</p>
+    </div><aside class="dlado"></aside></div>
   </div></div>`;
+  acomodarFicha();
   view.querySelector('[data-back]').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/explorar');
   view.querySelector('[data-leer]').onclick = () => leerObra(id); // sin pasar por #/leer: dejaba la ficha repetida al volver
   view.querySelector('.acciones')?.addEventListener('click', e => {
@@ -342,6 +344,19 @@ async function vObra(id) {
   view.querySelector('[data-todo]')?.addEventListener('click', () => bajarTodo(id));
   view.querySelector('.chs')?.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) leerObra(id, +b.dataset.ch); });
 }
+
+/* En pantallas anchas la ficha usa dos columnas: la sinopsis y los botones suben al lado de la portada, y «Leer juntos» y las parecidas van a la derecha.
+   Se mueven los mismos elementos (no se vuelve a pintar) para no perder un comentario a medio escribir al cambiar el tamaño de la ventana. */
+const pantallaAncha = matchMedia('(min-width:1000px)');
+function acomodarFicha() {
+  const det = $('.det', view), lado = det && $('.dlado', det); if (!lado || sencillo()) return;
+  const si = pantallaAncha.matches, dh = $('.dh', det), fila = $('.row', dh);
+  const acc = $('.acciones', det), jun = $('#fJun', det), syn = $('.syn', det), sim = $('.fsim', det);
+  det.classList.toggle('ancha', si);
+  if (si) { fila.before(syn); fila.append(acc); lado.append(jun); if (sim) lado.append(sim); }
+  else { dh.after(acc, jun, syn); if (sim) $('#fCom', det).closest('.fsec').before(sim); }
+}
+pantallaAncha.addEventListener('change', acomodarFicha);
 
 const botonGuardar = id => { const si = guard.guardada(id); return `<button data-guardar aria-pressed="${si}">${icono('guardar')} ${si ? 'Guardada' : 'Guardar'}</button>`; };
 const botonLista = id => { const si = listas.enAlguna(id); return `<button data-lis aria-pressed="${si}">${icono('indice')} ${si ? 'En lista' : 'A una lista'}</button>`; };

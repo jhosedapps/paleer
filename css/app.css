@@ -163,6 +163,23 @@ body:has(:is(#rd,#bk):not([hidden])) .viva :is(.hbg,.hcov),body:has(:is(#rd,#bk)
 .frase button{padding:0;color:var(--acc2)}
 .fsec{margin-top:38px;max-width:900px}.fsec h2{font-size:clamp(20px,2.4vw,24px);margin-bottom:14px}
 .simil{display:grid;grid-template-columns:repeat(3,minmax(0,176px));gap:clamp(12px,1.6vw,20px)}
+.fsim .card small b{display:none}
+/* pantallas anchas (acomodarFicha en main.js pone la clase «ancha») */
+.det.ancha .dbg{left:0;right:0;top:0;height:680px;background-position:center 28%;filter:blur(22px) brightness(.66) saturate(1.3);transform:scale(1.08);-webkit-mask:linear-gradient(#000 35%,transparent 94%);mask:linear-gradient(#000 35%,transparent 94%)}
+.det.ancha::before{height:680px;background:linear-gradient(90deg,rgba(10,10,15,.72),rgba(10,10,15,.48) 60%,rgba(10,10,15,.42))}
+.ancha .dcol{display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:36px;align-items:start}
+.ancha .dh{grid-template-columns:clamp(200px,20vw,250px) minmax(0,1fr);gap:32px;align-items:start}
+.ancha .dh h1{font-size:clamp(34px,4vw,54px)}
+.ancha .dh .meta,.ancha .jpar small{color:#c4c0d4}
+.ancha .syn{margin:18px 0 22px}
+.ancha .acciones{display:contents}.ancha .acciones button{flex:none;padding:0 14px;background:rgba(255,255,255,.12)}.ancha .acciones button:hover{background:rgba(255,255,255,.2)}.ancha .acciones [aria-pressed=true]{background:rgba(124,92,255,.4)}
+.ancha .dh .row{gap:8px}.ancha .dh .row>.meta{order:1;flex-basis:100%}
+.ancha .frase{max-width:none}
+.dlado #fJun>*{margin-top:0}
+.ancha .fsim{margin-top:26px}.ancha .fsim h2{font-size:18px}
+.ancha .simil{grid-template-columns:minmax(0,1fr);gap:14px}
+.ancha .fsim .card{display:grid;grid-template-columns:68px minmax(0,1fr);gap:14px;align-items:center}
+.ancha .fsim .card small{display:flex;flex-direction:column-reverse;margin:0;color:#c4c0d4}.ancha .fsim .card small b{display:block;margin:0 0 3px;color:var(--ink)}
 .fsec .cml+button{margin-top:12px}
 .cmvacio{display:flex;align-items:center;gap:14px;max-width:560px;padding:14px 18px 14px 12px;border-radius:18px;background:var(--card)}
 .cmvacio .pj{flex:none;width:72px}.cmvacio p{margin:0;color:#c4c0d4}
