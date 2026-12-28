@@ -81,6 +81,8 @@ LIBROS = {   # id: (título, autor); original usado
     'la-vida-es-sueno': ('La vida es sueño', 'Pedro Calderón de la Barca'),
     # Project Gutenberg 55206 (1902), solo el texto de Samaniego: sin la biografía, las notas ni los dibujos de esa edición.
     'fabulas-samaniego': ('Fábulas', 'Félix María Samaniego'),
+    # Edición original de 1877 (Bogotá, Imprenta de Borda), archive.org cantospopulares00obesgoog, con sus erratas corregidas. Al escaneo le faltan las páginas 8 a 11: «Lo palomos» se cotejó con La lira nueva (1886) y el final de la advertencia, con una reproducción posterior del texto de 1877.
+    'cantos-populares-de-mi-tierra': ('Cantos populares de mi tierra', 'Candelario Obeso'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
