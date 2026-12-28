@@ -83,6 +83,10 @@ LIBROS = {   # id: (título, autor); original usado
     'fabulas-samaniego': ('Fábulas', 'Félix María Samaniego'),
     # Edición original de 1877 (Bogotá, Imprenta de Borda), archive.org cantospopulares00obesgoog, con sus erratas corregidas. Al escaneo le faltan las páginas 8 a 11: «Lo palomos» se cotejó con La lira nueva (1886) y el final de la advertencia, con una reproducción posterior del texto de 1877.
     'cantos-populares-de-mi-tierra': ('Cantos populares de mi tierra', 'Candelario Obeso'),
+    # Selección nuestra de siete textos completos de Martí (m. 1895), de es.wikisource; La conferencia monetaria se cotejó en parte con lo que cita R. Garrigó, América (La Habana, 1911).
+    'marti-nuestra-america': ('Nuestra América y otros textos', 'José Martí'),
+    # Edición de Manila, 1900 (PG 14722), en español; ortografía puesta al día y erratas corregidas. La carta de Wheeler, en inglés en el original, va en traducción nuestra.
+    'mabini-contestaciones': ('Contestaciones y consideraciones', 'Apolinario Mabini'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
