@@ -87,6 +87,8 @@ LIBROS = {   # id: (título, autor); original usado
     'marti-nuestra-america': ('Nuestra América y otros textos', 'José Martí'),
     # Edición de Manila, 1900 (PG 14722), en español; ortografía puesta al día y erratas corregidas. La carta de Wheeler, en inglés en el original, va en traducción nuestra.
     'mabini-contestaciones': ('Contestaciones y consideraciones', 'Apolinario Mabini'),
+    # Edición original de México, 1848 (escaneos de archive.org, comparados entre tres copias), sin nada de las reediciones modernas; ortografía puesta al día. Falta el cuadro de fuerzas del cap. V (ilegible en las copias) y una nota al pie cortada.
+    'apuntes-guerra-1848': ('Apuntes para la historia de la guerra entre México y los Estados Unidos', 'Ramón Alcaraz, Guillermo Prieto y otros'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
