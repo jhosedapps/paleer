@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://leer.beltec.me/</loc></url>
-<url><loc>https://leer.beltec.me/catalogo/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://leer.beltec.me/catalogo/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/ladron-de-finales/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/pepper-carrot/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/mini-fantasy-theater/</loc><lastmod>2026-12-24</lastmod></url>
@@ -24,7 +24,7 @@
 <url><loc>https://leer.beltec.me/obra/niebla/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/pepita-jimenez/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/la-regenta/</loc><lastmod>2026-12-23</lastmod></url>
-<url><loc>https://leer.beltec.me/obra/leyendas-becquer/</loc><lastmod>2026-12-23</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/leyendas-becquer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/la-voragine/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/maria/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/las-fuerzas-extranas/</loc><lastmod>2026-12-23</lastmod></url>
@@ -37,7 +37,7 @@
 <url><loc>https://leer.beltec.me/obra/el-anacronopete/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/la-condenada/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/trafalgar/</loc><lastmod>2026-12-23</lastmod></url>
-<url><loc>https://leer.beltec.me/obra/romancero-gitano/</loc><lastmod>2026-12-23</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/romancero-gitano/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/navidad-en-las-montanas/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/raton-perez/</loc><lastmod>2026-12-23</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/novela-en-el-tranvia/</loc><lastmod>2026-12-24</lastmod></url>
@@ -80,7 +80,7 @@
 <url><loc>https://leer.beltec.me/obra/imre/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/apologia-de-socrates/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/brevedad-de-la-vida/</loc><lastmod>2026-12-24</lastmod></url>
-<url><loc>https://leer.beltec.me/obra/arte-de-prudencia/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/arte-de-prudencia/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/el-hombre-mediocre/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/sentimiento-tragico/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/arte-de-la-guerra/</loc><lastmod>2026-12-24</lastmod></url>
@@ -110,4 +110,8 @@
 <url><loc>https://leer.beltec.me/obra/noches-blancas/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/cuentos-andersen/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://leer.beltec.me/obra/montecristo/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/rimas-becquer/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/trilce/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/la-vida-es-sueno/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://leer.beltec.me/obra/fabulas-samaniego/</loc><lastmod>2026-12-28</lastmod></url>
 </urlset>
