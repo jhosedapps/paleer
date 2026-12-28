@@ -111,5 +111,9 @@
  "el-principe": {"animos": ["pensar"]},
  "noches-blancas": {"animos": ["amor", "sonar"]},
  "cuentos-andersen": {"animos": ["sonar", "amor"]},
- "montecristo": {"animos": ["aventura", "misterio"]}
+ "montecristo": {"animos": ["aventura", "misterio"]},
+ "rimas-becquer": {"animos": ["amor", "sonar"], "cortos": [[7, ["sonar"], "Del salón en el ángulo oscuro"], [21, ["amor"], "¿Qué es poesía?"], [53, ["amor"], "Volverán las oscuras golondrinas"]]},
+ "trilce": {"animos": ["pensar", "sonar"], "cortos": [[2, ["pensar"], "Las personas mayores"], [27, ["pensar"], "He almorzado solo ahora"]]},
+ "la-vida-es-sueno": {"animos": ["pensar", "aventura"]},
+ "fabulas-samaniego": {"animos": ["reir", "pensar"], "cortos": [[2, ["reir", "pensar"], "La cigarra y la hormiga"], [22, ["reir"], "La lechera"], [61, ["reir"], "La zorra y las uvas"]]}
 }

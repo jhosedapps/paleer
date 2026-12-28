@@ -73,6 +73,14 @@ LIBROS = {   # id: (título, autor); original usado
     'cuentos-andersen': ('La sirenita y otros cuentos', 'Hans Christian Andersen'),
     # Project Gutenberg 17989 a 17992, completa.
     'montecristo': ('El conde de Montecristo', 'Alexandre Dumas'),
+    # Project Gutenberg 53552 («Obras escogidas»), sin el prólogo de los hermanos Álvarez Quintero.
+    'rimas-becquer': ('Rimas', 'Gustavo Adolfo Bécquer'),
+    # Wikisource, cotejado con la primera edición de 1922 (archive.org, trilce), sin el prólogo de Antenor Orrego.
+    'trilce': ('Trilce', 'César Vallejo'),
+    # Wikisource (edición de Insel-Verlag, Leipzig, sin la nota biográfica), puntuación cotejada con impresos de 1897, 1905 y 1928.
+    'la-vida-es-sueno': ('La vida es sueño', 'Pedro Calderón de la Barca'),
+    # Project Gutenberg 55206 (1902), solo el texto de Samaniego: sin la biografía, las notas ni los dibujos de esa edición.
+    'fabulas-samaniego': ('Fábulas', 'Félix María Samaniego'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
