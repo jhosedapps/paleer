@@ -119,5 +119,7 @@
  "cantos-populares-de-mi-tierra": {"animos": ["amor", "reir"], "cortos": [[5, ["amor"], "Cancion der boga ausente"], [8, ["reir"], "Er boga chaclatan"]]},
  "marti-nuestra-america": {"animos": ["pensar"], "cortos": [[4, ["pensar"], "Mi raza"], [6, ["pensar"], "Carta a Manuel Mercado"]]},
  "mabini-contestaciones": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "Preguntas y respuestas"], [2, ["pensar"], "Ligeras consideraciones para el Congreso"]]},
- "apuntes-guerra-1848": {"animos": ["pensar", "aventura"]}
+ "apuntes-guerra-1848": {"animos": ["pensar", "aventura"]},
+ "persona-en-la-oscuridad": {"animos": ["pensar", "reir"]},
+ "haiti-autodeterminacion": {"animos": ["pensar"]}
 }

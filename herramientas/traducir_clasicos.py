@@ -89,6 +89,10 @@ LIBROS = {   # id: (título, autor); original usado
     'mabini-contestaciones': ('Contestaciones y consideraciones', 'Apolinario Mabini'),
     # Edición original de México, 1848 (escaneos de archive.org, comparados entre tres copias), sin nada de las reediciones modernas; ortografía puesta al día. Falta el cuadro de fuerzas del cap. V (ilegible en las copias) y una nota al pie cortada.
     'apuntes-guerra-1848': ('Apuntes para la historia de la guerra entre México y los Estados Unidos', 'Ramón Alcaraz, Guillermo Prieto y otros'),
+    # Traducción propia del inglés: To the Person Sitting in Darkness (North American Review, febrero de 1901). El folleto de PG 62636 omite el comienzo; se tomó de la revista (archive.org jstor-25105120).
+    'persona-en-la-oscuridad': ('A la persona que está sentada en la oscuridad', 'Mark Twain'),
+    # Traducción propia del inglés: Self-Determining Haiti (Nueva York, The Nation, 1920; PG 35025). Los cuatro artículos completos; sin el prólogo sin firma ni los documentos del apéndice, que no son de Johnson.
+    'haiti-autodeterminacion': ('Haití y su autodeterminación', 'James Weldon Johnson'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

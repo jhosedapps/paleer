@@ -1,4 +1,6 @@
 {
+"haiti-autodeterminacion": {"frase": {"t": "Para conocer las razones de la situación política actual de Haití, para entender por qué los Estados Unidos desembarcaron en ese país y llevan cinco años manteniendo allí fuerzas militares…", "cap": 0}, "similares": ["ante-los-barbaros", "persona-en-la-oscuridad", "marti-nuestra-america"]},
+"persona-en-la-oscuridad": {"frase": {"t": "La Navidad amanecerá en los Estados Unidos sobre un pueblo lleno de esperanza, de aspiraciones y de buen ánimo. Una situación así significa contento y felicidad. El gruñón que aquí y allá salga a quejarse encontrará pocos que lo escuchen.", "cap": 0}, "similares": ["candido", "mabini-contestaciones", "ante-los-barbaros"]},
  "ladron-de-finales": {"similares": ["dracula", "wuffle", "alicia"]},
  "pepper-carrot": {"similares": ["mini-fantasy-theater", "wuffle", "alicia"]},
  "mini-fantasy-theater": {"similares": ["pepper-carrot", "wuffle", "krazy-kat"]},

@@ -138,7 +138,7 @@ body:has(:is(#rd,#bk):not([hidden])) .viva :is(.hbg,.hcov),body:has(:is(#rd,#bk)
 .back{background:rgba(255,255,255,.08);margin-bottom:20px}
 .dh{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:36px;align-items:end}
 @media(max-width:640px){.dh{grid-template-columns:120px minmax(0,1fr);gap:18px}}
-.dh h1{font-size:clamp(28px,5vw,56px);margin:6px 0 8px;overflow-wrap:anywhere}
+.dh h1{font-size:clamp(28px,5vw,56px);margin:6px 0 8px;overflow-wrap:anywhere;hyphens:auto}
 .dh .kind,.crh .kind{color:var(--acc2);font-weight:600}
 .acciones{display:flex;gap:8px;margin:20px 0 0;max-width:480px}
 .acciones button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font-size:15px;background:rgba(255,255,255,.08)}
