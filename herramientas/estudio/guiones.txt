@@ -7,7 +7,49 @@
 #   En los libros, debajo va solo el comienzo del pedazo, tal cual: el resto sale del libro hasta el siguiente.
 # Las voces están en VOCES, en herramientas/estudio.py.
 
-== video-foto | Video 1: la foto | video | Para TikTok e Instagram. Como contándole a un amigo algo que te acaba de pasar, sin voz de locutor.
+== video-01 | Video 1: $0 lo esencial | video | Se publica el lun 4 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Con curiosidad, como preguntándole a alguien.
+¿Cuánto cuesta esto?
+
+> narrador (normal): Seguro, sin dudar.
+Lo esencial: cero pesos.
+
+> narrador (normal): Honesto y tranquilo.
+Los extras van en Pro.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Míralo en beltec punto me.
+
+== video-extra | Video extra: Pro gratis | video | Se publica el mar 5 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Como dando una buena noticia.
+Ojo a esto.
+
+> narrador (lento): Claro y despacio, que la fecha se entienda.
+En Mi Kit, Pro está gratis hasta el primero de febrero.
+
+> narrador (normal): Honesto y tranquilo.
+Ventas va aparte.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Aprovecha.
+
+== video-02 | Video 2: Elige el de hoy | video | Se publica el mié 6 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Como invitando a alguien.
+¿Qué vas a leer hoy?
+
+> narrador (normal): Con entusiasmo, como ofreciendo algo bueno.
+¿Selva, piratas o un lobo bueno?
+
+> narrador (normal): Tranquilo, sin afán.
+En Pa'leer escoges y ya.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Leer punto beltec punto me.
+
+== video-foto | Video 3: la foto | video | Se publica el vie 8 ene. Como contándole a un amigo algo que te acaba de pasar, sin voz de locutor.
 
 > narrador (normal): Tranquilo y confiado, como si fuera facilito. Deja la frase en el aire.
 Solo iba a mover la *foto*…
@@ -20,6 +62,216 @@ Con plantilla, / *nada* se mueve.
 
 > narrador (normal): Animado, sonriendo un poco. La dirección, despacio.
 Hazla en ce uve, punto, mi kit, punto, ap.
+
+== video-04 | Video 4: ¿Qué es Beltec? | video | Se publica el sáb 9 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Con curiosidad, como preguntándole a alguien.
+¿Y qué es Beltec?
+
+> narrador (normal): Sencillo y natural.
+Apps para resolver cosas del día a día.
+
+> narrador (normal): Cercano, como a un amigo.
+Hojas de vida, fotos, lecturas…
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Beltec punto me.
+
+== video-05 | Video 5: Libros que ya son de todos | video | Se publica el lun 11 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Como contando un dato curioso.
+Hay libros que ya son de todos.
+
+> narrador (normal): Con gusto, saboreando cada título.
+La vorágine, María, La isla del tesoro.
+
+> narrador (normal): Tranquilo, sin afán.
+Los lees gratis, sin culpa.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Están en Pa'leer.
+
+== video-06 | Video 6: Tu paciencia con Word | video | Se publica el mié 13 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (lento): Cansado, con un suspiro antes.
+Mi paciencia con Word: tres por ciento.
+
+> narrador (normal): Fastidiado, rodando los ojos.
+Que la tabla, que el margen…
+
+> narrador (normal): Con alivio.
+Aquí solo llenas los datos.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Cv punto mi kit punto app.
+
+== video-07 | Video 7: Clase de hoy | video | Se publica el vie 15 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Como profe llamando la atención.
+Clase de hoy, pongan atención.
+
+> narrador (lento): Pausado, marcando cada palabra.
+Lo básico no se paga.
+
+> narrador (normal): Pícaro, con media sonrisa.
+Eso entra en el examen.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Beltec punto me.
+
+== video-08 | Video 8: ¿Aburrido en el bus? | video | Se publica el sáb 16 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (lento): Aburrido, arrastrando las palabras.
+Otra vez este trancón…
+
+> narrador (normal): Como quien cae en cuenta.
+Pues lee algo.
+
+> narrador (normal): Seguro, sin dudar.
+Lo descargas y lees sin internet.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Pa'leer.
+
+== video-09 | Video 9: Hoja de vida 99 % | video | Se publica el lun 18 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Ilusionado.
+Ya casi termino mi hoja de vida…
+
+> narrador (rapido): En shock, sin poder creerlo. Sin gritar.
+¡No! Se cerró el programa.
+
+> narrador (lento): Aliviado. Respira antes y dilo suave.
+Probemos algo más sencillo.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Cv punto mi kit punto app.
+
+== video-10 | Video 10: Apps hechas en Colombia | video | Se publica el mié 20 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Con orgullo, sin exagerar.
+Esto se hace en Colombia.
+
+> narrador (normal): Cercano, como a un amigo.
+Para estudiar, trabajar y leer.
+
+> narrador (normal): Sencillo y natural.
+Lo esencial, gratis.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Somos Beltec.
+
+== video-11 | Video 11: 10 minutos = un capítulo | video | Se publica el vie 22 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Impaciente.
+Diez minutos haciendo fila.
+
+> narrador (normal): Como quien tiene una idea.
+Eso es un capítulo.
+
+> narrador (normal): Tranquilo, sin afán.
+Y la espera ni se siente.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Pa'leer.
+
+== video-12 | Video 12: Solo abrir | video | Se publica el sáb 23 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Seco y corto, como tachando.
+Sin descargar.
+
+> narrador (normal): Seco y corto, como tachando.
+Sin registrarte.
+
+> narrador (lento): Aliviado. Respira antes y dilo suave.
+Solo abrir y usar.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Mi kit punto app.
+
+== video-13 | Video 13: Lo básico gratis | video | Se publica el lun 25 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Como quien pide direcciones.
+¿Buscas algo gratis?
+
+> narrador (normal): Como señalando el camino.
+Siga derecho, a un toque.
+
+> narrador (normal): Honesto y tranquilo.
+Lo básico gratis, lo extra en Pro.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Beltec punto me.
+
+== video-14 | Video 14: Cómics en tu celular | video | Se publica el mié 27 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Emocionado.
+¿Te gustan los cómics?
+
+> narrador (normal): Cercano, como a un amigo.
+Llévalos en el celular.
+
+> narrador (normal): Tranquilo, sin afán.
+También sin internet.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Pa'leer.
+
+== video-15 | Video 15: Tu foto 3×4 | video | Se publica el vie 29 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (rapido): Apurado, con afán.
+¡Me piden foto tres por cuatro!
+
+> narrador (normal): Calmado, como resolviendo.
+Tómala con el celular.
+
+> narrador (normal): Seguro, sin dudar.
+Y la dejas al tamaño.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Foto punto mi kit punto app.
+
+== video-16 | Video 16: Apps que caben en tu bolsillo | video | Se publica el sáb 30 ene. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (normal): Con curiosidad, como preguntándole a alguien.
+¿Qué traes en el bolsillo?
+
+> narrador (normal): Juguetón.
+Una oficina y una biblioteca.
+
+> narrador (normal): Sencillo y natural.
+Sin ocupar casi nada.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Beltec punto me.
+
+== video-17 | Video 17: El cómic que no sabías que querías | video | Se publica el lun 1 feb. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (lento): Misterioso, casi en secreto.
+Hay un cómic que no sabías que querías.
+
+> narrador (normal): Intrigante. Para antes del final.
+Empieza con un lobo… bueno.
+
+> narrador (normal): Divertido, aguantando la risa.
+Sí, bueno.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Búscalo en Pa'leer.
+
+== video-18 | Video 18: Los papeles para mañana | video | Se publica el mié 3 feb. Como contándole a un amigo, sin voz de locutor.
+
+> narrador (rapido): Angustiado.
+¡Los papeles son para mañana!
+
+> narrador (lento): Respira primero y dilo despacio.
+Calma.
+
+> narrador (normal): Seguro, sin dudar.
+Hoja de vida, foto y PDF, desde el celular.
+
+> narrador (normal): Animado y claro, sonriendo un poco.
+Mi kit punto app.
 
 == voces | Las voces de la pandilla | propio | Una muestra de cada voz. Óyela antes de grabar a ese personaje, para que siempre suene igual.
 > narrador (normal): Tu voz de siempre, cálida. Como si le contaras algo a un niño que tienes al lado.
