@@ -7,6 +7,20 @@
 #   En los libros, debajo va solo el comienzo del pedazo, tal cual: el resto sale del libro hasta el siguiente.
 # Las voces están en VOCES, en herramientas/estudio.py.
 
+== video-foto | Video 1: la foto | video | Para TikTok e Instagram. Como contándole a un amigo algo que te acaba de pasar, sin voz de locutor.
+
+> narrador (normal): Tranquilo y confiado, como si fuera facilito. Deja la frase en el aire.
+Solo iba a mover la *foto*…
+
+> narrador (rapido): Asustado y sin poder creerlo. Sube la voz, sin gritar.
+¡y se me dañó / *toda* la hoja de vida!
+
+> narrador (lento): Aliviado. Respira antes y dilo suave.
+Con plantilla, / *nada* se mueve.
+
+> narrador (normal): Animado, sonriendo un poco. La dirección, despacio.
+Hazla en ce uve, punto, mi kit, punto, ap.
+
 == voces | Las voces de la pandilla | propio | Una muestra de cada voz. Óyela antes de grabar a ese personaje, para que siempre suene igual.
 > narrador (normal): Tu voz de siempre, cálida. Como si le contaras algo a un niño que tienes al lado.
 Había una vez cinco amigos / que vivían rodeados de libros. / Y cada noche, / antes de dormir, / abrían uno *nuevo*.
