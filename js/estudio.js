@@ -6,7 +6,7 @@
 import { $, $$, esc, plural, toast, store } from './util.js';
 import { icono } from './iconos.js';
 import * as nube from './nube.js';
-import { HZ, arreglar, pausa, FONDO, MARGEN, NIVEL_FONDO } from './sonido.js';
+import { HZ, arreglar, unir, pausa, FONDO, MARGEN, NIVEL_FONDO } from './sonido.js';
 
 const MAXIMO = 240, KBPS = 160000, RITMO = { lento: ['Despacio', 118], normal: ['Ritmo normal', 145], rapido: ['Rápido', 172] };
 const FORMATOS = [['audio/webm;codecs=opus', 'webm'], ['audio/mp4', 'm4a'], ['audio/ogg;codecs=opus', 'ogg']];
@@ -174,6 +174,7 @@ export async function vEstudio(v, [gid, n] = []) {
   const sueltas = new Set(await idsSueltas().catch(() => []));
   if (yo !== vez) return;
   if (gid === 'microfono') return vMic();
+  if (gid === 'limpiar') return vLimpiar();
   const g = deGuion(gid); if (!g) return vInicio(sueltas);
   soltarSiCambia(gid);
   if (n === 'todo' && g.lineas.some(lista) && g.id !== 'voces') return vTodo(g);
@@ -189,6 +190,7 @@ function vInicio(sueltas) {
   view.innerHTML = `<div class="wrap esc est1">${volver('', 'Panel')}<h1>Estudio de grabación</h1><p class="meta">Tú pones la voz. Va de a un pedazo: lo grabas, lo oyes y lo repites hasta que te guste.</p>
     <a class="escf revn" href="#/revisar/estudio/microfono">${icono('micro')}<span><b>${p ? 'Volver a probar el micrófono' : 'Primero, prueba tu micrófono'}</b><small>${p ? esc(p.ok ? 'La última vez se oyó bien' : 'La última vez hubo algo por mejorar') : 'Toma medio minuto'}</small></span>${icono('siguiente')}</a>
     ${falta ? `<section class="escav cambios"><b>${plural(falta, 'grabación', 'grabaciones')} sin guardar</b><p>Están solo en este celular. Ábrelas donde dice «Sin guardar».</p></section>` : ''}
+    <a class="escf revn" href="#/revisar/estudio/limpiar">${icono('audifonos')}<span><b>Limpiar un audio</b><small>Una nota de voz u otra grabación</small></span>${icono('siguiente')}</a>
     <h2>Guiones</h2><div class="escl">${guion.guiones.map(g => { const h = g.lineas.filter(lista).length, s = g.lineas.some(l => sueltas.has(l.id)); return `<a class="escf revn egui" href="#/revisar/estudio/${g.id}">${icono(h === g.lineas.length ? 'check' : g.id === 'voces' ? 'mascara' : 'libro')}<span><b>${esc(g.t)}</b><small>${h} de ${g.lineas.length} grabados${s ? ' · <em>Sin guardar</em>' : voces[g.id]?.lista ? ' · <em>Listo para publicar</em>' : ''}</small>${barra(h, g.lineas.length)}</span>${icono('siguiente')}</a>`; }).join('')}</div>
     <details class="setsec"><summary><b>Para que suene bien</b></summary><ul class="crreq"><li>Un cuarto con cama, cortinas o ropa: el sonido rebota menos.</li><li>El celular a una cuarta de la boca y un poco de lado, para que no se oiga el aire.</li><li>Modo avión no: las grabaciones se guardan por internet. Mejor «No molestar».</li><li>Graba el mismo personaje de corrido, para que la voz no cambie.</li><li>Si te equivocas, no pares: respira y repite la frase, o graba otra vez ese pedazo.</li></ul></details>
     <p class="meta">Todo queda privado. Nada sale en Pa'leer hasta que tú digas.</p></div>`;
@@ -216,6 +218,7 @@ function vTodo(g) {
     <section class="setsec"><h3>Pausas</h3><div class="filt" data-op="pausas">${[['corta', 'Cortas'], ['normal', 'Normales'], ['larga', 'Largas']].map(o => opcion(o, aj.pausas || 'normal')).join('')}</div>
       ${g.obra ? `<h3>Sonido de fondo</h3><div class="filt" data-op="fondo">${[['', 'Ninguno'], ['lluvia', 'Lluvia'], ['bosque', 'Bosque'], ['fuego', 'Fuego']].map(o => opcion(o, aj.fondo || '')).join('')}</div>
       <div class="filt" data-op="nivel"${aj.fondo ? '' : ' hidden'}>${[['suave', 'Suave'], ['medio', 'Más presente']].map(o => opcion(o, aj.nivel || 'suave')).join('')}</div>` : ''}</section>
+    <button class="egr" id="eBajar">Descargar audio</button>
     <div id="eL"></div></div>`;
   let ac = null, i = 0, n = 0, fuente = null, fondo = null, luego = 0, pausado = false; const listos = new Map();
   const boton = view.querySelector('[data-a="0"]');
@@ -262,7 +265,52 @@ function vTodo(g) {
     if (op !== 'pausas') { const nv = view.querySelector('[data-op="nivel"]'); nv.hidden = !aj.fondo; if (fuente) ponerFondo().catch(fallo); }
     try { await guardarV(false); if (vivo()) lista1(); } catch (x) { fallo(x); }
   };
+  $('#eBajar').onclick = async e => {
+    const b = e.currentTarget, poner = t => { b.textContent = t; }; b.disabled = true;
+    try {
+      const piezas = [];
+      for (const [k, x] of l.entries()) {
+        poner(`Preparando ${k + 1} de ${l.length}…`);
+        const t = tomas.find(t => t.linea === x.id && t.elegida); if (!t) throw new Error('sin toma');
+        piezas.push({ x: await arreglar(await muestras(await bajar(t))), l: x }); if (!vivo()) return;
+      }
+      let f = null;
+      if (g.obra && aj.fondo) {
+        const r = await fetch(`data/sonidos/${aj.fondo}.mp3`); if (!r.ok) throw new Error('red');
+        f = { x: await muestras(await r.blob()), dura: FONDO[aj.fondo], nivel: NIVEL_FONDO[aj.nivel || 'suave'] };
+      }
+      bajarWav(unir(piezas, { ritmo: aj.pausas, fondo: f }).x, `paleer-${g.id}.wav`);
+    } catch (er) { fallo(er); }
+    if (vivo()) { b.disabled = false; poner('Descargar audio'); }
+  };
   pintar(); lista1();
+}
+
+function bajarWav(x, nombre) {
+  const u = URL.createObjectURL(aWav(x)), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+
+/* ---------- limpiar un audio de afuera: todo pasa en el celular, no se sube ---------- */
+const LARGO = 600; // segundos: más que eso puede dejar sin memoria a un celular
+function vLimpiar() {
+  const yo = vez, vivo = () => yo === vez;
+  view.innerHTML = `<div class="wrap esc est1">${volver('/estudio', 'Estudio')}<h1>Limpiar un audio</h1><p class="meta">Escoge una nota de voz o una grabación. Le quito el ruido, emparejo el volumen y recorto el silencio de las puntas. No se sube a ninguna parte.</p>
+    <label class="revm">Tu audio <input type="file" accept="audio/*,video/*,.opus,.ogg,.m4a"></label><div id="eSale" role="status"></div></div>`;
+  const sale = $('#eSale'), campo = view.querySelector('input[type="file"]');
+  campo.onchange = async () => {
+    const f = campo.files[0]; if (!f) return; callar(); campo.disabled = true; sale.innerHTML = '<p class="meta">Limpiando… puede tardar un momento.</p>';
+    try {
+      const x = await muestras(f); if (!vivo()) return;
+      if (x.length > LARGO * HZ) sale.innerHTML = '<p class="ferr" role="alert">Dura más de 10 minutos. Pártelo y súbelo por partes.</p>';
+      else {
+        const y = await arreglar(x); if (!vivo()) return;
+        const u = aWav(y);
+        sale.innerHTML = `<p><b>Listo</b></p><audio controls style="width:100%" src="${URL.createObjectURL(u)}"></audio><button class="pri egr" type="button">Descargar</button>`;
+        sale.querySelector('button').onclick = () => bajarWav(y, `${f.name.replace(/\.[^.]+$/, '')}-limpio.wav`);
+      }
+    } catch (e) { console.warn('limpiar', e); if (vivo()) sale.innerHTML = '<p class="ferr" role="alert">No pude abrir ese audio. Prueba con otro formato (MP3, M4A, OGG o WAV).</p>'; }
+    campo.disabled = false; campo.value = '';
+  };
 }
 const opcion = ([k, t], ya) => `<button data-v="${k}" class="${k === ya ? 'on' : ''}">${t}</button>`;
 
