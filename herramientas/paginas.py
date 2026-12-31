@@ -52,7 +52,7 @@ def marco(titulo, desc, ruta, cuerpo, datos, imagen='icons/icon-512.png'):
 {cuerpo}
 </main>
 <footer class="wrap pie"><p>Pa'leer es un lector gratis de libros, manga y cómics, de Beltec Software. Todo el catálogo es de dominio público, tiene licencia libre o es propio.</p>
-<p><a href="/">Abrir Pa'leer</a> · <a href="/catalogo/">Todo el catálogo</a> · <a href="https://beltec.me/paleer/privacidad.html">Privacidad</a></p></footer>
+<p><a href="/">Abrir Pa'leer</a> · <a href="/catalogo/">Todo el catálogo</a> · <a href="https://beltec.me/paleer/privacidad.html">Privacidad</a> · <a href="https://beltec.me/paleer/terminos.html">Términos</a> · <a href="mailto:contacto@beltec.me">contacto@beltec.me</a></p></footer>
 </body>
 </html>
 '''
