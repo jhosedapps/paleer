@@ -150,15 +150,20 @@ const FILAS = [
   { id: 'creadores', t: 'Historias de creadores', va: o => o.origen === 'creador', extra: o => ` · ${esc(o.pais)}` }
 ];
 const deFila = f => { const l = catalogo.obras.filter(f.va); return f.orden ? l.sort(f.orden) : l; };
+// En Explorar solo sale una fila de clásicos; las otras dos quedan como enlaces
+const SOLO_ENLACE = ['espana', 'mundo'];
 function filasCortas(dia, temp) {
   const vistas = new Set(temp ? [temp.dest, ...temp.resto].map(o => o.id) : []);
-  return FILAS.filter(f => !temp || f.id !== QUITA).map(f => {
+  const filas = FILAS.filter(f => !SOLO_ENLACE.includes(f.id) && (!temp || f.id !== QUITA)).map(f => {
     const todas = deFila(f), n = todas.length, nuevas = todas.filter(o => !vistas.has(o.id));
     const giro = n > MUESTRA ? dia * 7 % nuevas.length || 0 : 0; // las filas que caben enteras no cambian de orden
     const l = [...nuevas.slice(giro), ...nuevas.slice(0, giro)].slice(0, MUESTRA); if (f.orden) l.sort(f.orden);
     l.forEach(o => vistas.add(o.id));
-    return fila(f.t, l.map(o => tarjetaObra(o, f.extra(o))), n > l.length ? `<a class="vertodas" href="#/catalogo/${f.id}" aria-label="Ver todas: ${f.t}">Ver todas · ${n}</a>` : '');
-  }).join('');
+    return { id: f.id, html: fila(f.t, l.map(o => tarjetaObra(o, f.extra(o))), n > l.length ? `<a class="vertodas" href="#/catalogo/${f.id}" aria-label="Ver todas: ${f.t}">Ver todas · ${n}</a>` : '') };
+  });
+  const otras = FILAS.filter(f => SOLO_ENLACE.includes(f.id)).map(f => `<a class="vertodas" href="#/catalogo/${f.id}">${f.t} · ${deFila(f).length}</a>`).join('');
+  return { comics: filas.filter(f => f.id === 'comics').map(f => f.html).join(''), resto: filas.filter(f => f.id !== 'comics').map(f => f.html).join(''),
+    otras: `<div class="row" style="flex-wrap:wrap;gap:16px;margin:8px 0 20px">${otras}</div>` };
 }
 function filaTemporada({ fila: titulo, resto, suelto: s }) {
   const primera = s ? [`<a class="card" href="#/leer/${esc(s.o.id)}/${s.c}"><div class="cover"><img src="${esc(mini(s.o.portada))}" alt="" loading="lazy"><span class="tag">${s.o.tipo === 'comic' ? 'Episodio' : 'Cuento'}</span></div><b>${esc(s.t)}</b><small>${esc(s.o.titulo)}</small></a>`] : [];
@@ -193,6 +198,7 @@ async function vExplorar() {
   const dia = Math.floor(Date.now() / 864e5);
   const temp = temporada(obras), dest = temp ? temp.dest : obras[dia % obras.length];
   const leyendo = items.filter(i => progreso(i).leyendo).slice(0, 12);
+  const cortas = filasCortas(dia, temp);
   view.innerHTML = `
   <section class="hero viva"><div class="hbg" style="background-image:url('${esc(mini(dest.portada))}')"></div>
     <div class="wrap"><div>
@@ -204,13 +210,15 @@ async function vExplorar() {
     </div><div class="hcov"><img loading="lazy" src="${esc(dest.portada)}" alt=""></div></div><button class="hmov" data-mov></button></section>
   <div class="wrap">
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
+    ${cortas.comics}
     <div class="puertas"><a class="puerta" href="#/descubrir">${icono('cartas')}<span><b>Descubrir</b><small>Desliza y encuentra tu próxima lectura</small></span></a>
       <button class="puerta kentra" data-kids>${dibujo('tucuento')}<span><b>Kids</b><small>Cuentos y cómics de 3 a 12 años</small></span></button></div>
     ${seccionQueLeer(obras)}
     ${temp ? filaTemporada(temp) : ''}
     ${callados() ? '' : fila('La pandilla recomienda', recomendados(obras, o => items.some(i => i.id === 'cat-' + o.id)).map(tarjetaReco)).replace('rowc', 'rowc pjfila')}
     ${catalogo.masLeidos?.length ? `<section class="shelf"><div class="sh"><h2>Lo más leído en Pa'leer</h2></div><div class="rowc">${catalogo.masLeidos.slice(0, 10).map((id, k) => obra(id) ? `<div class="rank"><span class="n">${k + 1}</span>${tarjetaObra(obra(id))}</div>` : '').join('')}</div></section>` : ''}
-    ${filasCortas(dia, temp)}
+    ${cortas.resto}
+    ${cortas.otras}
     <a class="verlista" href="#/catalogo">${icono('biblioteca')}<span><b>Ver todo el catálogo</b><small>${plural(obras.length, 'obra')}, por género. Gratis y legales.</small></span>${icono('siguiente')}</a>
     <section class="shelf"><div class="promo"><div><h3>¿Tienes una historia?</h3><p>Escribe tu novela o sube tu cómic, manga o manhwa. Gratis para leer, y con un botón para que tus lectores te apoyen.</p><a href="#/escribir"><button class="pri" style="margin-top:14px">Escribir mi historia</button></a></div></div></section>
     ${slot('explorar')}
@@ -1191,6 +1199,11 @@ function saludo() {
   }, 900);
 }
 const yaLee = () => items.length > 0 || stats.rachas().dias > 0;
+function bienvenidaPendiente() {
+  if (store.get('tour') || enKids() || !yaLee() || !catalogo.obras.length) return;
+  setTimeout(() => { if (!store.get('tour') && location.hash === '#/explorar' && $('#modal').hidden && $('#rd').hidden && $('#bk').hidden) quienLee(true); }, 600);
+}
+addEventListener('hashchange', bienvenidaPendiente);
 addEventListener('hashchange', () => { esconder(); saludo(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { porSaludar ||= yaLee(); saludo(); } }); // la app pudo quedar abierta desde ayer
 
@@ -1204,7 +1217,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { po
   const directo = /^#\/(leer|personaje|misterio|descubrir|compartida|juntos|invitacion)(\/|$)/.test(location.hash);
   await render();
   // y quien ya venía leyendo tampoco la necesita
-  if (!store.get('tour') && !directo && !enKids() && catalogo.obras.length && !items.length && !stats.rachas().dias) quienLee(true);
+  // la bienvenida no tapa la primera visita: sale al volver a Explorar, ya con algo abierto
+  bienvenidaPendiente();
   pedirCreadas();
   if (yaLee() && !directo && !enKids() && store.get('terminos', 0) < TEXTOS) { store.set('terminos', TEXTOS); toast('Actualizamos los términos y la privacidad. Míralos en Perfil'); }
   porSaludar = yaLee(); saludo(); setTimeout(precargarGestos, 2500);
