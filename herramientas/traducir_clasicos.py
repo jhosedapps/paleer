@@ -107,6 +107,8 @@ LIBROS = {   # id: (título, autor); original usado
     'horror-de-dunwich': ('El horror de Dunwich', 'H. P. Lovecraft'),
     # Henry James (1843-1916), «The Turn of the Screw», 1898. Texto de Project Gutenberg n.º 209. Traducción propia.
     'otra-vuelta-de-tuerca': ('Otra vuelta de tuerca', 'Henry James'),
+    # Saki, H. H. Munro (1870-1916), «Sredni Vashtar», en The Chronicles of Clovis, 1911. Texto de Project Gutenberg n.º 3688, sin el prólogo de A. A. Milne. Traducción propia.
+    'sredni-vashtar': ('Sredni Vashtar', 'Saki'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

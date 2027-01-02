@@ -1,5 +1,6 @@
 {
 "tapar": {
+  "sredni-vashtar": ["Conradín", "Conradin", "Sredni", "Vashtar", "Ropp"],
   "otra-vuelta-de-tuerca": ["Bly", "Douglas", "Miles", "Flora", "Grose", "Quint", "Jessel", "Peter", "Luke", "Harley"],
   "horror-de-dunwich": ["Dunwich", "Whateley", "Wilbur", "Armitage", "Lavinia", "Lavinny", "Sawyer", "Arkham", "Miskatonic", "Bishop", "Frye", "Sentinel"],
   "sleepy-hollow": ["Ichabod", "Crane", "Sleepy", "Hollow", "Katrina", "Tassel", "Brom", "Bones"],
@@ -122,5 +123,6 @@
 "color-del-cielo": ["embalse", "meteorito", "erial", "profesores", "laboratorio"],
 "sleepy-hollow": ["escuela", "codorniz", "cementerio", "abedul", "jinete"],
 "horror-de-dunwich": ["chotacabras", "colinas", "sermón", "ganado", "hoguera"],
-"otra-vuelta-de-tuerca": ["torre", "carta", "ventana", "colegio", "escalera"]
+"otra-vuelta-de-tuerca": ["torre", "carta", "ventana", "colegio", "escalera"],
+"sredni-vashtar": ["cobertizo", "jaula", "jardín", "gallina", "tutora"]
 }}
