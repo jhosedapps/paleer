@@ -127,5 +127,6 @@
  "ratas-en-las-paredes": {"seg": 7, "animos": ["miedo", "misterio"]},
  "color-del-cielo": {"seg": 7, "animos": ["miedo", "misterio"]},
  "sleepy-hollow": {"seg": 7, "animos": ["miedo", "misterio"]},
- "horror-de-dunwich": {"seg": 7, "animos": ["miedo", "misterio"]}
+ "horror-de-dunwich": {"seg": 7, "animos": ["miedo", "misterio"]},
+ "otra-vuelta-de-tuerca": {"seg": 7, "animos": ["miedo", "misterio"]}
 }

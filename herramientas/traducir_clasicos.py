@@ -105,6 +105,8 @@ LIBROS = {   # id: (título, autor); original usado
     'sleepy-hollow': ('La leyenda de Sleepy Hollow', 'Washington Irving'),
     # H. P. Lovecraft (1890-1937), «The Dunwich Horror», Weird Tales, abril de 1929. Traducción propia.
     'horror-de-dunwich': ('El horror de Dunwich', 'H. P. Lovecraft'),
+    # Henry James (1843-1916), «The Turn of the Screw», 1898. Texto de Project Gutenberg n.º 209. Traducción propia.
+    'otra-vuelta-de-tuerca': ('Otra vuelta de tuerca', 'Henry James'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
