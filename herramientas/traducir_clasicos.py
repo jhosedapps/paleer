@@ -113,6 +113,8 @@ LIBROS = {   # id: (título, autor); original usado
     'pata-de-mono': ('La pata de mono', 'W. W. Jacobs'),
     # Charlotte Perkins Gilman (1860-1935), «The Yellow Wallpaper», 1892. Texto de Project Gutenberg n.º 1952. Traducción propia.
     'papel-pintado-amarillo': ('El papel pintado amarillo', 'Charlotte Perkins Gilman'),
+    # Beatrix Potter (1866-1943), «The Tale of Peter Rabbit», 1902. Texto de Project Gutenberg n.º 14838. Traducción propia.
+    'pedro-el-conejo': ('Pedro el conejo', 'Beatrix Potter'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
