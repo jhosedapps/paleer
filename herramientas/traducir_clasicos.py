@@ -117,6 +117,8 @@ LIBROS = {   # id: (título, autor); original usado
     'pedro-el-conejo': ('Pedro el conejo', 'Beatrix Potter'),
     # G. K. Chesterton (1874-1936), «The Blue Cross», en The Innocence of Father Brown (1911). Texto de Project Gutenberg n.º 204. Traducción propia.
     'la-cruz-azul': ('La cruz azul', 'G. K. Chesterton'),
+    # Jacques Futrelle (1875-1912), «The Problem of Cell 13», 1905. Texto de Project Gutenberg n.º 57669. Traducción propia.
+    'celda-13': ('El problema de la celda 13', 'Jacques Futrelle'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

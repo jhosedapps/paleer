@@ -1,5 +1,6 @@
 {
 "tapar": {
+  "celda-13": ["Augustus", "Van Dusen", "Ransome", "Fielding", "Hatch", "Martha", "Chisholm", "Ballard"],
   "la-cruz-azul": ["Valentin", "Aristide", "Flambeau", "Brown"],
   "papel-pintado-amarillo": ["John", "Jennie", "Jane", "Henry", "Julia", "Mary", "Nellie", "Weir", "Mitchell"],
   "pata-de-mono": ["White", "Herbert", "Morris", "Laburnam", "Meggins", "Maw"],
@@ -130,5 +131,6 @@
 "sredni-vashtar": ["cobertizo", "jaula", "jardín", "gallina", "tutora"],
 "pata-de-mono": ["ajedrez", "sargento", "faquir", "hechizo", "talismán"],
 "papel-pintado-amarillo": ["médico", "jardín", "barrotes", "cuarto", "verano"],
-"la-cruz-azul": ["barco", "policía", "detective", "sombrero", "paraguas"]
+"la-cruz-azul": ["barco", "policía", "detective", "sombrero", "paraguas"],
+"celda-13": ["ajedrez", "laboratorio", "sombrero", "lógica", "cárcel"]
 }}

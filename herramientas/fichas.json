@@ -129,5 +129,6 @@
  "pata-de-mono": {"frase": {"t": "Su tono era tan grave que se hizo el silencio en el grupo.", "cap": 0}, "similares": ["sredni-vashtar", "ladron-de-cadaveres", "casa-usher"]},
  "papel-pintado-amarillo": {"frase": {"t": "Hay cosas en ese papel que nadie conoce más que yo, ni conocerá nunca.", "cap": 0}, "similares": ["casa-usher", "otra-vuelta-de-tuerca", "sredni-vashtar"]},
  "pedro-el-conejo": {"frase": {"t": "En cambio, Pelusa, Orejitas y Colita de Algodón cenaron pan, leche y moras.", "cap": 0}, "similares": ["raton-perez", "cuentos-de-la-selva", "alicia"]},
- "la-cruz-azul": {"frase": {"t": "Lo más increíble de los milagros es que ocurren.", "cap": 0}, "similares": ["banda-de-lunares", "liga-de-los-pelirrojos", "arsene-lupin"]}
+ "la-cruz-azul": {"frase": {"t": "Lo más increíble de los milagros es que ocurren.", "cap": 0}, "similares": ["banda-de-lunares", "liga-de-los-pelirrojos", "arsene-lupin"]},
+ "celda-13": {"frase": {"t": "Una a una estas cosas se fueron grabando en el cerebro de La Máquina Pensante.", "cap": 0}, "similares": ["la-cruz-azul", "banda-de-lunares", "arsene-lupin"]}
 }

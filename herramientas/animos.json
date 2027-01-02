@@ -133,5 +133,6 @@
  "pata-de-mono": {"seg": 7, "animos": ["miedo", "misterio"]},
  "papel-pintado-amarillo": {"seg": 7, "animos": ["miedo", "misterio"]},
  "pedro-el-conejo": {"seg": 7, "animos": ["reir", "aventura"]},
- "la-cruz-azul": {"seg": 7, "animos": ["misterio", "reir"]}
+ "la-cruz-azul": {"seg": 7, "animos": ["misterio", "reir"]},
+ "celda-13": {"seg": 7, "animos": ["misterio", "pensar"]}
 }
