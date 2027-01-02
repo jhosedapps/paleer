@@ -119,6 +119,8 @@ LIBROS = {   # id: (título, autor); original usado
     'la-cruz-azul': ('La cruz azul', 'G. K. Chesterton'),
     # Jacques Futrelle (1875-1912), «The Problem of Cell 13», 1905. Texto de Project Gutenberg n.º 57669. Traducción propia.
     'celda-13': ('El problema de la celda 13', 'Jacques Futrelle'),
+    # Oscar Wilde (1854-1900), «The Happy Prince and Other Tales», 1888. Texto de Project Gutenberg n.º 902. Traducción propia.
+    'cuentos-wilde': ('El príncipe feliz y otros cuentos', 'Oscar Wilde'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
