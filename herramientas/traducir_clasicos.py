@@ -103,6 +103,8 @@ LIBROS = {   # id: (título, autor); original usado
     'color-del-cielo': ('El color que cayó del cielo', 'H. P. Lovecraft'),
     # Washington Irving, 'The Legend of Sleepy Hollow' (1820): texto de Project Gutenberg, ebook 41.
     'sleepy-hollow': ('La leyenda de Sleepy Hollow', 'Washington Irving'),
+    # H. P. Lovecraft (1890-1937), «The Dunwich Horror», Weird Tales, abril de 1929. Traducción propia.
+    'horror-de-dunwich': ('El horror de Dunwich', 'H. P. Lovecraft'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
