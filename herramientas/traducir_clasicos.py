@@ -111,6 +111,8 @@ LIBROS = {   # id: (título, autor); original usado
     'sredni-vashtar': ('Sredni Vashtar', 'Saki'),
     # W. W. Jacobs (1863-1943), «The Monkey's Paw», 1902, en The Lady of the Barge. Texto de Project Gutenberg n.º 12122, sin ilustraciones. Traducción propia.
     'pata-de-mono': ('La pata de mono', 'W. W. Jacobs'),
+    # Charlotte Perkins Gilman (1860-1935), «The Yellow Wallpaper», 1892. Texto de Project Gutenberg n.º 1952. Traducción propia.
+    'papel-pintado-amarillo': ('El papel pintado amarillo', 'Charlotte Perkins Gilman'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
