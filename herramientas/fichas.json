@@ -132,5 +132,6 @@
  "la-cruz-azul": {"frase": {"t": "Lo más increíble de los milagros es que ocurren.", "cap": 0}, "similares": ["banda-de-lunares", "liga-de-los-pelirrojos", "arsene-lupin"]},
  "celda-13": {"frase": {"t": "Una a una estas cosas se fueron grabando en el cerebro de La Máquina Pensante.", "cap": 0}, "similares": ["la-cruz-azul", "banda-de-lunares", "arsene-lupin"]},
  "cuentos-wilde": {"frase": {"t": "Muy por encima de la ciudad, sobre una alta columna, se alzaba la estatua del Príncipe Feliz.", "cap": 0}, "similares": ["pedro-el-conejo", "cuentos-andersen", "cuentos-perrault"]},
- "el-guardavia": {"frase": {"t": "Antes de que él se moviera yo estaba tan cerca que habría podido tocarlo.", "cap": 0}, "similares": ["pata-de-mono", "sredni-vashtar", "ladron-de-cadaveres"]}
+ "el-guardavia": {"frase": {"t": "Antes de que él se moviera yo estaba tan cerca que habría podido tocarlo.", "cap": 0}, "similares": ["pata-de-mono", "sredni-vashtar", "ladron-de-cadaveres"]},
+ "habitacion-en-la-torre": {"frase": {"t": "Aquel sueño, o variaciones de él, se me presentó de manera intermitente durante quince años.", "cap": 0}, "similares": ["el-guardavia", "pata-de-mono", "casa-usher"]}
 }

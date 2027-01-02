@@ -123,6 +123,8 @@ LIBROS = {   # id: (título, autor); original usado
     'cuentos-wilde': ('El príncipe feliz y otros cuentos', 'Oscar Wilde'),
     # Charles Dickens (1812-1870), «The Signal-Man», 1866. Texto de Project Gutenberg n.º 1289. Traducción propia.
     'el-guardavia': ('El guardavía', 'Charles Dickens'),
+    # E. F. Benson (1867-1940), «The Room in the Tower», 1912. Texto de Project Gutenberg n.º 72421. Traducción propia.
+    'habitacion-en-la-torre': ('La habitación en la torre', 'E. F. Benson'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

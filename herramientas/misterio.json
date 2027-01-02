@@ -1,5 +1,6 @@
 {
 "tapar": {
+  "habitacion-en-la-torre": ["Julia", "Stone", "Jack", "Clinton", "John", "Toby", "Darío"],
   "el-guardavia": ["Tom"],
   "celda-13": ["Augustus", "Van Dusen", "Ransome", "Fielding", "Hatch", "Martha", "Chisholm", "Ballard"],
   "la-cruz-azul": ["Valentin", "Aristide", "Flambeau", "Brown"],
@@ -134,5 +135,6 @@
 "papel-pintado-amarillo": ["médico", "jardín", "barrotes", "cuarto", "verano"],
 "la-cruz-azul": ["barco", "policía", "detective", "sombrero", "paraguas"],
 "celda-13": ["ajedrez", "laboratorio", "sombrero", "lógica", "cárcel"],
-"el-guardavia": ["bandera", "caseta", "desmonte", "sendero", "túnel"]
+"el-guardavia": ["bandera", "caseta", "desmonte", "sendero", "túnel"],
+"habitacion-en-la-torre": ["sueño", "casa", "jardín", "nogal", "vestíbulo"]
 }}
