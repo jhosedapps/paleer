@@ -121,5 +121,6 @@
  "mabini-contestaciones": {"animos": ["pensar"], "cortos": [[1, ["pensar"], "Preguntas y respuestas"], [2, ["pensar"], "Ligeras consideraciones para el Congreso"]]},
  "apuntes-guerra-1848": {"animos": ["pensar", "aventura"]},
  "persona-en-la-oscuridad": {"animos": ["pensar", "reir"]},
- "haiti-autodeterminacion": {"animos": ["pensar"]}
+ "haiti-autodeterminacion": {"animos": ["pensar"]},
+ "hombre-de-arena": {"seg": 7, "animos": ["miedo", "misterio"]}
 }

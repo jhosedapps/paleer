@@ -93,6 +93,8 @@ LIBROS = {   # id: (título, autor); original usado
     'persona-en-la-oscuridad': ('A la persona que está sentada en la oscuridad', 'Mark Twain'),
     # Traducción propia del inglés: Self-Determining Haiti (Nueva York, The Nation, 1920; PG 35025). Los cuatro artículos completos; sin el prólogo sin firma ni los documentos del apéndice, que no son de Johnson.
     'haiti-autodeterminacion': ('Haití y su autodeterminación', 'James Weldon Johnson'),
+    # Der Sandmann (Nachtstücke), en alemán, de de.wikisource (transcripción de la edición de Aufbau, 1994; solo el texto de Hoffmann).
+    'hombre-de-arena': ('El hombre de arena', 'E. T. A. Hoffmann'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
