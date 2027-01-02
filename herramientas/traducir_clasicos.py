@@ -115,6 +115,8 @@ LIBROS = {   # id: (título, autor); original usado
     'papel-pintado-amarillo': ('El papel pintado amarillo', 'Charlotte Perkins Gilman'),
     # Beatrix Potter (1866-1943), «The Tale of Peter Rabbit», 1902. Texto de Project Gutenberg n.º 14838. Traducción propia.
     'pedro-el-conejo': ('Pedro el conejo', 'Beatrix Potter'),
+    # G. K. Chesterton (1874-1936), «The Blue Cross», en The Innocence of Father Brown (1911). Texto de Project Gutenberg n.º 204. Traducción propia.
+    'la-cruz-azul': ('La cruz azul', 'G. K. Chesterton'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

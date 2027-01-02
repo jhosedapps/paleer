@@ -1,5 +1,6 @@
 {
 "tapar": {
+  "la-cruz-azul": ["Valentin", "Aristide", "Flambeau", "Brown"],
   "papel-pintado-amarillo": ["John", "Jennie", "Jane", "Henry", "Julia", "Mary", "Nellie", "Weir", "Mitchell"],
   "pata-de-mono": ["White", "Herbert", "Morris", "Laburnam", "Meggins", "Maw"],
   "sredni-vashtar": ["Conradín", "Conradin", "Sredni", "Vashtar", "Ropp"],
@@ -128,5 +129,6 @@
 "otra-vuelta-de-tuerca": ["torre", "carta", "ventana", "colegio", "escalera"],
 "sredni-vashtar": ["cobertizo", "jaula", "jardín", "gallina", "tutora"],
 "pata-de-mono": ["ajedrez", "sargento", "faquir", "hechizo", "talismán"],
-"papel-pintado-amarillo": ["médico", "jardín", "barrotes", "cuarto", "verano"]
+"papel-pintado-amarillo": ["médico", "jardín", "barrotes", "cuarto", "verano"],
+"la-cruz-azul": ["barco", "policía", "detective", "sombrero", "paraguas"]
 }}
