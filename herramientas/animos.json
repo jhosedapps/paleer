@@ -122,5 +122,6 @@
  "apuntes-guerra-1848": {"animos": ["pensar", "aventura"]},
  "persona-en-la-oscuridad": {"animos": ["pensar", "reir"]},
  "haiti-autodeterminacion": {"animos": ["pensar"]},
- "hombre-de-arena": {"seg": 7, "animos": ["miedo", "misterio"]}
+ "hombre-de-arena": {"seg": 7, "animos": ["miedo", "misterio"]},
+ "ladron-de-cadaveres": {"seg": 7, "animos": ["miedo", "misterio"]}
 }

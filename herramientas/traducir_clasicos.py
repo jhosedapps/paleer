@@ -95,6 +95,8 @@ LIBROS = {   # id: (título, autor); original usado
     'haiti-autodeterminacion': ('Haití y su autodeterminación', 'James Weldon Johnson'),
     # Der Sandmann (Nachtstücke), en alemán, de de.wikisource (transcripción de la edición de Aufbau, 1994; solo el texto de Hoffmann).
     'hombre-de-arena': ('El hombre de arena', 'E. T. A. Hoffmann'),
+    # Robert Louis Stevenson, 'The Body-Snatcher' (1884): edición de 1905 de 'Tales and Fantasies', Gutenberg 426.
+    'ladron-de-cadaveres': ('El ladrón de cadáveres', 'Robert Louis Stevenson'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
