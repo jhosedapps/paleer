@@ -1,5 +1,6 @@
 {
 "tapar": {
+  "sleepy-hollow": ["Ichabod", "Crane", "Sleepy", "Hollow", "Katrina", "Tassel", "Brom", "Bones"],
   "color-del-cielo": ["Arkham", "Nahum", "Gardner", "Ammi", "Pierce", "Miskatonic"],
   "ratas-en-las-paredes": ["Exham", "Poer", "Delapore", "Norrys", "Negrito"],
   "ladron-de-cadaveres": ["Fettes", "Macfarlane", "Gray", "Galbraith"],
@@ -116,5 +117,6 @@
 "ante-los-barbaros": ["héroes", "conquista", "patria", "profetas", "águilas"],
 "ladron-de-cadaveres": ["posadero", "enterrador", "anteojos", "escalera", "anatomía"],
 "ratas-en-las-paredes": ["priorato", "cimientos", "antepasados", "anticuarios", "aldeanos"],
-"color-del-cielo": ["embalse", "meteorito", "erial", "profesores", "laboratorio"]
+"color-del-cielo": ["embalse", "meteorito", "erial", "profesores", "laboratorio"],
+"sleepy-hollow": ["escuela", "codorniz", "cementerio", "abedul", "jinete"]
 }}

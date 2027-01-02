@@ -121,5 +121,6 @@
  "hombre-de-arena": {"frase": {"t": "Nada más extraño ni más raro puede inventarse que lo que le ocurrió a mi pobre amigo, el joven estudiante Nathanael, y que me he propuesto contarte, benévolo lector.", "cap": 1}, "similares": ["casa-usher", "frankenstein", "doctor-jekyll"]},
  "ladron-de-cadaveres": {"frase": {"t": "—¿Hacer? —repitió el otro—. ¿Acaso quiere hacer algo? Cuanto menos se diga, mejor, diría yo.", "cap": 0}, "similares": ["casa-usher", "doctor-jekyll", "hombre-de-arena"]},
  "ratas-en-las-paredes": {"frase": {"t": "Ahora debo ir muy despacio y escoger mis palabras.", "cap": 0}, "similares": ["casa-usher", "hombre-de-arena", "ladron-de-cadaveres"]},
- "color-del-cielo": {"frase": {"t": "No me pidan mi opinión. No sé; eso es todo.", "cap": 0}, "similares": ["ratas-en-las-paredes", "casa-usher", "ladron-de-cadaveres"]}
+ "color-del-cielo": {"frase": {"t": "No me pidan mi opinión. No sé; eso es todo.", "cap": 0}, "similares": ["ratas-en-las-paredes", "casa-usher", "ladron-de-cadaveres"]},
+ "sleepy-hollow": {"frase": {"t": "Era la hora misma de las brujas cuando Ichabod, acongojado y alicaído, emprendió el viaje de regreso a casa por las faldas de las altas colinas que se elevan sobre Tarry Town, y que tan alegremente había recorrido por la tarde.", "cap": 0}, "similares": ["ladron-de-cadaveres", "casa-usher", "color-del-cielo"]}
 }
