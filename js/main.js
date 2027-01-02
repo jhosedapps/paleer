@@ -170,6 +170,12 @@ function filaTemporada({ fila: titulo, resto, suelto: s }) {
   return fila(titulo, [...primera, ...resto.map(o => tarjetaObra(o, dur(o)))]);
 }
 let genero = 'Todo', generoDe = '';
+// Arriba en Explorar: los géneros con más obras, cada uno abre el catálogo ya filtrado
+function botonesGenero(obras) {
+  const n = new Map(); obras.forEach(o => o.generos.forEach(g => n.set(g, (n.get(g) || 0) + 1)));
+  const l = [...n].sort((a, b) => b[1] - a[1]).map(([g]) => g);
+  return `<nav class="genres gtira" aria-label="Géneros">${l.map(g => `<a href="#/catalogo/${encodeURIComponent(g)}">${esc(g)}</a>`).join('')}</nav>`;
+}
 // 0 sin abrir, 1 empezada, 2 leída; con capítulo, solo si ya leyó ese
 function leidoDe(o, c) {
   const it = items.find(i => i.id === 'cat-' + o.id); if (!it) return 0;
@@ -209,6 +215,7 @@ async function vExplorar() {
       <div class="row"><a href="#/leer/${esc(dest.id)}"><button class="pri">Leer gratis</button></a><a href="#/obra/${esc(dest.id)}"><button>Más información</button></a></div>
     </div><div class="hcov"><img loading="lazy" src="${esc(dest.portada)}" alt=""></div></div><button class="hmov" data-mov></button></section>
   <div class="wrap">
+    ${botonesGenero(obras)}
     ${fila('Seguir leyendo', leyendo.map(tarjetaItem))}
     ${cortas.comics}
     <div class="puertas"><a class="puerta" href="#/descubrir">${icono('cartas')}<span><b>Descubrir</b><small>Desliza y encuentra tu próxima lectura</small></span></a>
@@ -237,6 +244,7 @@ function vCatalogo(clave) {
   if (!obras.length) { if (catalogo.obras.length) vNoExiste(); else vExplorar(); return; }
   const generos = ['Todo', ...new Set(obras.flatMap(o => o.generos))];
   if (generoDe !== (f?.id || '') || !generos.includes(genero)) { genero = 'Todo'; generoDe = f?.id || ''; }
+  if (!f && clave) genero = generos.includes(clave) ? clave : 'Todo';
   view.innerHTML = `<div class="wrap vcat">
     <button class="back" data-back>← Volver</button>
     <div class="sh"><h1>${f ? f.t : 'Todo el catálogo'}</h1><small class="meta" id="genN" role="status"></small></div>
@@ -250,7 +258,9 @@ function vCatalogo(clave) {
     $('#genN').textContent = plural(l.length, 'obra');
     $('#genL').innerHTML = l.map(o => tarjetaObra(o, f ? f.extra(o) : '')).join('');
   };
-  $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (b) { genero = b.dataset.g; pintar(); } };
+  $('#gen').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; genero = b.dataset.g; pintar();
+    // la dirección sigue al género elegido, para que al volver no cambie
+    if (!f) history.replaceState(history.state, '', genero === 'Todo' ? '#/catalogo' : `#/catalogo/${encodeURIComponent(genero)}`); };
   pintar();
 }
 
