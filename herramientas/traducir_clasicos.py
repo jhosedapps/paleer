@@ -125,6 +125,8 @@ LIBROS = {   # id: (título, autor); original usado
     'el-guardavia': ('El guardavía', 'Charles Dickens'),
     # E. F. Benson (1867-1940), «The Room in the Tower», 1912. Texto de Project Gutenberg n.º 72421. Traducción propia.
     'habitacion-en-la-torre': ('La habitación en la torre', 'E. F. Benson'),
+    # Arthur Conan Doyle (1859-1930), «Lot No. 249», 1892. Texto de Project Gutenberg n.º 423. Traducción propia.
+    'lote-249': ('Lote 249', 'Arthur Conan Doyle'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

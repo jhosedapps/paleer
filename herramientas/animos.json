@@ -137,5 +137,6 @@
  "celda-13": {"seg": 7, "animos": ["misterio", "pensar"]},
  "cuentos-wilde": {"seg": 7, "animos": ["sonar", "calma"]},
  "el-guardavia": {"seg": 7, "animos": ["miedo", "misterio"]},
- "habitacion-en-la-torre": {"seg": 7, "animos": ["miedo", "misterio"]}
+ "habitacion-en-la-torre": {"seg": 7, "animos": ["miedo", "misterio"]},
+ "lote-249": {"seg": 7, "animos": ["miedo", "misterio"]}
 }

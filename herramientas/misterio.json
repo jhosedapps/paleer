@@ -1,5 +1,6 @@
 {
 "tapar": {
+  "lote-249": ["Abercrombie", "Smith", "Bellingham", "Monkhouse", "Lee", "Hastie", "Peterson", "Styles", "Norton", "Eveline", "Eva", "Harrington", "Plumptree", "Jephro"],
   "habitacion-en-la-torre": ["Julia", "Stone", "Jack", "Clinton", "John", "Toby", "Darío"],
   "el-guardavia": ["Tom"],
   "celda-13": ["Augustus", "Van Dusen", "Ransome", "Fielding", "Hatch", "Martha", "Chisholm", "Ballard"],
@@ -136,5 +137,6 @@
 "la-cruz-azul": ["barco", "policía", "detective", "sombrero", "paraguas"],
 "celda-13": ["ajedrez", "laboratorio", "sombrero", "lógica", "cárcel"],
 "el-guardavia": ["bandera", "caseta", "desmonte", "sendero", "túnel"],
-"habitacion-en-la-torre": ["sueño", "casa", "jardín", "nogal", "vestíbulo"]
+"habitacion-en-la-torre": ["sueño", "casa", "jardín", "nogal", "vestíbulo"],
+"lote-249": ["escalera", "torreón", "estudiante", "vecino", "pipa"]
 }}
