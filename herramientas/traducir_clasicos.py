@@ -121,6 +121,8 @@ LIBROS = {   # id: (título, autor); original usado
     'celda-13': ('El problema de la celda 13', 'Jacques Futrelle'),
     # Oscar Wilde (1854-1900), «The Happy Prince and Other Tales», 1888. Texto de Project Gutenberg n.º 902. Traducción propia.
     'cuentos-wilde': ('El príncipe feliz y otros cuentos', 'Oscar Wilde'),
+    # Charles Dickens (1812-1870), «The Signal-Man», 1866. Texto de Project Gutenberg n.º 1289. Traducción propia.
+    'el-guardavia': ('El guardavía', 'Charles Dickens'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
