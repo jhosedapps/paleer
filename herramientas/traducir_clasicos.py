@@ -97,6 +97,8 @@ LIBROS = {   # id: (título, autor); original usado
     'hombre-de-arena': ('El hombre de arena', 'E. T. A. Hoffmann'),
     # Robert Louis Stevenson, 'The Body-Snatcher' (1884): edición de 1905 de 'Tales and Fantasies', Gutenberg 426.
     'ladron-de-cadaveres': ('El ladrón de cadáveres', 'Robert Louis Stevenson'),
+    # H. P. Lovecraft, 'The Rats in the Walls': texto de Weird Tales, marzo de 1924 (Wikisource). El gato se llama 'Negrito' para no repetir el insulto racista del original.
+    'ratas-en-las-paredes': ('Las ratas en las paredes', 'H. P. Lovecraft'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
