@@ -99,6 +99,8 @@ LIBROS = {   # id: (título, autor); original usado
     'ladron-de-cadaveres': ('El ladrón de cadáveres', 'Robert Louis Stevenson'),
     # H. P. Lovecraft, 'The Rats in the Walls': texto de Weird Tales, marzo de 1924 (Wikisource). El gato se llama 'Negrito' para no repetir el insulto racista del original.
     'ratas-en-las-paredes': ('Las ratas en las paredes', 'H. P. Lovecraft'),
+    # H. P. Lovecraft, 'The Colour Out of Space': texto de Amazing Stories, septiembre de 1927 (Wikisource).
+    'color-del-cielo': ('El color que cayó del cielo', 'H. P. Lovecraft'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
