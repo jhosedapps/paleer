@@ -129,5 +129,6 @@
  "sleepy-hollow": {"seg": 7, "animos": ["miedo", "misterio"]},
  "horror-de-dunwich": {"seg": 7, "animos": ["miedo", "misterio"]},
  "otra-vuelta-de-tuerca": {"seg": 7, "animos": ["miedo", "misterio"]},
- "sredni-vashtar": {"seg": 7, "animos": ["miedo", "misterio"]}
+ "sredni-vashtar": {"seg": 7, "animos": ["miedo", "misterio"]},
+ "pata-de-mono": {"seg": 7, "animos": ["miedo", "misterio"]}
 }

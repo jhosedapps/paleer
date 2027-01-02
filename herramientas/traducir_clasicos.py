@@ -109,6 +109,8 @@ LIBROS = {   # id: (título, autor); original usado
     'otra-vuelta-de-tuerca': ('Otra vuelta de tuerca', 'Henry James'),
     # Saki, H. H. Munro (1870-1916), «Sredni Vashtar», en The Chronicles of Clovis, 1911. Texto de Project Gutenberg n.º 3688, sin el prólogo de A. A. Milne. Traducción propia.
     'sredni-vashtar': ('Sredni Vashtar', 'Saki'),
+    # W. W. Jacobs (1863-1943), «The Monkey's Paw», 1902, en The Lady of the Barge. Texto de Project Gutenberg n.º 12122, sin ilustraciones. Traducción propia.
+    'pata-de-mono': ('La pata de mono', 'W. W. Jacobs'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []
