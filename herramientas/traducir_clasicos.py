@@ -127,6 +127,8 @@ LIBROS = {   # id: (título, autor); original usado
     'habitacion-en-la-torre': ('La habitación en la torre', 'E. F. Benson'),
     # Arthur Conan Doyle (1859-1930), «Lot No. 249», 1892. Texto de Project Gutenberg n.º 423. Traducción propia.
     'lote-249': ('Lote 249', 'Arthur Conan Doyle'),
+    # F. Marion Crawford (1854-1909), «The Screaming Skull», 1908. Texto de Project Gutenberg n.º 40386 (Wandering Ghosts, 1911). Traducción propia.
+    'calavera-que-grita': ('La calavera que grita', 'F. Marion Crawford'),
 }
 for k in sys.argv[1:] or LIBROS:
     caps = []

@@ -1,5 +1,6 @@
 {
 "tapar": {
+  "calavera-que-grita": ["Luke", "Pratt", "Trehearn", "James", "Bumble", "Crackenthorpe", "Braddock", "Blauklot", "Charley"],
   "lote-249": ["Abercrombie", "Smith", "Bellingham", "Monkhouse", "Lee", "Hastie", "Peterson", "Styles", "Norton", "Eveline", "Eva", "Harrington", "Plumptree", "Jephro"],
   "habitacion-en-la-torre": ["Julia", "Stone", "Jack", "Clinton", "John", "Toby", "Darío"],
   "el-guardavia": ["Tom"],
@@ -138,5 +139,6 @@
 "celda-13": ["ajedrez", "laboratorio", "sombrero", "lógica", "cárcel"],
 "el-guardavia": ["bandera", "caseta", "desmonte", "sendero", "túnel"],
 "habitacion-en-la-torre": ["sueño", "casa", "jardín", "nogal", "vestíbulo"],
-"lote-249": ["escalera", "torreón", "estudiante", "vecino", "pipa"]
+"lote-249": ["escalera", "torreón", "estudiante", "vecino", "pipa"],
+"calavera-que-grita": ["cena", "mar", "marino", "fuego", "historia"]
 }}
